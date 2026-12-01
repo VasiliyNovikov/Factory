@@ -160,7 +160,9 @@ for triage and report supported conclusions and coverage gaps in the job summary
 
 [Model profile improvement](docs/factory/model-profile-improvement.md) discovers
 models available to Copilot, researches current provider guidance, and assesses
-every Factory workflow individually, prioritizing **intelligence > speed > cost**.
+each workflow individually. It prioritizes intelligence by default.
+For frequent, simpler work, it favors a faster or cheaper model that meets the
+workflow's quality bar.
 
 ```mermaid
 flowchart TD
