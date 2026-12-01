@@ -31,12 +31,13 @@ jq -s --slurpfile profiles "$repo_root/.github/model-config.json" '
 ' <<< "$profile_references"
 printf 'PASS: shared AI action default and workflow model profiles\n'
 
+excluded_tool_args=(--excluded-tools semantic_code_search lexical_code_search)
 shadow_workflows=$(
   yq -o=json -I=0 'explode(.)' \
     "$repo_root/.github/workflows/owner-feedback-shadow.yml" \
     "$repo_root/.github/workflows/owner-feedback-shadow.lock.yml" | jq -s .
 )
-jq -e '
+jq -e --arg exclusions "${excluded_tool_args[*]}" '
   .[0] as $caller | .[1] as $compiled |
   ($caller.on | keys == ["workflow_dispatch"]) and
   ($compiled.on | keys == ["workflow_call"]) and
@@ -61,12 +62,12 @@ jq -e '
     .env.SHADOW_REVIEW_EFFORT == "${{ inputs.effort }}" and
     .env.SHADOW_REVIEW_CONTEXT == "${{ inputs.context }}" and
     .env.GH_AW_ENGINE_CWD == "factory" and
-    (.run | contains("factory_shadow_harness.cjs")))
+    (.run | contains("factory_shadow_harness.cjs") and contains(" \($exclusions) --")))
 ' <<< "$shadow_workflows" > /dev/null || {
-  printf 'FAIL: shadow admission, secret/permission boundary, staging, or profile binding\n' >&2
+  printf 'FAIL: shadow admission, secret/permission boundary, staging, profile binding, or tool exclusions\n' >&2
   exit 1
 }
-printf 'PASS: shadow admission, no inherited secrets, read-only permissions and staged outputs\n'
+printf 'PASS: shadow admission, no inherited secrets, read-only permissions, staged outputs and tool exclusions\n'
 
 temp_dir=$(mktemp -d)
 trap 'rm -rf -- "$temp_dir"' EXIT
@@ -150,7 +151,7 @@ assert_args() {
 }
 
 cd -- "$temp_dir"
-shared_args=(--disable-builtin-mcps --excluded-tools semantic_code_search lexical_code_search
+shared_args=(--disable-builtin-mcps "${excluded_tool_args[@]}"
   --enable-memory --prompt "$prompt" --yolo)
 default_args=(copilot --model fixture-default --reasoning-effort medium
   --context default "${shared_args[@]}")

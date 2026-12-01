@@ -39,6 +39,9 @@ engine:
   model: ${{ inputs.model }}
   args:
     - --disable-builtin-mcps
+    - --excluded-tools
+    - semantic_code_search
+    - lexical_code_search
     - --enable-memory
   harness:
     use: factory_shadow_harness.cjs
