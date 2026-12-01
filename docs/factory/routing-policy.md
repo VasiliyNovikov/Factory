@@ -178,9 +178,12 @@ Before accepting eligibility:
 
 ## Dispatch reconciliation and retries
 
-- Immediately before dispatch, recheck eligibility, relevant discussion/source,
-  current head/default branch, and equivalent work. Reassess drift instead of
-  relying on the discovery snapshot.
+- Immediately before each dispatch, recheck eligibility, relevant discussion/source,
+  and equivalent work. After any worker-schema and ancestry checks, finish with a
+  fresh read of the target and current default-branch revision. For PR work, read
+  the PR itself for its state and head. Do not dispatch a closed or merged PR,
+  even if its head commit is reachable. If the head, default branch, or other
+  relevant evidence changed, reassess before dispatch.
 - Reconcile native workflow runs, coordinator logs/summaries, worker receipts, and
   current GitHub outcomes across ordinary routing, sweeps, and reruns:
   - Paginate the host worker workflow's `workflow_dispatch` runs, including queued,
@@ -197,6 +200,11 @@ Before accepting eligibility:
     disposition too: a metadata edit and its result reply can describe the same
     work. Neither the title nor the head SHA alone proves current coverage or
     completion.
+  - For completed base updates, compare the worker's verified result, not its
+    dispatch revisions: match the base it incorporated and the resulting PR head
+    to the live default and PR head. Do not exclude workers by creation time;
+    a worker started before a push can still deliver its base. This covers the
+    base update, not new feedback.
 - Do not redispatch equivalent active or already-handled work. Jobs waiting for
   required approval are holds, not permission to bypass approval with a new run.
 - Review jobs serialize per PR/head, preserving the active assessment and its
