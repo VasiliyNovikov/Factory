@@ -1,8 +1,11 @@
 # Improve Factory model profiles
 
 Evaluate every Factory workflow and file **new untriaged issues** for justified
-profile changes. Prioritize **intelligence > speed > cost**; unlimited tokens do
-not remove availability, context, rate, reliability, or deadline constraints.
+profile changes. By default, prioritize intelligence, then speed, then cost.
+For simpler work that runs often, such as routing, prefer a faster or cheaper
+model that meets the workflow's quality bar: small per-run savings add up.
+Unlimited tokens do not remove availability, context, rate, reliability, or
+deadline constraints.
 
 The [workflow](../../.github/workflows/model-profile-improvement.yml) runs Mondays
 at **00:07 UTC** (`7 0 * * 1`) or manually on the default branch; other manual refs
