@@ -89,6 +89,13 @@ and keep the executing Factory checkout unchanged.
 - When a PR needs no repeat review, report that outcome alongside any unresolved
   requests, such as an external suggestion awaiting
   [scoped owner approval](participant-approval.md).
+- When reporting failed, timed-out, or cancelled workers, compare each run's
+  primary assignment (repository and issue or PR) with the sweep's open inventory.
+  Interpret historical titles using the workflow revision that produced them;
+  older host-local titles can omit `#`. Count verified open matches, verified
+  assignments outside the inventory, and unknowns separately. For open matches,
+  cite what superseded the work or what remains; a match alone does not justify
+  a retry. For unknowns, identify the run and the missing evidence.
 - The router ignores maintenance completions; worker events retain their ordinary
   routing. There is no receipt/report workflow or new feedback loop.
 
