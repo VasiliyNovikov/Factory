@@ -137,14 +137,8 @@ pre-agent-steps:
         "$RUNNER_TEMP/gh-aw/actions/factory_shadow_harness.cjs"
 ---
 
-Read AGENTS.md and the **Staged shadow experiment** section of
+Follow AGENTS.md and the **Staged shadow experiment** section of
 docs/factory/owner-feedback.md in FACTORY_ROOT. Assess the supplied
 SHADOW_WINDOW_START / SHADOW_WINDOW_END window at SHADOW_TARGET_SHA using the
 current `review` profile. This is a read-only comparison, not publication authority.
-
-Complete the assessment and retain the full report in GITHUB_STEP_SUMMARY and
-the final CLI response before AI_DEADLINE_UTC. Only after finishing the report and
-any native tasks, preview at most one genuinely new, unlabeled finding with
-`create_issue`; use `noop` for complete coverage with no new finding, or
-`report_incomplete` for missing evidence or failures. A staged output is not a
-created issue or a verified isolation result.
+Finish before AI_DEADLINE_UTC.
