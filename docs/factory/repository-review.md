@@ -82,6 +82,12 @@ Use the findings path below; adoption remains separate, normally triaged work.
 ## Reporting and verification
 
 Follow the [shared final-report and retention rule](actions-logs.md#final-reports-and-retention).
+In both the step summary and final CLI response, report **incomplete** if any
+required work is unfinished or unverified, even if every file was read or issues
+were published. Name the gap, such as unfinished feature research, and link any
+verified findings. Otherwise report **completed with findings** or
+**completed with no new findings**.
+
 Include:
 
 - Target repository and reviewed commit link, separately from the Factory
@@ -93,18 +99,14 @@ Include:
   fetch, inspect the rest or report a partial read. Identify what remains
   unread and which conclusions depend on it. Count inspected conversation
   comments, reviews, and inline replies separately. Record processing failures
-  and recovery. Complete source-file counts or successful publication do not
-  establish completed prior-work assessment.
+  and recovery.
 - Feature research: dated sources, capabilities considered, applicability, and
-  decisions. Report unavailable research or unfinished assessment as incomplete,
-  not evidence that no opportunity exists.
+  decisions. Missing research is not evidence that no opportunity exists.
 - For each check or experiment, report the inputs, observed result, and limits.
   Credit the [credential and runner command-file exclusions](review-checks.md)
   only when that invocation shows they were applied. If they were missing or
   unverified, say so alongside the result.
-- Existing findings/PRs and verified new issue links.
-- Outcome: completed with findings, completed with no new findings, or incomplete,
-  including publication failures and outstanding work.
+- Existing findings/PRs, verified new issue links, and any publication failures.
 
 Later coverage checks must reconcile reported counts and completion claims with
 the exact reviewed tree and retained read evidence. Local report writes, `cat`,
