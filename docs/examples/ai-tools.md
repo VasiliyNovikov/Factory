@@ -267,9 +267,11 @@ verification, before `AI_DEADLINE_UTC`. Subtasks, including implementation's
 internal review, share that deadline rather than receiving a fresh budget.
 Do not weaken required checks to meet it; report incomplete work accurately.
 
-The action uses GNU `timeout` around `scripts/ai.sh`: expiry sends `TERM`, with
-`KILL` after a further 30 seconds if needed. The command's exit status passes
-directly to GitHub Actions; nonzero means step failure, including on timeout.
+The runner's `timeout` command limits the foreground `scripts/ai.sh` invocation.
+When the budget expires, it sends `TERM`, then `KILL` 30 seconds later if needed.
+Descendant processes may outlive the invocation. GitHub Actions receives the
+exit status of `timeout`; a timeout or other nonzero exit fails the step.
+
 For diagnostics, use the notice's Actions timestamp as the invocation start,
 and the invocation step's completion time and exit status from Actions. A hard
 timeout is not a skip or permission to omit reporting; the killed agent cannot
