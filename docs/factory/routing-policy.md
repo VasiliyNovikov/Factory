@@ -214,19 +214,22 @@ Before accepting eligibility:
     at dispatch. An empty selection from verified history means no dispatch runs;
     a failed, partial, or malformed read is unverified. Correct parsing mistakes
     from the saved pages instead of repeating a successful fetch.
+  - Find candidates by matching the start of `display_title` to the deployed
+    worker's `run-name`: `Issue implementation: OWNER/REPO#ISSUE (coordinator`
+    (likewise for `Issue triage`) or `PR review: OWNER/REPO#PR:` before the head
+    SHA. Include the delimiter after the number and accept any coordinator ID.
   - Match the worker's assigned target repository, issue or PR number, PR head
     (`head_sha` input for PR work), and outstanding request/source. Include the
     default-branch revision for base updates and review ID/source attempt for findings.
     For same-head review follow-up, match the relevant correction or finding
     disposition too: a metadata edit and its result reply can describe the same
-    work. A run for that head alone does not establish context coverage.
+    work. Neither the title nor the head SHA alone proves current coverage or
+    completion.
   - For completed base updates, compare the worker's verified result, not its
     dispatch revisions: match the base it incorporated and the resulting PR head
     to the live default and PR head. Do not exclude workers by creation time;
     a worker started before a push can still deliver its base. This covers the
     base update, not new feedback.
-  - Run titles help locate assignments but do not prove feedback coverage or
-    completion. An older-head run does not prove current work is covered.
 - Do not redispatch equivalent active or already-handled work. Jobs waiting for
   required approval are holds, not permission to bypass approval with a new run.
 - Review jobs serialize per PR/head, preserving the active assessment and its
