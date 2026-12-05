@@ -22,8 +22,12 @@ gh api --method GET --paginate --slurp "repos/$TARGET_REPOSITORY/pulls" \
   -f state=all -f head="$TARGET_OWNER:$issue_branch" -F per_page=100
 
 gh api --method GET "repos/$FACTORY_REPOSITORY/contents/.github/workflows/$worker_file" \
+  -H 'Accept: application/vnd.github.raw+json' \
   -f ref="$factory_default_branch"
 ```
+
+Read `on.workflow_dispatch.inputs` from the raw YAML. If the GET fails or the
+schema is missing or malformed, report the failure without dispatching that worker.
 
 ## Worker selection and eligibility
 
