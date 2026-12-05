@@ -86,6 +86,11 @@ and keep the executing Factory checkout unchanged.
   target repository/head/default revisions separately from the Factory revision,
   source evidence, chosen workers, verified dispatch acceptance, returned host
   worker links or reconciliation gaps, skipped/blocked reasons, and outstanding work.
+- For the final report, [reconcile all nonterminal worker runs](routing-policy.md#dispatch-reconciliation-and-retries)
+  with accepted handoffs from ordinary routing and maintenance, even when the
+  sweep dispatches nothing. Group run links by outstanding request; acceptance
+  is not completion. If the inventory is incomplete, report the known runs and
+  the gap instead of claiming a total.
 - When a PR needs no repeat review, report that outcome alongside any unresolved
   requests, such as an external suggestion awaiting
   [scoped owner approval](participant-approval.md).
@@ -113,7 +118,7 @@ policy and entry-point wiring, not a wording-only test suite:
 | Description edit and Factory reply describe the same correction; an equivalent review is active | No duplicate dispatch; head equality alone is insufficient to establish equivalence. |
 | Cosmetic metadata edit or routine Factory report with no uncovered review context | No review dispatch. |
 | Same-head follow-up on a closed, draft, or fork PR, or only unapproved external scope | No review dispatch; preserve eligibility and owner-decision holds. |
-| Matching current assignment queued/running under the ordinary router | No equivalent recovery dispatch. |
+| Two nonterminal ordinary runs cover the same outstanding request | Report both run links under one request; no recovery dispatch. |
 | Recovery failed/timed out/cancelled; same worker, target, revisions, and request in a later scheduled/manual sweep | Record the blocker and failed run links; no equivalent dispatch. |
 | After failed recovery, relevant revision or actionable feedback changes, or a human explicitly requests retry | Reassess eligibility, partial outcomes, and active work before dispatching remaining work. |
 | Unanswered Factory question, pending owner decision, rejection, or parent awaiting children | Record the hold; no recovery dispatch without changed evidence. |
