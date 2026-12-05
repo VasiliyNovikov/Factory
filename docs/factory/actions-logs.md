@@ -57,3 +57,8 @@ required evidence with the preserved job summary. Report unavailable read
 evidence or destinations and unverified agreement explicitly: missing evidence
 does not prove that a read never occurred, and an unavailable summary does not
 establish that it is missing or incorrect. This grants no Actions access.
+
+If the calling workflow's permitted APIs cannot return a historical job summary,
+stop looking for it and report the evidence from the complete attempt logs. Do
+not retry through authenticated or anonymous HTML, switch token roles, or expand
+permissions.
