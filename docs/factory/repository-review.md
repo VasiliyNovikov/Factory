@@ -95,7 +95,10 @@ Include:
   and affected findings.
 - Feature research: dated sources, capabilities considered, applicability, and
   decisions. Missing research is not evidence that no opportunity exists.
-- Executed checks/experiments, inputs, observed results, and limitations.
+- For each check or experiment, report the inputs, observed result, and limits.
+  Credit the [credential and runner command-file exclusions](review-checks.md)
+  only when that invocation shows they were applied. If they were missing or
+  unverified, say so alongside the result.
 - Existing findings/PRs, verified new issue links, and any publication failures.
 
 Later coverage checks must reconcile reported counts and completion claims with
