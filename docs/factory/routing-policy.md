@@ -22,8 +22,12 @@ gh api --method GET --paginate --slurp "repos/$TARGET_REPOSITORY/pulls" \
   -f state=all -f head="$TARGET_OWNER:$issue_branch" -F per_page=100
 
 gh api --method GET "repos/$FACTORY_REPOSITORY/contents/.github/workflows/$worker_file" \
+  -H 'Accept: application/vnd.github.raw+json' \
   -f ref="$factory_default_branch"
 ```
+
+Read `on.workflow_dispatch.inputs` from the raw YAML. If the GET fails or the
+schema is missing or malformed, report the failure without dispatching that worker.
 
 ## Worker selection and eligibility
 
@@ -186,9 +190,25 @@ Before accepting eligibility:
   relevant evidence changed, reassess before dispatch.
 - Reconcile native workflow runs, coordinator logs/summaries, worker receipts, and
   current GitHub outcomes across ordinary routing, sweeps, and reruns:
-  - Paginate the host worker workflow's `workflow_dispatch` runs, including queued,
-    pending, requested, waiting, and running jobs. Do not filter runs by
-    `head_sha`: it identifies the host default-branch revision at dispatch.
+  - Paginate the host worker workflow's runs without `event`, `status`, or other
+    [search filters capped at 1,000 results](https://docs.github.com/en/rest/actions/workflow-runs#list-workflow-runs-for-a-workflow).
+    Save the page objects from `gh api --paginate --slurp`. Collect their run
+    records with external `jq`:
+
+    ```jq
+    if type == "array" and length > 0 and all(.[]; .workflow_runs | type == "array")
+    then [.[].workflow_runs[]]
+    else error("expected a workflow_runs array on every page")
+    end
+    ```
+
+    Verify the fetch reached the last page successfully and the distinct run IDs
+    account for the unfiltered `total_count`. Only then select `workflow_dispatch`
+    runs locally, including queued, pending, requested, waiting, and running jobs.
+    Do not filter by `head_sha`: it identifies the host default-branch revision
+    at dispatch. An empty selection from verified history means no dispatch runs;
+    a failed, partial, or malformed read is unverified. Correct parsing mistakes
+    from the saved pages instead of repeating a successful fetch.
   - Match the worker's assigned target repository, issue or PR number, PR head
     (`head_sha` input for PR work), and outstanding request/source. Include the
     default-branch revision for base updates and review ID/source attempt for findings.
