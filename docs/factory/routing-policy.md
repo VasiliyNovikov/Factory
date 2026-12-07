@@ -212,8 +212,9 @@ Before accepting eligibility:
     runs locally, including queued, pending, requested, waiting, and running jobs.
     Do not filter by `head_sha`: it identifies the host default-branch revision
     at dispatch. An empty selection from verified history means no dispatch runs;
-    a failed, partial, or malformed read is unverified. Correct parsing mistakes
-    from the saved pages instead of repeating a successful fetch.
+    a failed, partial, or malformed read is unverified. Use the saved pages to
+    fix parsing errors. They show run state at fetch time, not repair time.
+    Fetch the worker list again after the repair for the final pre-dispatch check.
   - Find candidates by matching the start of `display_title` to the deployed
     worker's `run-name`: `Issue implementation: OWNER/REPO#ISSUE (coordinator`
     (likewise for `Issue triage`) or `PR review: OWNER/REPO#PR:` before the head
