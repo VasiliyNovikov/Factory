@@ -8,13 +8,19 @@ set what may run. All use these safeguards:
 - Inspect each check and its invoked code first. Reject credential access,
   destructive actions, and external mutations. Unsafe or inconclusive checks
   and checks needing GitHub authentication are evidence gaps; never supply tokens.
-- Prefer existing tools. Use temporary workspaces, preserve the checkout,
-  guidance, and reviewed source, and clean up afterwards.
+- Prefer existing tools. Use temporary workspaces and clean up afterwards.
+  Preserve the checkout (including its Git object database), guidance, and
+  reviewed source. Checks such as `git merge-tree --write-tree` can write
+  objects without changing the worktree or index. Confine object writes to
+  independent, disposable storage under the exclusions below, or omit the
+  check if it is optional.
 - For read-only history inspection in a bare clone, explicitly select its Git
   directory for every command with `git --git-dir="$bare_repo" ...` or
   command-scoped `GIT_DIR`, not implicit discovery via `cd` or `git -C` alone.
   This works with `safe.bareRepository=explicit`; do not weaken that setting.
-  Read the exact reviewed commit. A separate normal clone/worktree is also valid.
+  Read the exact reviewed commit. A normal clone or linked worktree also works
+  for read-only inspection. A worktree linked to the target shares its object
+  database and does not isolate writes.
 - Use `env -u` to remove `GH_TOKEN`, `GITHUB_TOKEN`,
   `COPILOT_GITHUB_TOKEN`, `GITHUB_OUTPUT`, `GITHUB_ENV`, `GITHUB_PATH`,
   `GITHUB_STATE`, `GITHUB_STEP_SUMMARY`, `GITHUB_ARTIFACTS`, and
