@@ -121,14 +121,16 @@ avoid speculative/style-only findings and unrelated refactoring.
 AI owns preparation, submission, and reconciliation through `gh`. Choose the
 approach, but preserve these outcomes:
 
-- **Publish only while eligible.** Immediately before recording an attempt and
-  submitting, compare the live bodies, discussion text, and provenance on the PR
-  and any linked issue with what you assessed. An unchanged head, timestamps,
-  or comment IDs alone are not enough. Reassess relevant changes and recheck
-  eligibility, including required owner approval. Known ineligibility stops both
-  the state write and POST. If required evidence cannot be verified, do not
-  submit; report the gap as a publication error, not a skip. A head can move
-  after a valid check, so HTTP 422 alone does not prove the check was broken.
+- **Confirm eligibility before recording a new attempt.** Immediately before
+  publication, compare the live bodies, discussion text, and provenance on the
+  PR and any linked issue with what you assessed. For required
+  [owner approval](participant-approval.md), compare the owner's decision text,
+  the request it covers, and the edit/deletion histories of both. An unchanged
+  head, timestamps, or comment IDs alone are not enough. Reassess relevant changes.
+  If now ineligible, leave the receipt untouched and do not POST. If required
+  evidence cannot be verified, do not submit; report a publication error, not a
+  skip. A head can move after a valid check, so HTTP 422 alone does not prove
+  the check was broken.
 - **Publish a valid review once.** Reconcile this attempt's marker and
   reviewer-owned pending reviews; reuse an exact submitted review. Conflicting
   or pending reviews are failures. Inline paths and line/side or diff-position
@@ -142,7 +144,7 @@ to `GITHUB_ENV` without changing other entries:
 
 | State to record | When it is required |
 |---|---|
-| `REVIEW_RECEIPT=required` | Before POST, when reconciling an existing attempt, or after a publication read error. |
+| `REVIEW_RECEIPT=required` | For a new POST, only after the final eligibility check passes and immediately before submission. Also required when reconciling an existing attempt or after a publication read error. |
 | `REVIEW_RECEIPT=failed` | After a rejected or uncertain POST, or a conflicting or pending review, even if nothing persisted or a matching review is later found. |
 
 Only POST after the `required` state write succeeds and no `failed` state has been
