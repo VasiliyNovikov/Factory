@@ -18,7 +18,7 @@ GH_TOKEN="${GITHUB_TOKEN:?built-in Actions token is required}" \
   gh api --allow-escape-sequences \
     "repos/$GITHUB_REPOSITORY/actions/jobs/$job_id/logs" |
   jq -Ra . > "$log_file" &&
-  jq -ace 'select(test("PR_HEAD_SHA|REVIEW_MARKER"))' "$log_file"
+  jq -aMce 'select(test("PR_HEAD_SHA|REVIEW_MARKER"))' "$log_file"
 ```
 
 Diagnostics and implementation use this command-scoped built-in token binding under
@@ -28,10 +28,15 @@ use the credential their own guide selects.
 
 `--allow-escape-sequences` belongs after `api`, not before it. Confine it to the
 log fetch feeding the escaping step; never emit raw logs or disable protections
-globally. `jq -Ra .` saves one ASCII JSON string per log line; keep excerpts
-JSON-escaped too. The selector is only an example, not complete verification.
-Read other needed excerpts from the saved file without refetching, keeping each
-display within tool-output limits, and delete the file after verification.
+globally. `jq -Ra .` saves one ASCII JSON string per log line. The selector is
+only an example, not complete verification.
+
+Match on decoded text if needed, but display every excerpt as escaped or
+sanitized text. The example prints each matching line as an ASCII JSON string
+without color. Printing matches with `jq -r` or unescaping them downstream can
+reactivate terminal hyperlinks and other controls. For later selections, change
+the predicate and reuse the saved file without refetching. Keep each display
+within tool-output limits and delete the file after verification.
 
 Retrieve the complete logs needed for the task before selecting excerpts,
 including other jobs from the exact attempt when needed. A failed fetch,
