@@ -177,12 +177,13 @@ Before accepting eligibility:
   applicable `issue_number`, `pr_number`, `comment_id`, `review_id`, `run_id`,
   `run_attempt`, and `run_repository`. Follow the
   [run-provenance rules](target-context.md#assignment-and-identity), preserving
-  compatibility with earlier host-local assignments. Entry-point guides define
-  their event-specific fields.
-- Before dispatch, decode the `source` string in the final inputs once. Send
-  those inputs unchanged only if the result equals the provenance object from
-  the verified trigger, including the opened issue's `issue_number` for
-  `issues.opened`. For example, check a final REST payload with:
+  compatibility with earlier host-local assignments.
+- Build the expected `source` object from verified evidence as specified for a
+  [router event](factory-router.md#dispatch-and-reporting) or
+  [maintenance recovery](factory-maintenance.md#dispatch-provenance-and-recovery).
+  For `issues.opened`, include the opened issue's `issue_number`. Decode the
+  `source` string in the final inputs once. Send those inputs unchanged only if
+  the result equals the expected object. For a final REST payload:
 
   ```sh
   jq -e --argjson expected "$expected_source" \
