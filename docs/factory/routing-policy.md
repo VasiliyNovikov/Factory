@@ -179,6 +179,16 @@ Before accepting eligibility:
   [run-provenance rules](target-context.md#assignment-and-identity), preserving
   compatibility with earlier host-local assignments. Entry-point guides define
   their event-specific fields.
+- Before dispatch, decode the `source` string in the final inputs once. Send
+  those inputs unchanged only if the result equals the provenance object from
+  the verified trigger, including the opened issue's `issue_number` for
+  `issues.opened`. For example, check a final REST payload with:
+
+  ```sh
+  jq -e --argjson expected "$expected_source" \
+    '.inputs.source | fromjson | type == "object" and . == $expected' "$payload"
+  ```
+
 - For reviewer-App feedback, `run_id`/`run_attempt` identify the verified source
   assessment, not the coordinator or a later rerun. Preserve source identifiers
   when assigning still-applicable feedback at a newer PR head.
