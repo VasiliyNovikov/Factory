@@ -77,27 +77,3 @@ jobs:
               'This notice cannot reconstruct a lost final report or prove summary/log agreement or process cleanup.' \
               'Before rerunning the original invocation, reconcile findings in all states and earlier attempts; do not blindly replay issue creation.'
           } | tee -a "${GITHUB_STEP_SUMMARY:?summary path is required}"
-
-      - name: Log the coordinator's diagnostics report
-        if: ${{ success() && steps.diagnostics.outcome == 'success' }}
-        shell: bash
-        run: |
-          print_file() {
-            local file=$1
-            [[ -f "$file" && -s "$file" && ! -L "$file" ]] || return 1
-            cat -- "$file"
-          }
-
-          # Report text is data, even when it looks like a workflow command.
-          marker=$(uuidgen)
-          echo "::stop-commands::$marker"
-          trap 'printf "\n::%s::\n" "$marker"' EXIT
-
-          report="$RUNNER_TEMP/diagnostics-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.md"
-          if ! print_file "$report"; then
-            echo
-            echo 'Complete log retention is unverified. Checkpoints are partial; do not replay writes.'
-            print_file "$report.checkpoints" ||
-              echo 'No complete checkpoint copy. Check the coordinator summary for verified writes.'
-            exit 1
-          fi
