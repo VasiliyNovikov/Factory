@@ -219,13 +219,20 @@ Before accepting eligibility:
     worker's `run-name`: `Issue implementation: OWNER/REPO#ISSUE (coordinator`
     (likewise for `Issue triage`) or `PR review: OWNER/REPO#PR:` before the head
     SHA. Include the delimiter after the number and accept any coordinator ID.
-  - Match the worker's assigned target repository, issue or PR number, PR head
-    (`head_sha` input for PR work), and outstanding request/source. Include the
-    default-branch revision for base updates and review ID/source attempt for findings.
+    Titles, host SHAs, and timing can locate a run; they do not prove its assignment.
+  - To verify equivalence, match the specific run to the target repository,
+    applicable issue and PR numbers, and outstanding request/source. For PR work,
+    match the `head_sha` input to the expected PR head. Include the default-branch
+    revision for base updates and review ID/source attempt for findings.
     For same-head review follow-up, match the relevant correction or finding
     disposition too: a metadata edit and its result reply can describe the same
-    work. Neither the title nor the head SHA alone proves current coverage or
-    completion.
+    work. If worker inputs are unavailable, use other authorized evidence, such
+    as the dispatching coordinator's record linking those inputs to the returned
+    worker run ID.
+  - If the match remains uncertain, hold the affected target without redispatch.
+    Report its candidate run and missing fields separately from verified matches.
+    Later outcomes show what was delivered, not what the coordinator verified
+    at decision time.
   - For completed base updates, compare the worker's verified result, not its
     dispatch revisions: match the base it incorporated and the resulting PR head
     to the live default and PR head. Do not exclude workers by creation time;
