@@ -263,6 +263,11 @@ the independent PR-review worker.
 - Resolve each relevant unresolved thread once every actionable point is addressed
   in the verified remote revision. Outdated lines, attempted fixes, or passing
   checks alone are not enough.
+- Verify Factory's resolution in the mutation result and on a fresh read of the
+  same thread: `isResolved` must be true and `resolvedBy.login` must equal
+  `FACTORY_LOGIN` exactly. The reply's `author.login` can differ for the same
+  bot. If the write outcome is uncertain, reconcile from the fresh read; do not
+  repeat a resolution that already took effect.
 - Keep unclear, partial, blocked, or disputed feedback unresolved, with a specific
   question or explanation in its original thread.
 - Answer inline feedback in its original thread without requiring participants
