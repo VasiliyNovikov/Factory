@@ -40,11 +40,11 @@ active work.
   Distinguish provider advice, measured results, and inference.
 - For optional timing evidence, follow the
   [shared invocation-budget boundary](../examples/ai-tools.md#invocation-budget).
-  Run-metadata intervals such as `updated_at - run_started_at` are run-level
-  proxies, not job or AI-invocation durations. Compare only verified invocation
-  elapsed time with the AI budget from that run attempt's executed contract.
-  Without that evidence, report AI utilization and model-related deadline
-  pressure as unverified, even when presented as inference.
+  Intervals such as `updated_at - run_started_at` are run-level proxies; the
+  outer AI step includes installation. Report each at its own boundary, not
+  as invocation time. Compare only verified invocation elapsed time with the
+  AI budget from that same attempt's executed contract. Without both, neither
+  utilization nor model-related deadline pressure can be inferred.
 - Assess **every workflow and AI invocation** individually, including implicit
   `default`, shared-profile consumers, and this evaluator's bootstrap `review`
   profile. Record current settings, deadlines, and owning guidance; explicitly
@@ -101,6 +101,9 @@ Include:
 - **Decisions:** a row per workflow/invocation with current
   profile/model/reasoning/context settings, retain or proposed settings,
   rationale/evidence, and constraints. Explicitly identify workflows without AI.
+  In each profile rationale, cite the verified invocation time and budget or
+  mark AI utilization and model-related deadline pressure unverified there.
+  Other evidence can still justify retaining or changing the profile.
 - **Follow-up:** existing work and verified new issue links, checks actually run,
   limits, and outstanding work.
 
