@@ -123,14 +123,15 @@ approach, but preserve these outcomes:
 
 - **Confirm eligibility before recording a new attempt.** Immediately before
   publication, compare the live bodies, discussion text, and provenance on the
-  PR and any linked issue with what you assessed. For required
+  PR and any linked issue with what you assessed. An unchanged head or matching
+  metadata is not enough. For each relevant edit, including PR description edits,
+  compare the old and new text to assess its effect on scope. For required
   [owner approval](participant-approval.md), compare the owner's decision text,
-  the request it covers, and the edit/deletion histories of both. An unchanged
-  head, timestamps, or comment IDs alone are not enough. Reassess relevant changes.
-  If now ineligible, leave the receipt untouched and do not POST. If required
-  evidence cannot be verified, do not submit; report a publication error, not a
-  skip. A head can move after a valid check, so HTTP 422 alone does not prove
-  the check was broken.
+  the request it covers, and the edit/deletion histories of both.
+  Reassess relevant changes. If now ineligible, leave the receipt untouched and
+  do not POST. If required version text or other evidence cannot be verified,
+  do not submit; report a publication error, not a skip. A head can move after
+  a valid check, so HTTP 422 alone does not prove the check was broken.
 - **Publish a valid review once.** Reconcile this attempt's marker and
   reviewer-owned pending reviews; reuse an exact submitted review. Conflicting
   or pending reviews are failures. Inline paths and line/side or diff-position
