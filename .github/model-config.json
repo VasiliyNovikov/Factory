@@ -1,11 +1,11 @@
 {
   "default": {
-    "model": "gpt-6.2-astra",
+    "model": "gpt-6.3-astra",
     "reasoningEffort": "high",
     "longContext": true
   },
   "triage": {
-    "model": "gpt-6.2-astra",
+    "model": "gpt-6.3-astra",
     "reasoningEffort": "max",
     "longContext": true
   },
@@ -14,7 +14,7 @@
     "reasoningEffort": "max"
   },
   "implement": {
-    "model": "gpt-6.2-astra",
+    "model": "gpt-6.3-astra",
     "reasoningEffort": "max",
     "longContext": true
   },
