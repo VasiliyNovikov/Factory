@@ -187,9 +187,11 @@ Before accepting eligibility:
 ## Dispatch reconciliation and retries
 
 - After preflight (including any worker-schema and ancestry checks), recheck
-  eligibility and relevant discussion/source. Immediately before each dispatch,
+  eligibility and relevant discussion/source. **Immediately before each dispatch**,
   refresh the worker run list alongside the target and current default-branch
-  revision. Reconcile new or changed runs against the outstanding request.
+  revision. Do not reuse one snapshot across a batch: a competing worker
+  can start without changing the PR or base. Reconcile new or changed runs
+  across coordinators against the outstanding request.
   For PR work, read the PR itself for its state and head. Do not dispatch a closed
   or merged PR, even if its head commit is reachable. Reassess if the head,
   default branch, or other relevant evidence changed.
@@ -222,14 +224,15 @@ Before accepting eligibility:
     Titles, host SHAs, and timing can locate a run; they do not prove its assignment.
   - To verify equivalence, match the specific run to the target repository,
     applicable issue and PR numbers, and outstanding request/source. For PR work,
-    match the `head_sha` input to the expected PR head. Include the default-branch
-    revision for base updates and review ID/source attempt for findings.
+    match the `head_sha` input to the expected PR head. For base updates, match
+    the live default-branch revision: different pushes can request the same
+    update. For findings, match the review ID and source attempt.
     For same-head review follow-up, match the relevant correction or finding
     disposition too: a metadata edit and its result reply can describe the same
     work. If worker inputs are unavailable, use other authorized evidence, such
     as the dispatching coordinator's record linking those inputs to the returned
     worker run ID.
-  - If the match remains uncertain, hold the affected target without redispatch.
+  - If the match remains uncertain, hold only the affected target without redispatch.
     Report its candidate run and missing fields separately from verified matches.
     Later outcomes show what was delivered, not what the coordinator verified
     at decision time.
@@ -238,8 +241,9 @@ Before accepting eligibility:
     to the live default and PR head. Do not exclude workers by creation time;
     a worker started before a push can still deliver its base. This covers the
     base update, not new feedback.
-- Do not redispatch equivalent active or already-handled work. Jobs waiting for
-  required approval are holds, not permission to bypass approval with a new run.
+- Do not redispatch equivalent active or already-handled work. Assess new
+  requests and independent targets separately. Jobs waiting for required
+  approval are holds, not permission to bypass approval with a new run.
 - Review jobs serialize per PR/head, preserving the active assessment and its
   receipt check; different heads run independently. Triage and implementation
   preserve active jobs per issue; implementation feedback and base maintenance
@@ -250,7 +254,12 @@ Before accepting eligibility:
 - Verify dispatch acceptance from the response. Before checking the worker,
   record the URL returned by `gh workflow run`, or the REST `workflow_run_id`,
   `run_url`, and `html_url`. Use the returned link directly in reports.
-  Acceptance is not successful worker execution or completed recovery.
+  Acceptance does not prove successful execution, completed recovery, or the
+  absence of duplicates.
+- For the final batch report, reconcile each assignment against fresh worker
+  history across coordinators, not just this run's returned IDs. Link competing
+  runs by request. Distinguish confirmed duplicates from uncertain matches.
+  Report that none were visible only if the check was complete, and say when.
 - Distinguish what dispatch returned, any local check failure, and what a later
   lookup confirmed. If a combined command fails without showing the response
   or which step failed, say what is unknown. Carry the verified worker link
