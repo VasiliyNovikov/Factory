@@ -70,10 +70,8 @@ schema is missing or malformed, report the failure without dispatching that work
   [review context](pr-review.md#review-coverage). This includes verified same-head
   corrections or already-addressed findings, without requiring a new commit or
   explicit human review request.
-- For both routing and recovery, [verify the source attempt](#feedback-verification)
-  and its [posted-review receipt](../../.github/workflows/pr-review.yml). The receipt
-  matches the attempt's exact `REVIEW_MARKER` text in the raw review body, with or
-  without an HTML comment. Neither a marker nor a green run alone proves coverage.
+- For both routing and recovery, [verify the source attempt and receipt](#feedback-verification).
+  Neither a marker nor a green run alone proves coverage.
 - Prior approval does not cover a new head. Only the review worker may choose
   [scoped reassessment](pr-review.md#clean-default-branch-merges).
 
@@ -116,17 +114,24 @@ schema is missing or malformed, report the failure without dispatching that work
   discussions, review inline comments, and unresolved thread histories; outdated
   inline locations alone do not settle them. An empty review body alone is not a
   reason to skip actionable inline comments or replies.
-- Before forwarding reviewer-App findings, verify:
-  - The review belongs to the PR and is authored by the configured `REVIEWER_LOGIN`.
-  - Its marker identifies the Factory host's default-branch `pr-review.yml`
-    attempt for this target repository and PR. Legacy assignments without a
-    target mean the host.
-  - The full reviewed SHA in its body matches that attempt's `PR_HEAD_SHA`, not a
-    later review API `commit_id` or the worker's default-branch `head_sha`.
-  - The assessment succeeded without skipping, including its posted-review check.
-- Failed, incomplete, or conflicting source verification is failure, not a skip.
-  An unsuccessful assessment needs a fresh successful review; never
-  forward its findings as if verified or treat its failure as PR-code CI.
+- Before claiming coverage or forwarding reviewer-App findings, match the review
+  to exactly one default-branch [`pr-review.yml` attempt](../../.github/workflows/pr-review.yml)
+  on the Factory host. Reviews can quote earlier markers and SHAs. Consider all
+  distinct markers in the raw body, regardless of order or HTML comments.
+  - Verify the author is the configured `REVIEWER_LOGIN` and the assignment
+    matches the target repository and PR. Legacy assignments without a target
+    mean the host.
+  - Match the review ID to the attempt's posted review. `submitted_at` must
+    fall within that attempt's review job.
+  - Match the attempt's exact `REVIEW_MARKER` and `PR_HEAD_SHA` to this submission's
+    own marker and full reviewed SHA in the body. Do not rely on quoted values,
+    a later API `commit_id`, or the run's default-branch `head_sha`.
+  - Verify the assessment succeeded without skipping, including its posted-review
+    check for this submission.
+- If you cannot verify a unique source and receipt, report the gap as a failure,
+  not a skip. Do not claim coverage or forward that review's findings.
+  An unsuccessful assessment needs a fresh successful review; never treat its
+  failure as PR-code CI.
 - CI failure/timeout evidence must belong to the PR's current head or merge
   revision. Router outcomes and runs triggered by `workflow_dispatch` or
   `schedule`, including maintenance and Factory workers, are not PR-code CI feedback.
