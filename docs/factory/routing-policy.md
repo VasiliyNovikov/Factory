@@ -197,19 +197,24 @@ Before accepting eligibility:
   current GitHub outcomes across ordinary routing, sweeps, and reruns:
   - Paginate the host worker workflow's runs without `event`, `status`, or other
     [search filters capped at 1,000 results](https://docs.github.com/en/rest/actions/workflow-runs#list-workflow-runs-for-a-workflow).
-    Save the page objects from `gh api --paginate --slurp`. Collect their run
-    records with external `jq`:
+    Save the page objects from `gh api --paginate --slurp` and verify the fetch
+    reached the last page successfully. With external `jq`, compare every page's
+    unfiltered `total_count` with the number of distinct run IDs:
 
     ```jq
     if type == "array" and length > 0 and all(.[]; .workflow_runs | type == "array")
-    then [.[].workflow_runs[]]
-    else error("expected a workflow_runs array on every page")
-    end
+    then . else error("expected pages with workflow_runs arrays") end
+    | [.[].workflow_runs[]] as $runs
+    | ($runs | map(.id) | unique | length) as $count
+    | if all(.[]; .total_count == $count)
+         and all($runs[].id; type == "number" and . > 0 and . == floor)
+      then $runs
+      else error("invalid run ID or mismatched total_count")
+      end
     ```
 
-    Verify the fetch reached the last page successfully and the distinct run IDs
-    account for the unfiltered `total_count`. Only then select `workflow_dispatch`
-    runs locally, including queued, pending, requested, waiting, and running jobs.
+    Only then select `workflow_dispatch` runs locally, including queued, pending,
+    requested, waiting, and running jobs.
     Do not filter by `head_sha`: it identifies the host default-branch revision
     at dispatch. An empty selection from verified history means no dispatch runs;
     a failed, partial, or malformed read is unverified. Use the saved pages to
