@@ -251,6 +251,11 @@ Before accepting eligibility:
   record the URL returned by `gh workflow run`, or the REST `workflow_run_id`,
   `run_url`, and `html_url`. Use the returned link directly in reports.
   Acceptance is not successful worker execution or completed recovery.
+- A queued run may show only the workflow name in `display_title`. That
+  alone is not a mismatch or dispatch failure. Keep the accepted run ID and
+  link. Verify the assignment from authorized evidence for that ID without
+  requiring a title match. If unresolved, hold without redispatch and report
+  the missing evidence. Flag confirmed conflicts separately.
 - Distinguish what dispatch returned, any local check failure, and what a later
   lookup confirmed. If a combined command fails without showing the response
   or which step failed, say what is unknown. Carry the verified worker link
