@@ -48,6 +48,13 @@ checks in the target checkout; it must not switch or edit the executing Factory
 checkout. Proposed changes to Factory itself also go in `TARGET_ROOT` and become
 active tooling/policy only in a later workflow revision.
 
+Keep scratch files, including saved API responses, outside both checkouts at
+all times. Confirm the destination is ready before launching reads that write
+there. Independent reads can then run in parallel. If setup or `cd` fails,
+stop all dependent writes before any redirection. For relative paths, guard
+each shell with `cd -- "$scratch" || exit 1` so later commands cannot fall
+back to the checkout.
+
 Read project instructions from the checked target revision, without copying or
 replacing them. They govern project work, not Factory permissions, eligibility,
 credentials, or verification. Target files named `AGENTS.md`, `docs/factory/*`,
