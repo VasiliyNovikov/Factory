@@ -162,6 +162,13 @@ production baseline whose default revision is still current. Without such a
 baseline, an initial run can use the current UTC time, but is not a measured
 comparison.
 
+When collecting a production baseline for this experiment, record
+`maxPromptTokens` from `events.jsonl` in the report; production does not upload
+that file. Compare the recorded value with `maxPromptTokens` in the shadow's
+`events.jsonl`. A matching `contextTier` can hide a smaller offline limit.
+Missing or unequal limits rule out a matched comparison. Recheck both
+`engine.env` limits when the profile or CLI changes.
+
 Before claiming the shadow succeeded, inspect the complete live attempt:
 read-only generated permissions, no inherited secrets/App token, no unintended
 repository mutations, complete reports/provenance, exact model/task bindings, and

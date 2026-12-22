@@ -61,10 +61,12 @@ jq -e --arg exclusions "${excluded_tool_args[*]}" '
     .env.COPILOT_MODEL == "${{ inputs.model }}" and
     .env.SHADOW_REVIEW_EFFORT == "${{ inputs.effort }}" and
     .env.SHADOW_REVIEW_CONTEXT == "${{ inputs.context }}" and
+    all(.env.COPILOT_PROVIDER_MAX_PROMPT_TOKENS, .env.COPILOT_PROVIDER_MAX_OUTPUT_TOKENS;
+      tostring | test("^[1-9][0-9]*$")) and
     .env.GH_AW_ENGINE_CWD == "factory" and
     (.run | contains("factory_shadow_harness.cjs") and contains(" \($exclusions) --")))
 ' <<< "$shadow_workflows" > /dev/null || {
-  printf 'FAIL: shadow admission, secret/permission boundary, staging, profile binding, or tool exclusions\n' >&2
+  printf 'FAIL: shadow admission, secret/permission boundary, staging, profile binding, token limits, or tool exclusions\n' >&2
   exit 1
 }
 printf 'PASS: shadow admission, no inherited secrets, read-only permissions, staged outputs and tool exclusions\n'

@@ -47,6 +47,9 @@ engine:
     use: factory_shadow_harness.cjs
     max-retries: 0
   env:
+    # The pinned CLI runs offline and cannot discover the review model's limits.
+    COPILOT_PROVIDER_MAX_PROMPT_TOKENS: "952000"
+    COPILOT_PROVIDER_MAX_OUTPUT_TOKENS: "64000"
     GH_AW_HARNESS_STARTUP_RETRIES: "0"
     SHADOW_REVIEW_EFFORT: ${{ inputs.effort }}
     SHADOW_REVIEW_CONTEXT: ${{ inputs.context }}
