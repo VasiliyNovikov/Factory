@@ -247,10 +247,15 @@ Before accepting eligibility:
   discussion and outstanding feedback.
 - Worker concurrency is not dispatch deduplication; independent coordinators can
   race, so recheck and retain worker freshness guards.
-- Verify dispatch acceptance from the response. Before checking the worker,
-  record the URL returned by `gh workflow run`, or the REST `workflow_run_id`,
-  `run_url`, and `html_url`. Use the returned link directly in reports.
-  Acceptance is not successful worker execution or completed recovery.
+- Verify and record dispatch acceptance before checking the worker. Keep the
+  URL returned by `gh workflow run`. For [REST dispatch](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event),
+  a `200` with `workflow_run_id`, `run_url`, and `html_url` identifying the same
+  host run is sufficient. Record all three. Do not fail or search run history
+  because the response lacks worker fields such as `id` or `workflow_id`.
+- Use the returned link directly in reports. [Look up the worker](https://docs.github.com/en/rest/actions/workflow-runs#get-a-workflow-run)
+  by the returned run ID (`workflow_run_id` for REST). Verify its assignment
+  and outcome separately from acceptance. If the run is unfinished, report
+  its current state without waiting for completion.
 - Distinguish what dispatch returned, any local check failure, and what a later
   lookup confirmed. If a combined command fails without showing the response
   or which step failed, say what is unknown. Carry the verified worker link
@@ -260,9 +265,9 @@ Before accepting eligibility:
   acceptance. Record later verification separately; it cannot retroactively
   authorize that dispatch. Reconcile the accepted work and its outcomes under
   these retry rules, without blind redispatch.
-- Reconcile errors, timeouts, missing run details, or other uncertain responses
-  before retrying; never blindly dispatch again. A missing link or not-yet-visible
-  run is not grounds to repeat an accepted dispatch.
+- Reconcile errors, timeouts, missing or conflicting run details, and other
+  uncertain responses before retrying; never blindly dispatch again. A missing
+  link or not-yet-visible run is not grounds to repeat an accepted dispatch.
   A terminal failed/timed-out/cancelled worker may justify recovery only after
   checking its partial mutations, current eligibility, and remaining work.
 - Do not automatically repeat an unsuccessful recovery (failure, timeout, or
