@@ -35,16 +35,8 @@ jobs:
       TRACKING_LABEL: factory-issue-${{ inputs.issue_number }}
       RESULT_MARKER: factory-triage-run:${{ github.run_id }}:${{ github.run_attempt }}
     steps:
-      - name: Check out Factory workflow revision
-        uses: actions/checkout@v6
-        with:
-          repository: ${{ github.repository }}
-          ref: ${{ github.workflow_sha }}
-          path: factory
-          persist-credentials: false
-
       - name: Set target context
-        uses: ./factory/.github/actions/target-context
+        uses: $/.github/actions/target-context
         with:
           target-repository: ${{ inputs.target_repository || github.repository }}
 
