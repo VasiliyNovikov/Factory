@@ -189,15 +189,16 @@ Before accepting eligibility:
 - After preflight (including any worker-schema and ancestry checks), recheck
   eligibility and relevant discussion/source. **Immediately before each dispatch**,
   refresh the worker run list alongside the target and current default-branch
-  revision. Do not reuse one snapshot across a batch: a competing worker
-  can start without changing the PR or base. Reconcile new or changed runs
-  across coordinators against the outstanding request.
+  revision. A competing worker can start mid-batch without changing the PR
+  or base. Reconcile new or changed runs across coordinators against the
+  outstanding request.
   For PR work, read the PR itself for its state and head. Do not dispatch a closed
   or merged PR, even if its head commit is reachable. Reassess if the head,
   default branch, or other relevant evidence changed.
 - Reconcile native workflow runs, coordinator logs/summaries, worker receipts, and
   current GitHub outcomes across ordinary routing, sweeps, and reruns:
-  - Paginate the host worker workflow's runs without `event`, `status`, or other
+  - **Full history:** First paginate the host worker workflow's runs without
+    `event`, `status`, or other
     [search filters capped at 1,000 results](https://docs.github.com/en/rest/actions/workflow-runs#list-workflow-runs-for-a-workflow).
     Save the page objects from `gh api --paginate --slurp`. Collect their run
     records with external `jq`:
@@ -216,7 +217,14 @@ Before accepting eligibility:
     at dispatch. An empty selection from verified history means no dispatch runs;
     a failed, partial, or malformed read is unverified. Use the saved pages to
     fix parsing errors. They show run state at fetch time, not repair time.
-    Fetch the worker list again after the repair for the final pre-dispatch check.
+    After a repair, refresh again before dispatch.
+  - **Pre-dispatch refresh:** Within the same batch, you can stop paging once
+    the newest unfiltered pages overlap the verified history and the combined
+    distinct run IDs account for the current `total_count`. Keep the fresh
+    records for overlapping IDs. Recheck the status and attempt of older runs
+    that could cover this request, even if previously completed:
+    [reruns keep their run ID](https://docs.github.com/en/actions/reference/workflows-and-actions/variables#default-environment-variables).
+    If coverage is uncertain, repeat the full read or hold the affected dispatch.
   - Find candidates by matching the start of `display_title` to the deployed
     worker's `run-name`: `Issue implementation: OWNER/REPO#ISSUE (coordinator`
     (likewise for `Issue triage`) or `PR review: OWNER/REPO#PR:` before the head
@@ -256,10 +264,11 @@ Before accepting eligibility:
   `run_url`, and `html_url`. Use the returned link directly in reports.
   Acceptance does not prove successful execution, completed recovery, or the
   absence of duplicates.
-- For the final batch report, reconcile each assignment against fresh worker
-  history across coordinators, not just this run's returned IDs. Link competing
-  runs by request. Distinguish confirmed duplicates from uncertain matches.
-  Report that none were visible only if the check was complete, and say when.
+- For the final batch report, fetch each worker workflow's full history again.
+  Reconcile each assignment across coordinators, not just this run's returned
+  IDs. Link competing runs by request, separating confirmed duplicates from
+  uncertain matches. Report no visible duplicates only after a complete check,
+  and say when you checked.
 - Distinguish what dispatch returned, any local check failure, and what a later
   lookup confirmed. If a combined command fails without showing the response
   or which step failed, say what is unknown. Carry the verified worker link
