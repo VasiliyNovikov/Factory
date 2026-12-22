@@ -98,6 +98,10 @@ Include:
   and API invocation evidence (endpoint/operation, credential role, and outcome,
   including the first optional lookup). Use role/variable names, never token values;
   disclose any credential deviation separately from later compliant reads.
+- **Catalog compatibility:** Report how many profiles you checked and how many
+  had a listed model. Limit each capability claim to profiles with supporting
+  catalog evidence. Name the profiles using each unlisted ID. Absence alone
+  leaves their capabilities and live behavior unverified, not failed.
 - **Decisions:** a row per workflow/invocation with current
   profile/model/reasoning/context settings, retain or proposed settings,
   rationale/evidence, and constraints. Explicitly identify workflows without AI.
