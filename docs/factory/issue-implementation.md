@@ -244,16 +244,18 @@ The router owns the AI approval assessment for this merge of default-branch
 content only. The worker verifies the push run with the built-in token, then
 uses the Factory App to recheck ownership, labels, open state, both refs and
 the [exact assessed context](../../scripts/base-context.sh), including approval
-and edit/deletion histories. Copilot handles changed evidence, conflicts,
-parent/child issues and histories beyond the reader's bounds (including
-100 threads, 50 comments per thread or 50 edits per item). It also handles
-all other assignments and rechecks live state even after a newer push.
+and edit/deletion histories. Copilot rechecks live state for all other work,
+including changed evidence, conflicts, parent/child issues and histories beyond
+the reader's bounds.
 
+Match `source.after` to the push router's `head_sha`. Use the live default
+branch tip as the base, even if it arrived after checkout.
 If already current, record the verified no-op. Otherwise request GitHub's
 [branch update](https://docs.github.com/en/rest/pulls/pulls#update-a-pull-request-branch)
 once with the dispatched `head_sha` as `expected_head_sha`. Acceptance is not
-completion. Require unchanged context and base, exactly the old head and that
-base as ordered parents, and the clean `git merge-tree --write-tree` tree.
+completion. Require unchanged assessed context, exactly the old head and the
+checked base as ordered parents, and the clean `git merge-tree --write-tree`
+tree. A later push neither invalidates that merge nor counts as covered by it.
 Record verified results in the run summary **without a PR comment**. Offline CI
 checks the published revision; failure routing and independent review still apply.
 

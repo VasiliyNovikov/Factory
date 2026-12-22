@@ -67,12 +67,16 @@ if jq -e '.data.repository.pullRequest.reviewThreads |
   snapshot=$(read_context 100 50)
 fi
 
-# The head is checked separately: it must change on update. Never certify a
-# partial page or an issue that also needs parent/child reconciliation.
-digest=$(jq -ceS '.data.repository | del(.pullRequest.headRef)' <<< "$snapshot" | sha256sum)
+# Keep branch names and approval evidence stable. The worker checks the live
+# revisions separately: the head changes on update and the base can advance.
+digest=$(jq -ceS '
+  .data.repository | del(.pullRequest.headRef, .pullRequest.baseRef, .defaultBranchRef.target)
+' <<< "$snapshot" | sha256sum)
 jq -ce --arg digest "${digest%% *}" '
   .data.repository | select(.issue and .pullRequest) |
   if [.pullRequests.nodes[].number] == [.pullRequest.number] and
+     (.defaultBranchRef.target.oid | type == "string" and test("^[0-9a-f]{40}\\z")) and
+     .pullRequest.baseRef.target.oid == .defaultBranchRef.target.oid and
      .issue.parent == null and .issue.subIssues.totalCount == 0 and
      all(.. | objects | select(has("pageInfo")); .pageInfo.hasNextPage == false)
   then . + {base_context: $digest} else . end

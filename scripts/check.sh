@@ -188,14 +188,14 @@ root=$(git commit-tree "$tree" -m root)
 head=$(git commit-tree "$tree" -p "$root" -m head)
 FACTORY_SHA=$(git commit-tree "$tree" -p "$root" -m base)
 merged=$(git commit-tree "$tree" -p "$head" -p "$FACTORY_SHA" -m update)
-export FACTORY_SHA head
+export FACTORY_SHA head router_sha="$FACTORY_SHA"
 
 cat > bin/gh <<'SH'
 #!/usr/bin/env bash
 set -euo pipefail
 if [[ $2 == repos/owner/repo/actions/runs/42 ]]; then
   [[ $GH_TOKEN == actions ]]
-  jq -n --arg sha "$FACTORY_SHA" '{event:"push", head_sha:$sha, head_branch:"main",
+  jq -n --arg sha "$router_sha" '{event:"push", head_sha:$sha, head_branch:"main",
     repository:{full_name:"owner/repo"}, path:".github/workflows/factory-router.yml"}'
   exit
 fi
@@ -224,21 +224,35 @@ jq -n --arg base "$FACTORY_SHA" --arg head "$head" '
       baseRefName:"main",baseRef:{target:{oid:$base}}})}}}
 ' > original
 cp original live
-"$repo_root/scripts/base-context.sh" 1 2 | jq -e --arg base "$FACTORY_SHA" --arg head "$head" '
+"$repo_root/scripts/base-context.sh" 1 2 | jq -e --arg push "$router_sha" --arg head "$head" '
   {inputs:{issue_number:"1",source_pr:"2",router_run_id:"42",head_sha:$head,
-    source:({event:"push",ref:"refs/heads/main",after:$base,base_context:.base_context}|tojson)}}
+    source:({event:"push",ref:"refs/heads/main",after:$push,base_context:.base_context}|tojson)}}
 ' > event
-jq --arg sha "$merged" --arg tree "$tree" '
-  .data.repository.pullRequest |= (.headRef.target = {oid:$sha,tree:{oid:$tree},
-    parents:{nodes:[.headRef.target,.baseRef.target]}})
-' original > clean
+
+with_base() {
+  jq --arg base "$1" '.data.repository |= ((.defaultBranchRef, .pullRequest.baseRef).target.oid = $base)'
+}
+
+updated_context() {
+  jq --arg sha "$merged" --arg tree "$tree" '
+    .data.repository.pullRequest |= (.headRef.target = {oid:$sha,tree:{oid:$tree},
+      parents:{nodes:[.headRef.target,.baseRef.target]}})
+  ' live
+}
+updated_context > clean
 
 case_name='incomplete evidence must not qualify for a native update'
 jq '.data.repository.issue.comments.pageInfo.hasNextPage=true' original > live
 "$repo_root/scripts/base-context.sh" 1 2 | jq -e '.base_context == null' > output || fail 'issued a digest'
 
-case_name='changed approval or moved head must not update'
-for change in '.issue.comments.nodes[0].body="Revoked"' '.pullRequest.headRef.target.oid="moved"'; do
+case_name='unrelated push router must not update'
+cp original live
+router_sha="$root" "$repo_root/scripts/update-branch.sh" > output
+[[ ! -s writes && ! -s result ]] || fail 'unexpected update or verification'
+
+case_name='changed approval, moved head or inconsistent base must not update'
+for change in '.issue.comments.nodes[0].body="Revoked"' '.pullRequest.headRef.target.oid="moved"' \
+  '.pullRequest.baseRef.target = .pullRequest.headRef.target'; do
   jq ".data.repository |= ($change)" original > live
   "$repo_root/scripts/update-branch.sh" > output
   [[ ! -s writes && ! -s result ]] || fail 'unexpected update or verification'
@@ -253,10 +267,31 @@ for change in '.oid=.parents.nodes[0].oid' '.parents.nodes |= reverse' '.tree.oi
   [[ -s handoff && ! -s result ]] || fail 'missing failure handoff'
 done
 
+assert_update() {
+  : > writes
+  : > result
+  "$repo_root/scripts/update-branch.sh" > output || fail 'native update failed'
+  [[ $(cat writes) == put && $(cat result) == verified=true ]] || fail 'expected one verified update'
+}
+
 case_name='verified native update'
 cp original live
 cp clean published
-: > writes
-"$repo_root/scripts/update-branch.sh" > output
-[[ $(cat writes) == put && $(cat result) == verified=true ]] || fail 'expected one verified update'
+assert_update
+
+case_name='pushes before dispatch, after checkout and before verification'
+FACTORY_SHA=$(git commit-tree "$tree" -p "$router_sha" -m worker)
+git update-ref refs/heads/main "$FACTORY_SHA"
+git update-ref refs/heads/factory/issue-1 "$head"
+git clone -q --no-checkout . checkout
+echo change > file
+git add file
+tree=$(git write-tree)
+base=$(git commit-tree "$tree" -p "$FACTORY_SHA" -m live)
+merged=$(git commit-tree "$tree" -p "$head" -p "$base" -m update)
+later=$(git commit-tree "$tree" -p "$base" -m later)
+git update-ref refs/heads/main "$later"
+with_base "$base" < original > live
+updated_context | with_base "$later" > published
+TARGET_ROOT="$temp_dir/checkout" assert_update
 printf 'PASS: native base-update guards, publication and failure handoff\n'
