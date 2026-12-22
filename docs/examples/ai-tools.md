@@ -122,7 +122,7 @@ Run the same checks locally and in CI:
 ./scripts/check.sh
 ```
 
-Requires Bash, `jq`, [Mike Farah's `yq` v4](https://github.com/mikefarah/yq), and
+Requires Git 2.38+, Bash, `jq`, [Mike Farah's `yq` v4](https://github.com/mikefarah/yq), and
 standard shell utilities, all preinstalled on the Ubuntu CI runner.
 The checks validate each `scripts/*.sh` with `bash -n` and parse
 `.github/model-config.json` as one JSON object. YAML parsing requires the shared
@@ -146,6 +146,10 @@ rejection of unknown profiles, invalid context values, or arguments without invo
 Copilot. These argument checks do not inspect live root or native-task toolsets.
 Fixtures keep the checks independent of live model choices; the production
 configuration is not modified.
+
+[Native base update](../factory/issue-implementation.md#native-push-updates)
+checks use a disposable Git history and stubbed GitHub responses to exercise
+stale evidence, credential selection, the guarded update and published parents/tree.
 
 [Offline CI](../../.github/workflows/offline-checks.yml) runs this command on pull
 requests and default-branch pushes, with read-only contents access and no persisted

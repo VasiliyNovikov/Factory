@@ -30,7 +30,11 @@ flowchart TD
     ownerDecision --> router
     triage -->|Ready: tracking label, then triaged| router
     triage -->|Not ready| reply["Clarification or explanation"]
-    router -->|Ready issue, feedback, or base update| implementation["Implementation"]
+    router -->|Ready issue or feedback| implementation["Implementation"]
+    router -->|Push maintenance| native{"Verified native update?"}
+    native -->|No| implementation
+    native -->|Updated| pr
+    native -->|Already current| skip
     implementation --> pr["Create or update the issue's PR"]
     implementation --> children["Create or reuse native sub-issues"]
     children -->|New issue| router
@@ -68,10 +72,11 @@ Factory's workflow authentication.
 PR reviewers may run PR code, tests, and focused experiments under the
 [PR-review execution rules](docs/factory/pr-review.md#local-checks).
 
-Implementation keeps eligible PRs current with the default branch and resolves
-conflicts, but never merges PRs or closes issues. It self-reviews changed candidates
-with the `review` profile before publication, except for clean default-branch-only
-maintenance.
+Implementation keeps eligible PRs current with the default branch, but never
+merges PRs or closes issues. On a push, [verified native updates](docs/factory/issue-implementation.md#native-push-updates)
+need no implementation AI or routine PR comment. Copilot resolves conflicts
+and self-reviews changed candidates with the `review` profile before publication,
+except for clean default-branch-only maintenance.
 Independent PR review still runs. Verified clean base-merge heads can reuse prior
 coverage for a [scoped reassessment](docs/factory/pr-review.md#clean-default-branch-merges),
 with a fresh review of the new head.

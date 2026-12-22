@@ -39,6 +39,19 @@ This guide owns event selection, push fan-out, and event-specific provenance.
   dispatch one [base-maintenance worker](issue-implementation.md#default-branch-maintenance)
   per uncovered PR, even if its head already contains the base. Implementation
   verifies any no-op; mergeability does not gate routing.
+- For a push only, use `"$FACTORY_ROOT/scripts/base-context.sh" ISSUE PR` with
+  the router's built-in token for the live issue/PR discussion and approval read.
+  Inspect the evidence under the shared policy. Include its `base_context` in
+  `source` only for that exact approved, base-only assignment with no outstanding
+  feedback or CI work, including from replaced jobs. The digest binds the read;
+  it does not grant approval.
+- If the digest is absent, complete the usual checks (including remaining
+  pages and related work) before dispatching without it. Missing approval or
+  incomplete verification still blocks dispatch. For uncovered feedback, send
+  the normal feedback assignment instead; it also updates the base.
+- A verified [native update](issue-implementation.md#native-push-updates)
+  needs no PR comment. Route the new head for review and any Offline CI failure
+  as usual.
 - Include discovery, dispatch verification, and complete/partial reporting in the budget.
 - The push trigger lists `master`; update that filter if the default branch is
   renamed. Ordinary Factory-branch pushes do not match. This filter is not an
@@ -103,8 +116,9 @@ these event-specific `source` fields:
   and the original `comment_id`, without new worker inputs.
 - PR metadata edits use `event: "pull_request_target"`, `action: "edited"`, and
   `pr_number`; preserve the relevant changed-context evidence in the report.
-- Push maintenance includes `event: "push"`, `ref`, and `after` in `source` for
-  provenance, not as live revision checks.
+- Push maintenance uses only `event: "push"`, `ref`, `after`, `issue_number`, `pr_number`
+  and, [when verified](#default-branch-maintenance), `base_context` in `source`.
+  Push fields are provenance, not live revision checks.
 
 ## Accepted risk: router changes can run before merge
 

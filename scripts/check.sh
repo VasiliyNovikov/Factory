@@ -175,3 +175,88 @@ for context in '"false"' null; do
 done
 
 printf 'PASS: copilot direct/Fusion profiles, literal prompt, exit status, and invalid arguments\n'
+
+# Use a disposable Git history and only stub GitHub and polling delays.
+export FACTORY_ROOT="$repo_root" TARGET_ROOT="$temp_dir" PATH="$temp_dir/bin:$PATH"
+export TARGET_OWNER=owner TARGET_NAME=repo TARGET_REPOSITORY=owner/repo FACTORY_REPOSITORY=owner/repo
+export GITHUB_REF=refs/heads/main FACTORY_LOGIN='worker[bot]' GH_TOKEN=app GITHUB_TOKEN=actions
+export GITHUB_EVENT_PATH=event GITHUB_OUTPUT=result GITHUB_ENV=handoff GITHUB_STEP_SUMMARY=summary
+export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.org GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.org
+git init -q
+tree=$(git mktree < /dev/null)
+root=$(git commit-tree "$tree" -m root)
+head=$(git commit-tree "$tree" -p "$root" -m head)
+FACTORY_SHA=$(git commit-tree "$tree" -p "$root" -m base)
+merged=$(git commit-tree "$tree" -p "$head" -p "$FACTORY_SHA" -m update)
+export FACTORY_SHA head
+
+cat > bin/gh <<'SH'
+#!/usr/bin/env bash
+set -euo pipefail
+if [[ $2 == repos/owner/repo/actions/runs/42 ]]; then
+  [[ $GH_TOKEN == actions ]]
+  jq -n --arg sha "$FACTORY_SHA" '{event:"push", head_sha:$sha, head_branch:"main",
+    repository:{full_name:"owner/repo"}, path:".github/workflows/factory-router.yml"}'
+  exit
+fi
+[[ $GH_TOKEN == app ]]
+case "$*" in
+  'api graphql '*) cat live ;;
+  *'PUT repos/owner/repo/pulls/2/update-branch'*)
+    [[ $* == *"expected_head_sha=$head"* ]]
+    echo put >> writes
+    echo 'HTTP/2.0 202 Accepted'
+    cp published live ;;
+  'api repos/owner/repo/pulls/2 '*) jq -r .data.repository.pullRequest.headRef.target.oid live ;;
+  *) exit 1 ;;
+esac
+SH
+printf '#!/bin/sh\nexit 0\n' > bin/sleep
+chmod +x bin/gh bin/sleep
+
+jq -n --arg base "$FACTORY_SHA" --arg head "$head" '
+  {state:"OPEN", labels:{nodes:[{name:"triaged"},{name:"factory-issue-1"}]}} as $eligible |
+  {data:{repository:{nameWithOwner:"owner/repo",defaultBranchRef:{name:"main",target:{oid:$base}},
+    pullRequests:{nodes:[{number:2}]},
+    issue:($eligible + {number:1,subIssues:{totalCount:0},comments:{nodes:[{body:"Approved"}]}}),
+    pullRequest:($eligible + {number:2,author:{__typename:"Bot",login:"worker"},
+      headRepository:{nameWithOwner:"owner/repo"},headRefName:"factory/issue-1",headRef:{target:{oid:$head}},
+      baseRefName:"main",baseRef:{target:{oid:$base}}})}}}
+' > original
+cp original live
+"$repo_root/scripts/base-context.sh" 1 2 | jq -e --arg base "$FACTORY_SHA" --arg head "$head" '
+  {inputs:{issue_number:"1",source_pr:"2",router_run_id:"42",head_sha:$head,
+    source:({event:"push",ref:"refs/heads/main",after:$base,base_context:.base_context}|tojson)}}
+' > event
+jq --arg sha "$merged" --arg tree "$tree" '
+  .data.repository.pullRequest |= (.headRef.target = {oid:$sha,tree:{oid:$tree},
+    parents:{nodes:[.headRef.target,.baseRef.target]}})
+' original > clean
+
+case_name='incomplete evidence must not qualify for a native update'
+jq '.data.repository.issue.comments.pageInfo.hasNextPage=true' original > live
+"$repo_root/scripts/base-context.sh" 1 2 | jq -e '.base_context == null' > output || fail 'issued a digest'
+
+case_name='changed approval or moved head must not update'
+for change in '.issue.comments.nodes[0].body="Revoked"' '.pullRequest.headRef.target.oid="moved"'; do
+  jq ".data.repository |= ($change)" original > live
+  "$repo_root/scripts/update-branch.sh" > output
+  [[ ! -s writes && ! -s result ]] || fail 'unexpected update or verification'
+done
+
+case_name='accepted update without a verified merge'
+for change in '.oid=.parents.nodes[0].oid' '.parents.nodes |= reverse' '.tree.oid="different"'; do
+  cp original live
+  jq ".data.repository.pullRequest.headRef.target |= ($change)" clean > published
+  : > handoff
+  if "$repo_root/scripts/update-branch.sh" > output; then fail 'unverified update succeeded'; fi
+  [[ -s handoff && ! -s result ]] || fail 'missing failure handoff'
+done
+
+case_name='verified native update'
+cp original live
+cp clean published
+: > writes
+"$repo_root/scripts/update-branch.sh" > output
+[[ $(cat writes) == put && $(cat result) == verified=true ]] || fail 'expected one verified update'
+printf 'PASS: native base-update guards, publication and failure handoff\n'

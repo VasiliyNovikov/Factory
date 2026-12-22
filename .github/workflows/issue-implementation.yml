@@ -32,6 +32,7 @@ jobs:
     concurrency:
       group: issue-implementation-${{ inputs.target_repository && inputs.target_repository != github.repository && format('{0}-', inputs.target_repository) || '' }}factory-issue-${{ inputs.issue_number }}
       cancel-in-progress: false
+      queue: max
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -88,7 +89,16 @@ jobs:
             printf 'GIT_COMMITTER_EMAIL=%s+%s@users.noreply.github.com\n' "$id" "$login"
           } >> "$GITHUB_ENV"
 
+      - name: Try a clean push-only base update
+        id: base
+        if: github.actor == 'github-actions[bot]' && inputs.source_pr != ''
+        env:
+          GH_TOKEN: ${{ steps.factory-token.outputs.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash "$FACTORY_ROOT/scripts/update-branch.sh"
+
       - name: Implement, decompose, or reply with Copilot
+        if: (success() && steps.base.outputs.verified != 'true') || (failure() && steps.base.outcome == 'failure')
         uses: ./factory/.github/actions/ai
         with:
           gh-token: ${{ steps.factory-token.outputs.token }}
