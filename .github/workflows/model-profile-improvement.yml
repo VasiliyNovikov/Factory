@@ -18,18 +18,8 @@ jobs:
       contents: read
       copilot-requests: write
     steps:
-      - name: Check out invocation revision
-        uses: actions/checkout@v6
-        with:
-          repository: ${{ github.repository }}
-          ref: ${{ github.workflow_sha }}
-          path: factory
-          persist-credentials: false
-
       - name: Set target context
-        uses: ./factory/.github/actions/target-context
-        with:
-          target-repository: ${{ github.repository }}
+        uses: $/.github/actions/target-context
 
       - name: Create Factory model improvement token
         id: factory-token
