@@ -247,15 +247,12 @@ Before accepting eligibility:
   discussion and outstanding feedback.
 - Worker concurrency is not dispatch deduplication; independent coordinators can
   race, so recheck and retain worker freshness guards.
-- Verify and record dispatch acceptance before checking the worker. Keep the
-  URL returned by `gh workflow run`. For [REST dispatch](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event),
-  a `200` with `workflow_run_id`, `run_url`, and `html_url` identifying the same
-  host run is sufficient. Record all three. Do not fail or search run history
-  because the response lacks worker fields such as `id` or `workflow_id`.
-- Use the returned link directly in reports. [Look up the worker](https://docs.github.com/en/rest/actions/workflow-runs#get-a-workflow-run)
-  by the returned run ID (`workflow_run_id` for REST). Verify its assignment
-  and outcome separately from acceptance. If the run is unfinished, report
-  its current state without waiting for completion.
+- Record dispatch acceptance: the `gh workflow run` URL or a [REST `200`](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event)
+  with `workflow_run_id`, `run_url`, and `html_url` for the same host run.
+  Missing `id` or `workflow_id` here is no reason to fail or search run history.
+- Then [verify worker assignment and outcome](https://docs.github.com/en/rest/actions/workflow-runs#get-a-workflow-run)
+  by the returned run ID. Report the returned link and current status without
+  waiting for completion.
 - Distinguish what dispatch returned, any local check failure, and what a later
   lookup confirmed. If a combined command fails without showing the response
   or which step failed, say what is unknown. Carry the verified worker link
