@@ -135,14 +135,14 @@ approval; verified configured automation's own work is exempt under the shared
 policy. Router/triage may request approval; this is not a pre-Copilot gate.
 Workers recheck each request.
 
-Factory tooling checkouts use `github.workflow_sha`; target code and project
-guidance stay separate. Only the Factory-local target is enabled. Manual jobs skip
-non-default refs.
+`$/.github/actions/target-context` checks out Factory tooling at `github.workflow_sha`.
+Target code and project guidance stay separate. Only the Factory-local target is
+enabled. Manual jobs skip non-default refs.
 Eligible submitted reviews are the router exception: they run PR-merge-revision
 code before merge, with the [documented risk](docs/factory/factory-router.md#accepted-risk-router-changes-can-run-before-merge).
 
 Workflows share [`.github/actions/ai`](docs/examples/ai-tools.md#shared-factory-action)
-from the pinned Factory checkout for installation and invocation. Checkout,
+from the pinned Factory checkout for installation and invocation. Target checkout,
 credentials, Git identity, prompts, and receipt checks stay in callers.
 
 [AI setup](docs/examples/ai-tools.md), [PR creation](docs/examples/create-pull-request.md),
