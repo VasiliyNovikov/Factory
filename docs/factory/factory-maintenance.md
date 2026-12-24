@@ -36,6 +36,12 @@ and keep the executing Factory checkout unchanged.
   If a page, link, or state is unverified, name the affected issue and missing
   evidence; do not dispatch that work or report discovery complete. A closed
   blocker alone does not prove delivery or lift a separate owner hold.
+- Pass full API responses and derived records via stdin or temporary files
+  outside the checkout, from the first fetch through each pre-dispatch refresh.
+  Even one record can be too large for an argument or environment variable.
+  For example, join files with `jq --slurpfile` instead of passing records via
+  `--argjson`. Verify pagination and report fetch or parse failures, including
+  in pipelines.
 - Do not limit discovery to recently updated targets or the interval since the
   last sweep: missed events can leave old work untouched. Earlier sweep evidence
   helps reconcile actions but is not a watermark excluding unresolved work.
