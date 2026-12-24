@@ -57,12 +57,7 @@ engine:
     group: owner-feedback-shadow-engine
     cancel-in-progress: false
 timeout-minutes: 35
-checkout:
-  repository: ${{ github.repository }}
-  ref: ${{ github.workflow_sha }}
-  path: factory
-  github-token: ${{ secrets.GITHUB_TOKEN }}
-  pull-request: false
+checkout: false
 sandbox:
   agent:
     model-fallback: false
