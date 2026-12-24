@@ -193,10 +193,10 @@ to run the [installer](../../scripts/install-tools.sh) up to three times, waitin
     prompt: Reply with 'Hello from CI'. Do not use any tools.
 ```
 
-- Check out the repository first. Installed Factory workflows check out tooling
-  at `github.workflow_sha` in `factory/` and call
-  `./factory/.github/actions/ai`; the root-checkout example above still works.
-  The action anchors its working directory and scripts to its own checkout, so
+- The example above requires a root checkout. Installed Factory workflows use
+  `$/.github/actions/target-context` to check out `github.workflow_sha` in
+  `factory/`, then call `./factory/.github/actions/ai`.
+  The AI action anchors its working directory and scripts to its own checkout, so
   target scripts, model configuration, and instructions cannot replace its setup.
   See the [separate target checkout contract](../factory/target-context.md);
   implementation needs App-authenticated full history there.
@@ -211,8 +211,8 @@ to run the [installer](../../scripts/install-tools.sh) up to three times, waitin
 - `skipped` forwards the invocation's `GITHUB_OUTPUT` value for triage/review
   receipt checks. Install and invocation errors fail the action, not skip it.
 
-Checkout, App permissions/token creation, Git identity, prompts, and receipt checks
-remain in the owning workflows.
+Workflows own target checkout, App permissions and token creation, Git identity,
+prompts, and receipt checks.
 
 ### Nested AI invocations
 
