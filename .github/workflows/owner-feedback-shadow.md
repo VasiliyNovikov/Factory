@@ -106,10 +106,8 @@ safe-outputs:
     labels: []
     max-issue-artifacts: 0
 steps:
-  - name: Set Factory target context
-    uses: ./factory/.github/actions/target-context
-    with:
-      target-repository: ${{ github.repository }}
+  - name: Set target context
+    uses: $/.github/actions/target-context
 pre-agent-steps:
   - name: Bind comparison revision and deadline harness
     env:

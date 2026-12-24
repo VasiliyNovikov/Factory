@@ -28,16 +28,8 @@ jobs:
       effort: ${{ steps.profile.outputs.effort }}
       context: ${{ steps.profile.outputs.context }}
     steps:
-      - name: Check out Factory workflow revision
-        uses: actions/checkout@v6
-        with:
-          ref: ${{ github.workflow_sha }}
-          path: factory
-          persist-credentials: false
-      - name: Set Factory target context
-        uses: ./factory/.github/actions/target-context
-        with:
-          target-repository: ${{ github.repository }}
+      - name: Set target context
+        uses: $/.github/actions/target-context
       - name: Read the review profile
         id: profile
         run: |
