@@ -11,9 +11,11 @@ There is no enrollment, forwarding, or external execution yet.
   inputs retain the existing host-local behavior.
 - Follow the shared [dispatch contract](routing-policy.md#dispatch-contract)
   for deployed worker inputs.
-- The [context action](../../.github/actions/target-context/action.yml) rejects
-  any other target before App-token creation, target checkout, or AI setup.
-  It also verifies the Factory checkout against `github.workflow_sha`.
+- [`$/.github/actions/target-context`](../../.github/actions/target-context/action.yml)
+  runs [at the workflow commit](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/find-and-customize-actions#adding-an-action-from-the-same-repository)
+  without a prior checkout. It rejects non-host targets before checking out Factory
+  at `github.workflow_sha` in `factory/` with `persist-credentials: false`. It must
+  verify `HEAD` before context export, App-token creation, target checkout, or AI setup.
 - Qualify issue/PR identities with the target repository in assignments,
   reporting, and API calls. The issue branch remains
   `factory/issue-NUMBER` **inside that target**; labels and run markers are unchanged.

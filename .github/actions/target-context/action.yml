@@ -1,5 +1,5 @@
 name: Set Factory target context
-description: Validate the local-only target and separate Factory tooling from target work
+description: Validate the host target, check out pinned Factory tooling, and export context
 
 inputs:
   target-repository:
@@ -9,26 +9,37 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Validate target and record Factory context
+    - name: Validate target
       shell: bash
       env:
         REQUESTED_TARGET: ${{ inputs.target-repository }}
-        FACTORY_REPOSITORY: ${{ github.repository }}
-        EXPECTED_FACTORY_SHA: ${{ github.workflow_sha }}
-        FACTORY_ACTION_PATH: ${{ github.action_path }}
-        TARGET_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
       run: |
         set -euo pipefail
-        if [[ "$REQUESTED_TARGET" != "$FACTORY_REPOSITORY" ]]; then
-          printf '::error::Only the Factory host is enabled as a target: %s\n' "$FACTORY_REPOSITORY"
+        if [[ "$REQUESTED_TARGET" != "$GITHUB_REPOSITORY" ]]; then
+          printf '::error::Only the Factory host is enabled as a target: %s\n' "$GITHUB_REPOSITORY"
           printf '\nTarget rejected: only %s is enabled; no target work was started.\n' \
-            "$FACTORY_REPOSITORY" >> "$GITHUB_STEP_SUMMARY"
+            "$GITHUB_REPOSITORY" >> "$GITHUB_STEP_SUMMARY"
           exit 1
         fi
 
-        factory_root=$(cd "$FACTORY_ACTION_PATH/../../.." && pwd)
+    - name: Check out Factory workflow revision
+      uses: actions/checkout@v6
+      with:
+        repository: ${{ github.repository }}
+        ref: ${{ github.workflow_sha }}
+        path: factory
+        persist-credentials: false
+
+    - name: Verify Factory checkout and record context
+      shell: bash
+      env:
+        REQUESTED_TARGET: ${{ inputs.target-repository }}
+        TARGET_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      run: |
+        set -euo pipefail
+        factory_root="$GITHUB_WORKSPACE/factory"
         factory_sha=$(git -C "$factory_root" rev-parse HEAD)
-        if [[ "$factory_sha" != "$EXPECTED_FACTORY_SHA" ]]; then
+        if [[ "$factory_sha" != "$GITHUB_WORKFLOW_SHA" ]]; then
           printf '::error::Factory checkout does not match the executing workflow revision.\n'
           printf '\nFactory context failed: tooling checkout does not match the workflow revision.\n' \
             >> "$GITHUB_STEP_SUMMARY"
@@ -36,7 +47,7 @@ runs:
         fi
 
         {
-          printf 'FACTORY_REPOSITORY=%s\n' "$FACTORY_REPOSITORY"
+          printf 'FACTORY_REPOSITORY=%s\n' "$GITHUB_REPOSITORY"
           printf 'FACTORY_SHA=%s\n' "$factory_sha"
           printf 'FACTORY_ROOT=%s\n' "$factory_root"
           printf 'TARGET_REPOSITORY=%s\n' "$REQUESTED_TARGET"
@@ -47,5 +58,5 @@ runs:
           printf 'GH_REPO=%s\n' "$REQUESTED_TARGET"
         } >> "$GITHUB_ENV"
         printf '\nFactory tooling/policy: [%s@%s](https://github.com/%s/commit/%s). Target: [%s](https://github.com/%s). Target revisions are checked by the worker.\n' \
-          "$FACTORY_REPOSITORY" "$factory_sha" "$FACTORY_REPOSITORY" "$factory_sha" \
+          "$GITHUB_REPOSITORY" "$factory_sha" "$GITHUB_REPOSITORY" "$factory_sha" \
           "$REQUESTED_TARGET" "$REQUESTED_TARGET" >> "$GITHUB_STEP_SUMMARY"
