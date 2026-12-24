@@ -155,10 +155,16 @@ and allowed mutations.
     gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
   ```
 
-- All other repository/issue/PR operations, including permission checks and
-  verification, keep App `GH_TOKEN` unchanged. This includes Checks (`check-runs`,
-  `check-suites`), commit statuses (`status`, `statuses`), and GraphQL check/status
-  queries. CI-related evidence is not necessarily an Actions endpoint.
+- For all other repository, issue, and PR operations, keep the Factory App
+  `GH_TOKEN` unchanged from the first request. This includes permission checks,
+  verification, and public dependency reads such as source trees.
+  [Internal reviewers](issue-implementation.md#internal-reviewer-contract)
+  can reuse evidence verified for the same dependency and pinned revision.
+  Report gaps that an authorized read cannot fill. Never query the GitHub API
+  anonymously.
+- Checks (`check-runs`, `check-suites`), commit statuses (`status`, `statuses`),
+  and GraphQL check/status queries also use the App. CI-related evidence is
+  not necessarily an Actions endpoint.
 - Use `gh api` with explicit endpoints for Actions reads: `gh run view` summaries
   also read PRs and Checks. Never switch credentials globally or apply an
   Actions-token override to a subprocess that also makes non-Actions calls.
@@ -168,8 +174,9 @@ and allowed mutations.
   bind `COPILOT_GITHUB_TOKEN` to the built-in token for that invocation. A tool
   shell's environment does not prove which credential the parent CLI used.
 
-Run each repository check with its prescribed credential and report its own
-result. Do not require `COPILOT_GITHUB_TOKEN` to be visible in the shell or to
+Never pass GitHub credentials to [local checks](review-checks.md) or external
+sites. Run each GitHub API check with its prescribed credential and report its
+own result. Do not require `COPILOT_GITHUB_TOKEN` to be visible in the shell or to
 match `GITHUB_TOKEN`, or export a token just to pass that check. If the live
 model binding matters but cannot be verified, report it as unknown.
 
