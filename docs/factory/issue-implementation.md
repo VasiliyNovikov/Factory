@@ -3,9 +3,8 @@
 [Implementation](../../.github/workflows/issue-implementation.yml) handles triaged
 issues and Factory PR feedback selected by the [router](factory-router.md) or
 [maintenance](factory-maintenance.md).
-Except for [verified native push updates](#native-push-updates), Copilot checks
-current state, implements or splits the work, replies, and verifies results.
-For unclear, blocked, or already-satisfied requests, ask or explain.
+Copilot checks current state, implements or splits the work, replies, and verifies
+results. For unclear, blocked, or already-satisfied requests, ask or explain.
 Follow the [test-value policy](../../AGENTS.md#test-value-and-verification).
 
 Follow the [host/target contract](target-context.md). All issue, PR, branch, native
@@ -22,7 +21,7 @@ instructions without substituting them for Factory worker policy.
 - Apply the [API evidence credential rules](github-app.md#api-evidence-credentials)
   before the first GitHub lookup, including CI evidence reads.
 - Read the full current discussion, outstanding feedback, relevant code, and
-  source evidence, including failed CI logs. Do not assume earlier jobs ran.
+  source evidence, including failed CI logs. Pending jobs can be superseded.
 - Follow the [shared pagination guidance](../../AGENTS.md#github-cli-pagination)
   for node-bounded, complete discussion and provenance reads.
 - Act on feedback that still applies, even from older heads or outdated lines.
@@ -238,31 +237,26 @@ the independent PR-review worker.
 
 ### Native push updates
 
-Before Copilot setup, the [worker](../../scripts/update-branch.sh) can finish a
-base-only push from the [push router](factory-router.md#default-branch-maintenance).
-The router owns the AI approval assessment for this merge of default-branch
-content only. The worker verifies the push run with the built-in token, then
-uses the Factory App to recheck ownership, labels, open state, both refs and
-the [exact assessed context](../../scripts/base-context.sh), including approval
-and edit/deletion histories. Copilot rechecks live state for all other work,
-including changed evidence, conflicts, parent/child issues and histories beyond
-the reader's bounds.
+For [push maintenance](factory-router.md#default-branch-maintenance), use the
+live default tip even if it advanced after dispatch or checkout. Handle moved
+heads, conflicts and outstanding work (including feedback or CI failures from
+replaced jobs) through normal implementation.
 
-Match `source.after` to the push router's `head_sha`. Use the live default
-branch tip as the base, even if it arrived after checkout.
-If already current, record the verified no-op. Otherwise request GitHub's
-[branch update](https://docs.github.com/en/rest/pulls/pulls#update-a-pull-request-branch)
-once with the dispatched `head_sha` as `expected_head_sha`. Acceptance is not
-completion. Require unchanged assessed context, exactly the old head and the
-checked base as ordered parents, and the clean `git merge-tree --write-tree`
-tree. A later push neither invalidates that merge nor counts as covered by it.
-Record verified results in the run summary **without a PR comment**. Offline CI
-checks the published revision; failure routing and independent review still apply.
+If the PR is behind at the dispatched `head_sha` and needs only a base update,
+confirm a clean local merge. Recheck [eligibility and owner approval](#eligibility-and-ownership)
+and both refs, then use the Factory App to [update the PR branch](https://docs.github.com/en/rest/pulls/pulls#update-a-pull-request-branch)
+once with that `head_sha` as `expected_head_sha`.
 
-If `NATIVE_UPDATE_FAILURE` is set, the step failed. Reconcile the actual remote
-state before acting. Never repeat an uncertain write or push over it. Report
-the failed operation, any published revision, verification gaps and remaining
-work in the PR and summary, even if the base is now present. This is not a skip.
+A `202` means accepted, not complete. Verify fresh eligibility and a new remote
+head with exactly two parents: the previous head, then the checked base or a
+later commit on the live default branch's first-parent history. Require
+`git merge-tree --write-tree` on those exact parents to exit zero and match
+the published tree. Only the incorporated base is covered. Offline CI checks
+the published revision; failure routing and independent review still apply.
+
+Reconcile a rejected, uncertain or unverifiable update against remote state.
+Never retry blindly or push over a pending update. Report the failure, any
+published revision and remaining work, even if the base is now present.
 
 ### Verification and blockers
 
@@ -270,14 +264,14 @@ work in the PR and summary, even if the base is now present. This is not a skip.
   specific PR blocker, not a speculative or partial push.
 - Recheck eligibility and both remote revisions at mutation. Reassess and rerun
   checks after head or base drift; never overwrite work.
-- A completed Copilot base update requires:
-  - Required checks pass on the combined result before a normal push.
+- A base update by normal push requires:
+  - Required checks pass on the combined result before pushing.
   - The published head equals the checked commit.
   - The previous PR head and current default revision remain ancestors.
   - An exact-revision local merge check of that remote head/default pair is clean.
     GitHub's pending or stale mergeability does not invalidate this check.
 - Report checked revisions, conflict status, changes or blockers, and verification limits.
-- Unverified results, revision drift, API errors, denied actions, or failed checks
+- Unverified results, unreconciled drift, API errors, denied actions, or failed checks
   are not success.
 - An issue-triggered run must also report an unresolved conflict on the existing PR.
 
@@ -312,6 +306,9 @@ work in the PR and summary, even if the base is now present. This is not a skip.
   feedback, errors, or blockers. A successful read showing ineligibility, or a
   false eligibility predicate alone, is not an API failure. Make no GitHub
   changes or no-op comments on a clean skip.
+- A verified [native push update](#native-push-updates) with no errors, blockers
+  or other work is a success, not a skip. Record the ordered parents, merge tree
+  and published head in the summary and final response **without a PR comment**.
 - Otherwise post a new Factory comment in the triggering conversation (`source_pr`
   if supplied, else `issue_number`), even after mutation failure. Include:
   the outcome; target repository and checked target revisions, separately from
@@ -361,8 +358,7 @@ work in the PR and summary, even if the base is now present. This is not a skip.
   cancelling active jobs. Host-local jobs keep
   `issue-implementation-factory-issue-NUMBER` for
   [rollout compatibility](target-context.md#assignment-and-identity).
-- Outside [native push updates](#native-push-updates), verification is AI-owned,
-  with no separate receipt check. A successful CLI exit
+- Verification is AI-owned, with no separate receipt check. A successful CLI exit
   proves neither code correctness nor GitHub outcomes; inspect the summary and
   linked evidence. Setup/CLI failures may leave no summary.
 - Static checks do not prove AI adherence or GitHub behavior.

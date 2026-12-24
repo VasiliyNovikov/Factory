@@ -242,15 +242,9 @@ Before accepting eligibility:
   required approval are holds, not permission to bypass approval with a new run.
 - Review jobs serialize per PR/head, preserving the active assessment and its
   receipt check; different heads run independently. Triage and implementation
-  preserve active jobs per issue. Implementation feedback and base maintenance
-  share a [`queue: max` group](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency)
-  so a base update cannot replace waiting feedback. GitHub cancels arrivals
-  beyond 100 pending jobs. Reconcile cancelled or previously replaced work
-  against live discussion; a base update alone never covers feedback.
-- During a push burst, defer another base-only dispatch if a verified base-only
-  job for the same PR and head is still waiting to start after the latest push.
-  It must check the live default when it starts. This is not delivery evidence;
-  do not extend it to running jobs or new feedback.
+  preserve active jobs per issue; implementation feedback and base maintenance
+  share that group. Pending jobs can be replaced, so workers check the latest
+  discussion and outstanding feedback.
 - Worker concurrency is not dispatch deduplication; independent coordinators can
   race, so recheck and retain worker freshness guards.
 - Verify dispatch acceptance from the response. Before checking the worker,
