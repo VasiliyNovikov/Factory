@@ -48,18 +48,8 @@ jobs:
       pull-requests: read
       copilot-requests: write
     steps:
-      - name: Check out workflow revision
-        uses: actions/checkout@v6
-        with:
-          repository: ${{ github.repository }}
-          ref: ${{ github.workflow_sha }}
-          path: factory
-          persist-credentials: false
-
       - name: Set target context
-        uses: ./factory/.github/actions/target-context
-        with:
-          target-repository: ${{ github.repository }}
+        uses: $/.github/actions/target-context
 
       - name: Route event with Copilot
         uses: ./factory/.github/actions/ai
