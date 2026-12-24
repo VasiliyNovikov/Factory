@@ -66,12 +66,17 @@ active work.
   calls, shared callers, and proposed wiring. They must resolve, with valid YAML
   and unchanged permissions, triggers, and deadlines. Follow the
   [test-value policy](../../AGENTS.md#test-value-and-verification).
-- Complete discovery, research, and every workflow decision before publication.
-  Recheck the default SHA; on drift, reread affected configuration, callers, and
-  guidance and repeat applicability checks. Never claim unread revisions.
 
 ## Publish and report
 
+- **Before opening the first issue**, finish discovery, complete all required
+  research, and record a decision for every workflow and AI invocation, even
+  when keeping the current model. Then recheck the default SHA. If it changed,
+  reread affected configuration, callers, and guidance and reassess which
+  decisions still apply before publishing. Never claim unread revisions.
+- If required research is missing or unverified, open no issues. Mark the
+  report **partial**, name the unanswered question, and keep independently
+  supported decisions.
 - Follow the [shared findings-publication rules](../../AGENTS.md#github-issue-creation).
 - Create one issue in `TARGET_REPOSITORY` as `FACTORY_LOGIN` per
   cohesive improvement, keeping coupled profile/caller changes together. Include
@@ -88,16 +93,18 @@ Include:
 - **Outcome:** distinguish new findings, already covered, no change after a
   complete assessment, and incomplete/partial results. Empty/failed discovery,
   missing capabilities, research gaps, API errors, and verification failures are
-  not no-change results. If required provider guidance is unverified, report
-  **partial**, name the unanswered question, and keep independently supported
-  profile decisions. Publish no speculative findings or no-op comments; verify
-  and report partial publication.
+  not no-change results. Publish no speculative findings or no-op comments;
+  verify and report partial publication.
 - **Evidence:** host run-attempt link, trusted `FACTORY_REPOSITORY@FACTORY_SHA`,
   target repository and exact evaluated SHA, CLI version, discovery time, model IDs
   and policy/capability evidence, dated sources, unavailable models, conflicts, gaps,
   and API invocation evidence (endpoint/operation, credential role, and outcome,
   including the first optional lookup). Use role/variable names, never token values;
   disclose any credential deviation separately from later compliant reads.
+- **Catalog compatibility:** Report how many profiles you checked and how many
+  had a listed model. Limit each capability claim to profiles with supporting
+  catalog evidence. Name the profiles using each unlisted ID. Absence alone
+  leaves their capabilities and live behavior unverified, not failed.
 - **Decisions:** a row per workflow/invocation with current
   profile/model/reasoning/context settings, retain or proposed settings,
   rationale/evidence, and constraints. Explicitly identify workflows without AI.
