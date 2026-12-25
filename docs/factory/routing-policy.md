@@ -48,8 +48,9 @@ ambiguous target or substitute another one.
 Select [triage](issue-triage.md) only for an untriaged issue, never a PR:
 an unattended initial request, actionable clarification or interrupted handoff.
 A ready comment or tracking label without `triaged` does not finish the handoff.
-For external issues, triage can request approval or explain rejection, not
-hand off unapproved work. An owner approval comment resumes readiness assessment.
+For external issues, dispatch triage to request owner approval or explain
+rejection. Do not hand off unapproved work. An owner approval comment resumes
+readiness assessment.
 
 ### Issue / PR implementation
 
@@ -219,8 +220,9 @@ Before checking the worker, verify acceptance from the response and record the
 URL returned by `gh workflow run` or the REST `workflow_run_id`, `run_url` and
 `html_url`. Acceptance proves neither execution nor recovery.
 
-- Reconcile errors, timeouts and uncertain responses before retrying. A missing
-  link, missing run details or a run not yet visible never justifies redispatch.
+- Reconcile errors, timeouts, missing run details and other uncertain responses
+  before retrying. Do not repeat an accepted dispatch just because its link is
+  missing or its run is not yet visible.
 - After a worker fails, times out or is cancelled, check partial mutations,
   current eligibility and remaining work. If **recovery** failed, timed out or
   was cancelled, neither coordinator may retry the same worker, target, revisions
