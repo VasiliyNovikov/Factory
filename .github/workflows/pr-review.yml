@@ -84,7 +84,7 @@ jobs:
               any(.[][];
                 .user.login == $login and
                 .commit_id == $sha and
-                (.state == "COMMENTED" or .state == "APPROVED") and
+                (.state == "COMMENTED" or .state == "APPROVED" or .state == "DISMISSED") and
                 ((.body // "") | contains($sha)) and
                 ((.body // "") | contains($marker)))
             ' >/dev/null || {

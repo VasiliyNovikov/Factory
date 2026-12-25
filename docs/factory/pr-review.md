@@ -253,6 +253,10 @@ receipt reads after setup/worker failure. After worker success, only a skip with
 empty `REVIEW_RECEIPT` bypasses it, visibly skipped rather than verified.
 Recorded failure still fails even with a matching receipt.
 
+A matching `DISMISSED` review satisfies the receipt because it was posted.
+It never counts as approval, even for
+[scoped merge reassessment](#clean-default-branch-merges).
+
 Deliver findings once while preserving active same-head reviews. After
 post-submission failure, timeout, or cancellation, remaining findings require a
 fresh successful assessment.
