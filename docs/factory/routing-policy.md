@@ -186,6 +186,13 @@ Before accepting eligibility:
 
 ## Dispatch reconciliation and retries
 
+- **Dispatch only if every prerequisite explicitly passes for that target.**
+  Otherwise stop before sending, report why, and continue with independently
+  eligible targets. Distinguish verified active matches (covered), unresolved
+  candidates (held), and read errors (failed).
+  In Bash functions, guard every read and check, including in nested helpers.
+  `check "$target" || return` propagates failure, but `||` also
+  [suppresses `set -e`](https://www.shellcheck.net/wiki/SC2310) inside `check`.
 - After preflight (including any worker-schema and ancestry checks), recheck
   eligibility and relevant discussion/source. Immediately before each dispatch,
   refresh the worker run list alongside the target and current default-branch
