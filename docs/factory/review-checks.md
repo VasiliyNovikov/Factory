@@ -5,9 +5,13 @@
 [implementation self-review](issue-implementation.md#internal-reviewer-contract),
 set what may run. All use these safeguards:
 
-- Inspect each check and its invoked code first. Reject credential access,
-  destructive actions, and external mutations. Unsafe or inconclusive checks
-  and checks needing GitHub authentication are evidence gaps; never supply tokens.
+- Before running a check, inspect the exact check and the code it invokes at
+  the reviewed revision. If the tool record doesn't already show those source
+  reads, omit the check and report what's missing. Matching patches, file lists,
+  passing results, and later reads don't establish prior inspection.
+- Reject credential access, destructive actions, and external mutations.
+  Unsafe or inconclusive checks and checks needing GitHub authentication are
+  evidence gaps; never supply tokens.
 - Prefer existing tools. Use temporary workspaces and clean up afterwards.
   Preserve the checkout (including its Git object database), guidance, and
   reviewed source. Checks such as `git merge-tree --write-tree` can write
