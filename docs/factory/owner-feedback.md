@@ -25,6 +25,16 @@ the shared [AI action](../examples/ai-tools.md#shared-factory-action) with `revi
   older context and later replies, under the [pagination rules](../../AGENTS.md#github-cli-pagination).
   If a read shows only excerpts, inspect the omitted relevant text before calling
   the discussion fully read.
+- Save each verified page and its cursor or terminal status in `RUNNER_TEMP`
+  as it arrives, for this run only. After a failure, reuse still-current pages
+  and refresh stale or uncertain evidence. Resume each unfinished connection,
+  including nested histories, from its last verified cursor.
+- Fit reads and retries within the [invocation budget](../examples/ai-tools.md#invocation-budget)
+  and the installation's [shared GraphQL quota](https://docs.github.com/en/graphql/overview/rate-limits-and-query-limits-for-the-graphql-api),
+  not just per-query limits. Use GraphQL response headers even on errors;
+  REST `/rate_limit` can disagree. Recheck the estimated cost of remaining
+  work against the lowest point balance whose reset time hasn't passed.
+  Honor retry delays and leave room for verification and reporting.
 - Read current remote default guidance and linked decisions/outcomes in
   `TARGET_REPOSITORY` with `gh`, not the setup snapshot. Keep active tooling and
   policy in `FACTORY_ROOT`; read target project instructions at the evaluated revision.
@@ -39,7 +49,8 @@ the shared [AI action](../examples/ai-tools.md#shared-factory-action) with `revi
 
 - Before each finding, reread cited feedback and recheck the default SHA; reconcile
   edits, deletions, and drift. Incomplete recurrence, applicability, or duplicate
-  evidence blocks publication; do not claim unread revisions.
+  evidence blocks publication of that finding. Report remaining coverage gaps;
+  do not claim unread revisions.
 - When provider research applies, cite current sources with dates in the draft
   finding and explain why they support the proposed change. General advice can
   suffice if you show why it applies to the affected models. If required evidence
