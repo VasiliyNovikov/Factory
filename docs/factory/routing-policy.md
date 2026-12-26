@@ -220,6 +220,10 @@ Before checking the worker, verify acceptance from the response and record the
 URL returned by `gh workflow run` or the REST `workflow_run_id`, `run_url` and
 `html_url`. Acceptance proves neither execution nor recovery.
 
+- A queued run may show only the workflow name in `display_title`. That alone is
+  not a mismatch or failed dispatch: use the returned run ID to
+  [prove the match](#find-equivalent-work), or hold without redispatch. Report
+  confirmed conflicts separately.
 - Reconcile errors, timeouts, missing run details and other uncertain responses
   before retrying. Do not repeat an accepted dispatch just because its link is
   missing or its run is not yet visible.
