@@ -153,6 +153,14 @@ work as local.
   For reviewer-App feedback, preserve source IDs even at a newer head:
   `run_id`/`run_attempt` identify the verified assessment, not the coordinator
   or a later rerun.
+- Build the expected `source` object from verified evidence. Decode the `source`
+  string in the final inputs once. Send those inputs unchanged only if the result
+  equals the expected object. For a final REST payload:
+
+  ```sh
+  jq -e --argjson expected "$expected_source" \
+    '.inputs.source | fromjson | type == "object" and . == $expected' "$payload"
+  ```
 
 ## Dispatch reconciliation and retries
 
