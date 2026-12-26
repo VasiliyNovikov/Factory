@@ -118,14 +118,12 @@ PR head or merge revision. As CI evidence, exclude router outcomes and all
 
 ## Evidence for routing decisions
 
-Direct and delegated assessments need the same evidence. Verify the applicable
-head and default-branch revisions and [approval for the current scope](participant-approval.md).
-Inspect relevant bodies, comments, reviews, thread replies and edit/deletion
-histories in full, through each collection's terminal page. If a revision or
-relevant discussion changes before dispatch, recheck the affected evidence and
-approval, even at the same head. If evidence is missing, hold that target and
-name the gap; other verified targets may proceed. A later worker check cannot
-authorize an earlier dispatch.
+Direct and delegated assessments need the same evidence: the applicable head and
+default revisions, [approval for the current scope](participant-approval.md), and
+relevant bodies, comments, reviews, thread replies and edit/deletion histories in
+full. [Hold the target](#rest-discovery) if any is missing, and [recheck what
+changed](#final-dispatch-check) before dispatch, even at the same head. Later
+worker checks cannot replace this evidence.
 
 When deciding not to dispatch, identify any reused primary evidence and show
 why it still applies. A verified posted-review receipt for the exact attempt
