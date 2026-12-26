@@ -71,13 +71,19 @@ the PR, including cross-file dependencies; reuse unaffected checks. Require all:
   exit 0 and the recorded tree, with no hand edits, custom drivers, or strategies.
   Apply the [check safeguards](review-checks.md).
 - Guidance, workflow, tooling, and effective configuration match between the
-  prior workflow revision and `GITHUB_WORKFLOW_SHA`. The PR's changes against
-  both merge bases match, including paths, content, modes, and binaries.
+  prior workflow revision and `GITHUB_WORKFLOW_SHA`. For
+  [model profiles](../../.github/model-config.json), compare the model,
+  reasoning effort, and context tier the [launcher](../../scripts/ai.sh)
+  resolves for `review` at each revision. Unrelated profile edits alone do
+  not rule out reuse.
+- The PR's changes against both merge bases match, including paths, content,
+  modes, and binaries.
 - No new actionable feedback, requirements, or review requests. Maintenance
   reports alone do not invalidate coverage.
 
-Otherwise do a full review and explain why; missing required evidence remains a
-blocker, not permission to widen access. All other review rules still apply.
+If any condition fails or cannot be verified, do a full review and explain why.
+Missing required evidence remains a blocker, not permission to widen access.
+All other review rules still apply.
 
 Identify the scoped assessment in the body and summary with full prior-approved,
 current PR, default, and both workflow SHAs; prior review/attempt links; and each
