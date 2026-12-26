@@ -51,6 +51,8 @@ engine:
     COPILOT_PROVIDER_MAX_PROMPT_TOKENS: "952000"
     COPILOT_PROVIDER_MAX_OUTPUT_TOKENS: "64000"
     GH_AW_HARNESS_STARTUP_RETRIES: "0"
+    SHADOW_TARGET_SHA: ${{ inputs.expected_sha }}
+    SHADOW_WINDOW_END: ${{ inputs.window_end }}
     SHADOW_REVIEW_EFFORT: ${{ inputs.effort }}
     SHADOW_REVIEW_CONTEXT: ${{ inputs.context }}
   concurrency:
@@ -124,17 +126,11 @@ pre-agent-steps:
         echo "::error::Comparison default revision changed; choose a fresh matched baseline."
         exit 1
       fi
-      {
-        printf 'SHADOW_TARGET_SHA=%s\n' "$live_sha"
-        printf 'SHADOW_WINDOW_END=%s\n' "$WINDOW_END"
-        printf 'SHADOW_WINDOW_START=%s\n' "$(date -u -d "$WINDOW_END -90 days" +%FT%TZ)"
-      } >> "$GITHUB_ENV"
       cp "$FACTORY_ROOT/scripts/owner-feedback-shadow.cjs" \
         "$RUNNER_TEMP/gh-aw/actions/factory_shadow_harness.cjs"
 ---
 
 Follow AGENTS.md and the **Staged shadow experiment** section of
-docs/factory/owner-feedback.md in FACTORY_ROOT. Assess the supplied
-SHADOW_WINDOW_START / SHADOW_WINDOW_END window at SHADOW_TARGET_SHA using the
-current `review` profile. This is a read-only comparison, not publication authority.
-Finish before AI_DEADLINE_UTC.
+docs/factory/owner-feedback.md in FACTORY_ROOT. At SHADOW_TARGET_SHA, assess the
+90 days ending at SHADOW_WINDOW_END with the current `review` profile.
+This is a read-only comparison, not publication authority. Finish before AI_DEADLINE_UTC.

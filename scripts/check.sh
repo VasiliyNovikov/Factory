@@ -38,6 +38,16 @@ shadow_workflows=$(
     "$repo_root/.github/workflows/owner-feedback-shadow.lock.yml" | jq -s .
 )
 jq -e --arg exclusions "${excluded_tool_args[*]}" '
+  def job_permissions_ok($oidc_jobs):
+    all(.jobs | to_entries[]; .key as $job |
+      (.value.permissions // {}) |
+      type == "object" and
+      (.["id-token"] // "none") ==
+        (if $oidc_jobs | index($job) then "write" else "none" end) and
+      all(del(.["id-token"]) | to_entries[];
+        .value == "read" or .value == "none" or
+        (.key == "copilot-requests" and .value == "write")));
+
   .[0] as $caller | .[1] as $compiled |
   ($caller.on | keys == ["workflow_dispatch"]) and
   ($compiled.on | keys == ["workflow_call"]) and
@@ -46,19 +56,23 @@ jq -e --arg exclusions "${excluded_tool_args[*]}" '
     "github.ref == format('\''refs/heads/{0}'\'', github.event.repository.default_branch)") and
   ($caller.jobs.shadow.uses == "./.github/workflows/owner-feedback-shadow.lock.yml") and
   ($caller.jobs.shadow.needs == "profile") and
+  ($caller.jobs.shadow.with.expected_sha == "${{ inputs.expected_sha }}") and
+  ($caller.jobs.shadow.with.window_end == "${{ inputs.window_end }}") and
   ($caller.jobs.shadow.with.model == "${{ needs.profile.outputs.model }}") and
   ($caller.jobs.shadow.with.effort == "${{ needs.profile.outputs.effort }}") and
   ($caller.jobs.shadow.with.context == "${{ needs.profile.outputs.context }}") and
   ($caller | tostring | contains("secrets.") | not) and
   all(.[]; all(.jobs[]; .secrets == null and .environment == null)) and
-  all(.[]; all((.permissions // {}), (.jobs[].permissions // {});
-    type == "object" and
-    all(to_entries[]; .value == "read" or .value == "none" or
-      (.key == "copilot-requests" and .value == "write")))) and
+  ($caller.permissions == {"contents":"read"}) and
+  ($compiled.permissions == {}) and
+  ($caller | job_permissions_ok(["shadow"])) and
+  ($compiled | job_permissions_ok(["activation", "conclusion"])) and
   ($compiled.jobs.safe_outputs.env.GH_AW_SAFE_OUTPUTS_STAGED == "true") and
   ($compiled.jobs.agent.steps | map(select(.id == "agentic_execution")) | length == 1) and
   ($compiled.jobs.agent.steps[] | select(.id == "agentic_execution") |
     .env.COPILOT_MODEL == "${{ inputs.model }}" and
+    .env.SHADOW_TARGET_SHA == "${{ inputs.expected_sha }}" and
+    .env.SHADOW_WINDOW_END == "${{ inputs.window_end }}" and
     .env.SHADOW_REVIEW_EFFORT == "${{ inputs.effort }}" and
     .env.SHADOW_REVIEW_CONTEXT == "${{ inputs.context }}" and
     all(.env.COPILOT_PROVIDER_MAX_PROMPT_TOKENS, .env.COPILOT_PROVIDER_MAX_OUTPUT_TOKENS;
@@ -66,10 +80,10 @@ jq -e --arg exclusions "${excluded_tool_args[*]}" '
     .env.GH_AW_ENGINE_CWD == "factory" and
     (.run | contains("factory_shadow_harness.cjs") and contains(" \($exclusions) --")))
 ' <<< "$shadow_workflows" > /dev/null || {
-  printf 'FAIL: shadow admission, secret/permission boundary, staging, profile binding, token limits, or tool exclusions\n' >&2
+  printf 'FAIL: shadow admission, secret/permission boundary, staging, comparison inputs, profile binding, token limits, or tool exclusions\n' >&2
   exit 1
 }
-printf 'PASS: shadow admission, no inherited secrets, read-only permissions, staged outputs and tool exclusions\n'
+printf 'PASS: shadow admission, no inherited secrets, read-only repository, scoped OIDC, comparison inputs, staging and tool exclusions\n'
 
 temp_dir=$(mktemp -d)
 trap 'rm -rf -- "$temp_dir"' EXIT

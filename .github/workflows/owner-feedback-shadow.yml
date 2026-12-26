@@ -51,6 +51,7 @@ jobs:
       pull-requests: read
       actions: read
       copilot-requests: write
+      id-token: write
     uses: ./.github/workflows/owner-feedback-shadow.lock.yml
     with:
       expected_sha: ${{ inputs.expected_sha }}

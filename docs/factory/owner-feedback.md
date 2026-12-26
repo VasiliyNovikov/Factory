@@ -98,9 +98,13 @@ workflow above. It calls the compiled
 commit, **without passing or inheriting repository secrets**. Its built-in token
 permits repository reads and Copilot inference, not repository writes. Do not add
 App credentials, environments, secret inheritance, or writable token fallbacks.
-The compiler's optional secret references therefore resolve empty; only the
-built-in token is available. This is a configuration boundary to verify live,
-not a claim that the pilot has demonstrated isolation.
+The compiler's optional secret references therefore resolve empty.
+
+The caller grants `shadow` the `id-token: write` permission required by gh-aw's
+`activation` and `conclusion` jobs. Only those two jobs, not the agent, can request
+[OIDC tokens](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-cloud-providers#adding-permissions-settings).
+These can authenticate to external services that trust the workflow but grant no
+repository writes. Verify these boundaries live before claiming isolation.
 
 The caller reads the current `review` profile from the pinned Factory checkout;
 the native harness receives its exact model, effort, context, and Memory opt-in.
@@ -120,8 +124,8 @@ default must equal the supplied `expected_sha` before analysis.
 ### Assess and preview
 
 Apply **Assess** above, participant approval, complete edit/deletion histories,
-and the all-state findings reconciliation, but use the supplied 90-day
-`SHADOW_WINDOW_START` / `SHADOW_WINDOW_END` comparison window. Read current target
+and the all-state findings reconciliation, but use the 90 days ending at
+`SHADOW_WINDOW_END` instead of analysis start. Read current target
 guidance at `SHADOW_TARGET_SHA` and recheck that default SHA and cited feedback
 before finishing; drift or incomplete evidence means incomplete coverage.
 `min-integrity: none` lets the read proxy return all provenance, not just
@@ -150,11 +154,15 @@ evidence are explicit gaps, not a clean run.
 
 ### Compile and try
 
-Use **gh-aw v1.2.2** and regenerate the lock file rather than editing it:
+Use **gh-aw v1.4.8** and regenerate the lock file rather than editing it.
+In Factory, compile offline: even with `--no-check-update`, gh-aw
+[checks the CLI release age anonymously](https://github.com/github/gh-aw/blob/8320375318b28229673a6b518c5208d774f7f30c/docs/src/content/docs/reference/engines.md?plain=1#L132-L150).
+Verify the pinned Copilot CLI release meets the three-day minimum separately
+with the [worker's authorized API credential](github-app.md#api-evidence-credentials).
 
 ```sh
 gh aw compile owner-feedback-shadow --action-mode release \
-  --action-tag 399a445fe2d8926c616b54b1b82a16b5b2be4445 --no-check-update
+  --action-tag 8320375318b28229673a6b518c5208d774f7f30c --no-check-update
 ./scripts/check.sh
 ```
 
@@ -171,7 +179,7 @@ out a matched comparison even when `contextTier` matches. Recheck both
 `engine.env` limits when the profile or CLI changes.
 
 Before claiming the shadow succeeded, inspect the complete live attempt:
-read-only generated permissions, no inherited secrets/App token, no unintended
+read-only repository permissions, no inherited secrets/App token, no unintended
 repository mutations, complete reports/provenance, exact model/task bindings, and
 the staged preview or honest incomplete result. Compare useful findings,
 coverage, analysis and detection overhead, and recorded usage against the matched
