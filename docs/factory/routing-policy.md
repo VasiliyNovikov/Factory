@@ -220,8 +220,7 @@ replaced, so workers must check the latest discussion and outstanding feedback.
   with `workflow_run_id`, `run_url`, and `html_url` for the same host run.
   Missing `id` or `workflow_id` here is no reason to fail or search run history.
 - Then [verify worker assignment and outcome](https://docs.github.com/en/rest/actions/workflow-runs#get-a-workflow-run)
-  by the returned run ID. Report the returned link and current status without
-  waiting for completion.
+  by the returned run ID, without waiting for completion.
 - Reconcile errors, timeouts, missing or conflicting run details and other
   uncertain responses before retrying. Do not repeat an accepted dispatch just
   because its link is missing or its run is not yet visible.
