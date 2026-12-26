@@ -153,12 +153,9 @@ work as local.
   For reviewer-App feedback, preserve source IDs even at a newer head:
   `run_id`/`run_attempt` identify the verified assessment, not the coordinator
   or a later rerun.
-- Build the expected `source` object from verified evidence as specified for a
-  [router event](factory-router.md#dispatch-and-reporting) or
-  [maintenance recovery](factory-maintenance.md#dispatch-provenance-and-recovery).
-  For `issues.opened`, include the opened issue's `issue_number`. Decode the
-  `source` string in the final inputs once. Send those inputs unchanged only if
-  the result equals the expected object. For a final REST payload:
+- Build the expected `source` object from verified evidence. Decode the `source`
+  string in the final inputs once. Send those inputs unchanged only if the result
+  equals the expected object. For a final REST payload:
 
   ```sh
   jq -e --argjson expected "$expected_source" \
