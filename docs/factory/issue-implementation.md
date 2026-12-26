@@ -24,6 +24,15 @@ instructions without substituting them for Factory worker policy.
   source evidence, including failed CI logs. Pending jobs can be superseded.
 - Follow the [shared pagination guidance](../../AGENTS.md#github-cli-pagination)
   for node-bounded, complete discussion and provenance reads.
+- For feedback and receipts, use the repository-level endpoint on the first
+  REST GET by comment ID:
+  - [Issue or PR conversation](https://docs.github.com/en/rest/issues/comments#get-an-issue-comment):
+    `GET /repos/{owner}/{repo}/issues/comments/{comment_id}`
+  - [Inline PR review comment](https://docs.github.com/en/rest/pulls/comments#get-a-review-comment-for-a-pull-request):
+    `GET /repos/{owner}/{repo}/pulls/comments/{comment_id}`
+
+  Verify the parent issue or PR, comment ID, author, and body. A single GET
+  does not replace the full discussion or its edit and deletion history.
 - Act on feedback that still applies, even from older heads or outdated lines.
 - Apply [participant approval](participant-approval.md) to the original issue
   scope and individual requests throughout the discussion. Only authorized
