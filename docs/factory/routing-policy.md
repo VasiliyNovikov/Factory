@@ -100,21 +100,28 @@ Read current text and full relevant discussions, including inline comments,
 replies and unresolved thread histories. Route requests and findings that still
 apply to current code despite head changes, outdated lines or empty review bodies.
 
-For both review coverage and forwarding reviewer-App findings, verify all of:
+Before claiming coverage or forwarding reviewer-App findings, match the review
+to exactly one `pr-review.yml` attempt on the Factory host's default branch.
+Reviews can quote earlier markers and SHAs. Consider every distinct marker in
+the raw body, regardless of order or HTML comments. A match requires all of:
 
-- The review belongs to the PR and is by the configured `REVIEWER_LOGIN`.
-- Its raw body contains the exact `REVIEW_MARKER`, with or without an HTML
-  comment, for the host's default-branch `pr-review.yml` attempt for this
-  target and PR. A missing legacy target means the host.
-- The body's full reviewed SHA matches that attempt's `PR_HEAD_SHA`, not a
-  later API `commit_id` or the worker's default-branch `head_sha`.
+- The review is by the configured `REVIEWER_LOGIN` on the repository and PR
+  assigned to that attempt. A missing legacy target means the host.
+- The review ID matches the review posted by that attempt, and `submitted_at`
+  falls within its review job.
+- The submission's own marker and full reviewed SHA in the body exactly match
+  the attempt's `REVIEW_MARKER` and `PR_HEAD_SHA`. Ignore quoted values, a later
+  API `commit_id` or the run's default-branch `head_sha`.
 - The assessment succeeded without skipping, including the
-  [posted-review receipt](../../.github/workflows/pr-review.yml).
+  [posted-review receipt](../../.github/workflows/pr-review.yml) for this review.
 
-An unsuccessful assessment needs a fresh successful review. Do not forward its
-findings or count it as PR-code CI. CI failures/timeouts must match the current
-PR head or merge revision. As CI evidence, exclude router outcomes and all
-`workflow_dispatch` and `schedule` runs, including maintenance and Factory workers.
+If you cannot verify a unique source and receipt, report the gap as a failure,
+not a skip. Do not claim coverage or forward that review's findings.
+An unsuccessful assessment needs a fresh successful review; it is not PR-code CI.
+
+CI failures/timeouts must match the current PR head or merge revision. As CI
+evidence, exclude router outcomes and all `workflow_dispatch` and `schedule`
+runs, including maintenance and Factory workers.
 
 ### Delegated assessments
 
