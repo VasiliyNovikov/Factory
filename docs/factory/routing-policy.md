@@ -210,10 +210,10 @@ worker can start mid-batch without changing the PR or base.
 
 Within the same batch, a refresh can stop paging once the newest unfiltered
 pages overlap verified history and the combined distinct run ID count matches
-the current `total_count`. Keep the fresh records for overlapping IDs. Recheck
-the status and attempt of older candidates, even completed ones:
-[reruns keep their run ID](https://docs.github.com/en/actions/reference/workflows-and-actions/variables#default-environment-variables).
-If coverage is uncertain, repeat the full read or hold the affected dispatch.
+the current `total_count`. Keep the fresh records for overlapping IDs.
+For older runs, recheck status and attempt only if they belong to this
+issue or PR and were not `completed` at the last read. If coverage is
+uncertain, repeat the full read or hold the affected dispatch.
 
 For PR work read the PR itself for state and head; a reachable commit does not
 prove it is open. Recheck eligibility, reconcile new or changed runs across
