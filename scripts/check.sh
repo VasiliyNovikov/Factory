@@ -75,8 +75,8 @@ jq -e --arg exclusions "${excluded_tool_args[*]}" '
     .env.SHADOW_WINDOW_END == "${{ inputs.window_end }}" and
     .env.SHADOW_REVIEW_EFFORT == "${{ inputs.effort }}" and
     .env.SHADOW_REVIEW_CONTEXT == "${{ inputs.context }}" and
-    all(.env.COPILOT_PROVIDER_MAX_PROMPT_TOKENS, .env.COPILOT_PROVIDER_MAX_OUTPUT_TOKENS;
-      tostring | test("^[1-9][0-9]*$")) and
+    ([.env.COPILOT_PROVIDER_MAX_PROMPT_TOKENS, .env.COPILOT_PROVIDER_MAX_OUTPUT_TOKENS] |
+      all(tostring | test("^[1-9][0-9]*$")) and (map(tonumber) | add <= 1000000)) and
     .env.GH_AW_ENGINE_CWD == "factory" and
     (.run | contains("factory_shadow_harness.cjs") and contains(" \($exclusions) --")))
 ' <<< "$shadow_workflows" > /dev/null || {
