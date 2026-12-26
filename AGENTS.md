@@ -202,6 +202,10 @@ feedback learning, also follow these findings-publication rules:
   discussions, resolutions, and adopted guidance; search alone is insufficient.
   Link covered work in the report without editing, commenting on, reopening, or
   replacing it.
+- Hold a finding that would reverse an adopted decision until you have read the
+  decision's rationale in full and have evidence that justifies reversing it.
+  Cite both in the finding and explain what changed. Later reads can inform the
+  report, not justify an issue already filed.
 - For closed or rejected work, explain the materially new evidence; another
   occurrence is not enough. No new actionable finding means no new issue.
 - Create issues **without labels** for normal [triage](docs/factory/issue-triage.md).
