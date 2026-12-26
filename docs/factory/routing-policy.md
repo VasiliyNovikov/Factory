@@ -165,18 +165,24 @@ a job awaiting approval is a hold.
 
 - **Read all runs.** Paginate the host worker workflow's runs without `event`,
   `status` or other [filters capped at 1,000 results](https://docs.github.com/en/rest/actions/workflow-runs#list-workflow-runs-for-a-workflow).
-  Save the `gh api --paginate --slurp` pages and collect runs with external `jq`:
+  Save the `gh api --paginate --slurp` pages and confirm the fetch reached the
+  last page. Use external `jq` to compare each page's unfiltered `total_count`
+  with the number of distinct run IDs:
 
     ```jq
     if type == "array" and length > 0 and all(.[]; .workflow_runs | type == "array")
-    then [.[].workflow_runs[]]
-    else error("expected a workflow_runs array on every page")
-    end
+    then . else error("expected pages with workflow_runs arrays") end
+    | [.[].workflow_runs[]] as $runs
+    | ($runs | map(.id) | unique | length) as $count
+    | if all(.[]; .total_count == $count)
+         and all($runs[].id; type == "number" and . > 0 and . == floor)
+      then $runs
+      else error("invalid run ID or mismatched total_count")
+      end
     ```
 
-  Confirm the fetch reached the last page and the distinct run ID count equals
-  the unfiltered `total_count`. Only then select `workflow_dispatch` runs locally,
-  including completed, queued, pending, requested, waiting and running jobs.
+  Only then select `workflow_dispatch` runs locally, including completed,
+  queued, pending, requested, waiting and running jobs.
   An empty selection from verified history means no dispatch runs. Never filter
   by `head_sha`: it records the host default revision at dispatch.
   Fix parsing errors using saved pages; they show run state at fetch time.
