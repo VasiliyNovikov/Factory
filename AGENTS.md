@@ -166,6 +166,8 @@ and [cursor pagination](https://docs.github.com/en/graphql/guides/using-paginati
 - For file-backed queries, use `gh api graphql -F query=@path`; `-F/--field`
   [reads the file](https://cli.github.com/manual/gh_api), while `-f/--raw-field`
   sends literal query text (`-f query='...'`) without loading `@path`.
+- `Actor` exposes `login`, not `id`. For an actor's node ID, use an inline
+  fragment from the first query: `author { login ... on Node { id } }`.
 - Reuse verified schema information instead of unnecessary introspection. When
   discovery is needed, cap each introspection collection field (such as
   `__Type.fields` or `__Type.inputFields`) at two selections per request, including
@@ -180,8 +182,8 @@ and [cursor pagination](https://docs.github.com/en/graphql/guides/using-paginati
   [follows only the first `pageInfo`](https://github.com/cli/cli/blob/v2.101.0/pkg/cmd/api/pagination.go);
   a successful command does not prove complete pagination.
 - Preserve the owning guide's evidence, freshness, and approval requirements.
-  Missing, partial, or failed required provenance is a blocker, not evidence of
-  no activity or grounds for a skip.
+  Failed reads or gaps in required provenance, including missing identities,
+  block dependent work. They neither prove inactivity nor justify a skip.
 
 ## GitHub issue creation
 
