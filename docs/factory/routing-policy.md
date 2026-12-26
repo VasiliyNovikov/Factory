@@ -216,13 +216,14 @@ replaced, so workers must check the latest discussion and outstanding feedback.
 
 ### Acceptance and retries
 
-Before checking the worker, verify acceptance from the response and record the
-URL returned by `gh workflow run` or the REST `workflow_run_id`, `run_url` and
-`html_url`. Acceptance proves neither execution nor recovery.
-
-- Reconcile errors, timeouts, missing run details and other uncertain responses
-  before retrying. Do not repeat an accepted dispatch just because its link is
-  missing or its run is not yet visible.
+- Record dispatch acceptance: the `gh workflow run` URL or a [REST `200`](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event)
+  with `workflow_run_id`, `run_url`, and `html_url` for the same host run.
+  Missing `id` or `workflow_id` here is no reason to fail or search run history.
+- Then [verify worker assignment and outcome](https://docs.github.com/en/rest/actions/workflow-runs#get-a-workflow-run)
+  by the returned run ID, without waiting for completion.
+- Reconcile errors, timeouts, missing or conflicting run details and other
+  uncertain responses before retrying. Do not repeat an accepted dispatch just
+  because its link is missing or its run is not yet visible.
 - After a worker fails, times out or is cancelled, check partial mutations,
   current eligibility and remaining work. If **recovery** failed, timed out or
   was cancelled, neither coordinator may retry the same worker, target, revisions
