@@ -38,7 +38,8 @@ This guide owns event selection, push fan-out, and event-specific provenance.
 - After [reconciling equivalent work](routing-policy.md#dispatch-reconciliation-and-retries),
   dispatch one [base-maintenance worker](issue-implementation.md#default-branch-maintenance)
   per uncovered PR, even if its head already contains the base. Implementation
-  verifies any no-op; mergeability does not gate routing.
+  verifies no-ops and [native branch updates](issue-implementation.md#native-push-updates);
+  mergeability does not gate routing.
 - Include discovery, dispatch verification, and complete/partial reporting in the budget.
 - The push trigger lists `master`; update that filter if the default branch is
   renamed. Ordinary Factory-branch pushes do not match. This filter is not an
