@@ -208,6 +208,15 @@ itself for state and head; a reachable commit does not prove it is open.
 Recheck eligibility, reconcile new or changed runs against the request and
 reassess any changed evidence.
 
+**Dispatch only if every prerequisite explicitly passes for that target.**
+Otherwise stop before sending, report why, and continue with independently
+eligible targets. Distinguish verified active matches (covered), unresolved
+candidates (held), and read errors (failed).
+
+In Bash functions, guard every read and check, including in nested helpers.
+`check "$target" || return` propagates failure, but `||` also
+[suppresses `set -e`](https://www.shellcheck.net/wiki/SC2310) inside `check`.
+
 Concurrency cannot prevent coordinator races. Review preserves the active
 assessment and receipt check per PR/head; different heads run independently.
 Triage and implementation each preserve active jobs per issue, with feedback
