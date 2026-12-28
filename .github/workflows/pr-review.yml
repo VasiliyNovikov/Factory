@@ -48,7 +48,7 @@ jobs:
 
       - name: Create reviewer App token
         id: reviewer-token
-        uses: actions/create-github-app-token@v3
+        uses: actions/create-github-app-token@v3.5.0
         with:
           client-id: ${{ vars.FACTORY_REVIEWER_CLIENT_ID }}
           private-key: ${{ secrets.FACTORY_REVIEWER_PRIVATE_KEY }}

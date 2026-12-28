@@ -95,6 +95,22 @@ Contents/Issues/Pull requests read for analysis. Workers run on the default bran
 with their own permissions. Reviewer-App submissions trigger the native router
 event without an Actions-write grant.
 
+## Updating locked actions
+
+The [workflow lockfile](../../.github/workflows/actions.lock) pins external
+actions to specific commits. To take an update, including a security fix,
+review the upstream release and change its `uses:` tag in the workflows.
+For `actions/checkout`, also update [target-context](../../.github/actions/target-context/action.yml).
+
+After adding a workflow or changing action dependencies, run
+[`gh actions-lock`](https://docs.github.com/en/actions/how-tos/secure-your-work/lock-workflow-dependencies)
+from the repository root. Check each changed commit against the release in the
+action's own repository and investigate any `owner_id` or `repo_id` change.
+Commit the generated lockfile with the reference changes.
+
+The warning about `./factory/.github/actions/ai` is expected only while
+[that local action](../../.github/actions/ai/action.yml) has no `uses:` steps.
+
 ## Token names and identities
 
 In App jobs, the shared action launches Copilot with **two credentials in three variables**:

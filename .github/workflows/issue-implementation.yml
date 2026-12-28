@@ -45,7 +45,7 @@ jobs:
 
       - name: Create Factory App token
         id: factory-token
-        uses: actions/create-github-app-token@v3
+        uses: actions/create-github-app-token@v3.5.0
         with:
           client-id: ${{ vars.FACTORY_CLIENT_ID }}
           private-key: ${{ secrets.FACTORY_PRIVATE_KEY }}
@@ -57,7 +57,7 @@ jobs:
           permission-workflows: write
 
       - name: Check out target default branch
-        uses: actions/checkout@v6
+        uses: actions/checkout@v6.1.0
         with:
           repository: ${{ env.TARGET_REPOSITORY }}
           ref: ${{ env.TARGET_DEFAULT_BRANCH }}
