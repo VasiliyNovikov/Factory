@@ -32,12 +32,10 @@ jq -s --slurpfile profiles "$repo_root/.github/model-config.json" '
 printf 'PASS: shared AI action default and workflow model profiles\n'
 
 excluded_tool_args=(--excluded-tools semantic_code_search lexical_code_search)
-shadow_workflows=$(
-  yq -o=json -I=0 'explode(.)' \
-    "$repo_root/.github/workflows/owner-feedback-shadow.yml" \
-    "$repo_root/.github/workflows/owner-feedback-shadow.lock.yml" | jq -s .
-)
-jq -e --arg exclusions "${excluded_tool_args[*]}" '
+yq -o=json -I=0 'explode(.)' \
+  "$repo_root/.github/workflows/owner-feedback-shadow.yml" \
+  "$repo_root/.github/workflows/owner-feedback-shadow.lock.yml" |
+jq -se --arg exclusions "${excluded_tool_args[*]}" '
   def job_permissions_ok($oidc_jobs):
     all(.jobs | to_entries[]; .key as $job |
       (.value.permissions // {}) |
@@ -48,7 +46,8 @@ jq -e --arg exclusions "${excluded_tool_args[*]}" '
         .value == "read" or .value == "none" or
         (.key == "copilot-requests" and .value == "write")));
 
-  .[0] as $caller | .[1] as $compiled |
+  . as [$caller, $compiled] |
+  [$compiled.jobs.agent.steps[] | select(.id == "agentic_execution")] as $agent |
   ($caller.on | keys == ["workflow_dispatch"]) and
   ($compiled.on | keys == ["workflow_call"]) and
   ($caller.concurrency == {"group":"owner-feedback","cancel-in-progress":false}) and
@@ -58,9 +57,8 @@ jq -e --arg exclusions "${excluded_tool_args[*]}" '
   ($caller.jobs.shadow.needs == "profile") and
   ($caller.jobs.shadow.with.expected_sha == "${{ inputs.expected_sha }}") and
   ($caller.jobs.shadow.with.window_end == "${{ inputs.window_end }}") and
-  ($caller.jobs.shadow.with.model == "${{ needs.profile.outputs.model }}") and
-  ($caller.jobs.shadow.with.effort == "${{ needs.profile.outputs.effort }}") and
-  ($caller.jobs.shadow.with.context == "${{ needs.profile.outputs.context }}") and
+  ($caller.jobs.profile.outputs.review == "${{ steps.profile.outputs.review }}") and
+  ($caller.jobs.shadow.with.review == "${{ needs.profile.outputs.review }}") and
   ($caller | tostring | contains("secrets.") | not) and
   all(.[]; all(.jobs[]; .secrets == null and .environment == null)) and
   ($caller.permissions == {"contents":"read"}) and
@@ -68,18 +66,18 @@ jq -e --arg exclusions "${excluded_tool_args[*]}" '
   ($caller | job_permissions_ok(["shadow"])) and
   ($compiled | job_permissions_ok(["activation", "conclusion"])) and
   ($compiled.jobs.safe_outputs.env.GH_AW_SAFE_OUTPUTS_STAGED == "true") and
-  ($compiled.jobs.agent.steps | map(select(.id == "agentic_execution")) | length == 1) and
-  ($compiled.jobs.agent.steps[] | select(.id == "agentic_execution") |
-    .env.COPILOT_MODEL == "${{ inputs.model }}" and
+  ($agent | length == 1) and
+  ($agent[0] |
+    .env.COPILOT_MODEL == "${{ fromJSON(inputs.review).model }}" and
+    .env.SHADOW_REVIEW == "${{ inputs.review }}" and
     .env.SHADOW_TARGET_SHA == "${{ inputs.expected_sha }}" and
     .env.SHADOW_WINDOW_END == "${{ inputs.window_end }}" and
-    .env.SHADOW_REVIEW_EFFORT == "${{ inputs.effort }}" and
-    .env.SHADOW_REVIEW_CONTEXT == "${{ inputs.context }}" and
     ([.env.COPILOT_PROVIDER_MAX_PROMPT_TOKENS, .env.COPILOT_PROVIDER_MAX_OUTPUT_TOKENS] |
       all(tostring | test("^[1-9][0-9]*$")) and (map(tonumber) | add <= 1000000)) and
     .env.GH_AW_ENGINE_CWD == "factory" and
-    (.run | contains("factory_shadow_harness.cjs") and contains(" \($exclusions) --")))
-' <<< "$shadow_workflows" > /dev/null || {
+    (.run | contains("factory_shadow_harness.cjs") and contains(" --disable-builtin-mcps ") and
+      contains(" \($exclusions) --") and contains(" --enable-memory ")))
+' > /dev/null || {
   printf 'FAIL: shadow admission, secret/permission boundary, staging, comparison inputs, profile binding, token limits, or tool exclusions\n' >&2
   exit 1
 }
@@ -124,6 +122,9 @@ cat > "$temp_dir/bin/copilot" <<'SH'
 #!/usr/bin/env bash
 set -euo pipefail
 printf '%s\0' "${0##*/}" "$@" >> "$AI_TEST_ARGS"
+if [[ ${0##*/} == timeout ]]; then
+  printf '%s\n' "$AI_BUDGET_MINUTES" "$AI_DEADLINE_UTC" > "$AI_TEST_ARGS.budget"
+fi
 if [[ "$AI_TEST_EXIT" != 0 ]]; then
   printf 'fixture CLI failure\n' >&2
 fi
@@ -139,15 +140,18 @@ fail() {
   exit 1
 }
 
-run_launcher() {
+run_fixture() {
   local cli_status=$1
   shift
   : > "$temp_dir/actual"
   actual_status=0
   PATH="$temp_dir/bin:$PATH" \
     AI_TEST_ARGS="$temp_dir/actual" AI_TEST_EXIT="$cli_status" \
-    bash "$temp_dir/scripts/ai.sh" --prompt "$prompt" "$@" \
-      > "$temp_dir/output" 2>&1 || actual_status=$?
+    "$@" > "$temp_dir/output" 2>&1 || actual_status=$?
+}
+
+run_launcher() {
+  run_fixture "$1" bash "$temp_dir/scripts/ai.sh" --prompt "$prompt" "${@:2}"
 }
 
 assert_status() {
@@ -231,49 +235,27 @@ done
 printf 'PASS: copilot direct/Fusion profiles, literal prompt, exit status, and invalid arguments\n'
 
 cp "$repo_root/scripts/owner-feedback-shadow.cjs" "$temp_dir/scripts/factory_shadow_harness.cjs"
-cat > "$temp_dir/scripts/copilot_harness.cjs" <<'JS'
-const { writeFileSync } = require("node:fs");
-writeFileSync(process.env.SHADOW_TEST_CAPTURE, JSON.stringify({
-  args: process.argv.slice(2),
-  budget: process.env.AI_BUDGET_MINUTES,
-  deadline: process.env.AI_DEADLINE_UTC,
-  now: Date.now(),
-}));
-process.exit(Number(process.env.SHADOW_TEST_EXIT));
-JS
-cat > "$temp_dir/bin/timeout" <<'SH'
-#!/usr/bin/env bash
-set -euo pipefail
-printf '%s\0' "$@" > "$SHADOW_TEST_TIMEOUT"
-shift 3
-exec "$@"
-SH
-chmod +x "$temp_dir/bin/timeout"
+cp "$temp_dir/bin/copilot" "$temp_dir/bin/timeout"
+shadow=(node scripts/factory_shadow_harness.cjs fixture-cli --prompt "$prompt")
+for selection in 'false default' 'true long_context'; do
+  read -r long_context context <<< "$selection"
+  case_name="shadow $context profile, deadline and failure propagation"
+  review=$(jq -c --argjson long "$long_context" '.default | .longContext = $long' .github/model-config.json)
+  COPILOT_MODEL=fixture-default SHADOW_REVIEW="$review" run_fixture 37 "${shadow[@]}"
+  assert_status 37
+  assert_args timeout --verbose --kill-after=30s 30m "$(node -p process.execPath)" \
+    "$(pwd -P)/scripts/copilot_harness.cjs" fixture-cli --reasoning-effort medium \
+    --context "$context" --prompt "$prompt"
+  jq -Rse 'split("\n") | .[0] == "30" and
+    (.[1] | sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601 - now | . > 1790 and . <= 1800)
+  ' "$temp_dir/actual.budget" > /dev/null || fail 'absolute deadline or budget changed'
+done
 
-case_name='shadow native harness arguments, deadline and failure propagation'
-shadow_status=0
-PATH="$temp_dir/bin:$PATH" SHADOW_REVIEW_EFFORT=max SHADOW_REVIEW_CONTEXT=long_context \
-  SHADOW_TEST_TIMEOUT="$temp_dir/timeout-args" SHADOW_TEST_CAPTURE="$temp_dir/shadow.json" \
-  SHADOW_TEST_EXIT=37 \
-  node "$temp_dir/scripts/factory_shadow_harness.cjs" fixture-cli --prompt "$prompt" \
-  > "$temp_dir/output" 2>&1 || shadow_status=$?
-[[ "$shadow_status" == 37 ]] || fail "native harness exit status was not preserved"
-jq -e --arg prompt "$prompt" '
-  .args == ["fixture-cli","--reasoning-effort","max","--context","long_context","--prompt",$prompt] and
-  .budget == "30" and
-  ((.deadline | sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601) * 1000 - .now |
-    . > 1790000 and . <= 1800000)
-' "$temp_dir/shadow.json" > /dev/null || fail 'profile, prompt or absolute deadline changed'
-jq -Rse 'split("\u0000")[:3] == ["--verbose","--kill-after=30s","30m"]' \
-  "$temp_dir/timeout-args" > /dev/null || fail 'hard timeout or termination grace changed'
-
-case_name='shadow missing profile fails before native invocation'
-: > "$temp_dir/timeout-args"
-shadow_status=0
-PATH="$temp_dir/bin:$PATH" SHADOW_REVIEW_EFFORT= SHADOW_REVIEW_CONTEXT=long_context \
-  SHADOW_TEST_TIMEOUT="$temp_dir/timeout-args" \
-  node "$temp_dir/scripts/factory_shadow_harness.cjs" fixture-cli \
-  > "$temp_dir/output" 2>&1 || shadow_status=$?
-(( shadow_status != 0 )) || fail 'missing profile succeeded'
-[[ ! -s "$temp_dir/timeout-args" ]] || fail 'missing profile invoked the native harness'
+for invalid in '{"model":"other"}' '{"reasoningEffort":null}' '{"longContext":"false"}'; do
+  case_name="shadow rejects $invalid before native invocation"
+  review=$(jq -c --argjson invalid "$invalid" '.default + $invalid' .github/model-config.json)
+  COPILOT_MODEL=fixture-default SHADOW_REVIEW="$review" run_fixture 0 "${shadow[@]}"
+  (( actual_status != 0 )) || fail 'invalid profile succeeded'
+  [[ ! -s "$temp_dir/actual" ]] || fail 'invalid profile invoked the native harness'
+done
 printf 'PASS: shadow profile arguments, absolute deadline, hard timeout and failure propagation\n'

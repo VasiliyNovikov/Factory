@@ -103,66 +103,43 @@ claims need comparative evidence.
 
 ## Staged shadow experiment
 
-The manual [shadow caller](../../.github/workflows/owner-feedback-shadow.yml)
-evaluates [gh-aw](https://github.github.com/gh-aw/) without changing the production
-workflow above. It calls the compiled
-[analysis workflow](../../.github/workflows/owner-feedback-shadow.md) at the same
-commit, **without passing or inheriting repository secrets**. Its built-in token
-permits repository reads and Copilot inference, not repository writes. Do not add
-App credentials, environments, secret inheritance, or writable token fallbacks.
-The compiler's optional secret references therefore resolve empty.
+**Preview only. Do not make any GitHub mutation.** The manual, default-branch
+[caller](../../.github/workflows/owner-feedback-shadow.yml) shares production's
+`owner-feedback` concurrency and calls the [gh-aw analysis](../../.github/workflows/owner-feedback-shadow.md)
+at the same commit. Use the built-in token for repository reads and inference.
+Do not pass or inherit repository secrets, use environments, or add App or
+writable fallback credentials. Only `activation` and `conclusion`, not the agent,
+get `id-token: write`. [OIDC](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-cloud-providers#adding-permissions-settings)
+lets them authenticate to external services, not write to the repository.
 
-The caller grants `shadow` the `id-token: write` permission required by gh-aw's
-`activation` and `conclusion` jobs. Only those two jobs, not the agent, can request
-[OIDC tokens](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-cloud-providers#adding-permissions-settings).
-These can authenticate to external services that trust the workflow but grant no
-repository writes. Verify these boundaries live before claiming isolation.
-
-The caller reads the current `review` profile from the pinned Factory checkout;
-the native harness receives its exact model, effort, context, and Memory opt-in.
-No aliases, routing, fallback models, or additional CLI sessions are allowed.
-The small [deadline wrapper](../../scripts/owner-feedback-shadow.cjs) delegates
-to the pinned native harness under GNU `timeout`, setting one absolute
-`AI_DEADLINE_UTC` for the 30-minute analysis and its native tasks. Setup and
-gh-aw's separate detection, preview rendering, and artifact processing are
-outside that invocation, and must be measured separately. This does not solve
-the cross-job deadline requirement for a production publisher.
-
-The caller shares production's `owner-feedback` concurrency group and preserves
-the single-pending, non-cancelling behavior. Only default-branch manual runs are
-admitted. Factory tooling remains at `github.workflow_sha`; the live target
-default must equal the supplied `expected_sha` before analysis.
+The caller supplies the `review` profile pinned at `github.workflow_sha`. Match
+production's model, effort, context, tool exclusions and Memory opt-in; no
+aliases, routing, fallback models or extra sessions. The [wrapper](../../scripts/owner-feedback-shadow.cjs)
+runs the native harness under `timeout` and shares one 30-minute `AI_DEADLINE_UTC`
+with [native tasks](../examples/ai-tools.md#nested-ai-invocations).
 
 ### Assess and preview
 
-Apply **Assess** above, participant approval, complete edit/deletion histories,
-and the all-state findings reconciliation, but use the 90 days ending at
-`SHADOW_WINDOW_END` instead of analysis start. Read current target
-guidance at `SHADOW_TARGET_SHA` and recheck that default SHA and cited feedback
-before finishing; drift or incomplete evidence means incomplete coverage.
-`min-integrity: none` lets the read proxy return all provenance, not just
-trusted-author content; it grants no approval or additional mutation authority.
-Provider documentation is fetched only from the configured research domains.
-Denied or filtered evidence must be reported, never treated as empty.
+Follow [Assess](#assess) for the 90 days ending at `SHADOW_WINDOW_END`.
+Save pages and cursors in gh-aw's temporary folder instead of `RUNNER_TEMP`.
+Use target guidance at `SHADOW_TARGET_SHA`. Verify that default SHA before
+analysis and recheck it and cited feedback before finishing. Apply the evidence,
+all-state reconciliation and finding-body rules in [Publish](#publish) **without publishing**.
+`min-integrity: none` permits reading all authors, not bypassing
+[participant approval](participant-approval.md). Use only configured research
+domains. Report denied or filtered reads as gaps, never empty results.
 
-Before staging a finding, reread its sources and apply the evidence and
-finding-body requirements in [Publish](#publish). **Do not make any GitHub
-mutation.** After completing the report and all native tasks, send at most one
-genuinely new finding with empty labels to the staged `create_issue` tool.
-For complete coverage with no new finding, use `noop`; for failed or missing
-evidence, use `report_incomplete`.
-All diagnostic issue writers are disabled; threat detection remains enforced.
-The preview is not a created issue, and does not prove Factory authorship,
-initially empty live labels, recovery, or publication verification.
+Follow [Report](#report) for the preview, including the caller attempt, inputs,
+actual CLI/profile settings, deadline, duration, task IDs and verified bindings,
+and network/API failures. Keep the full report in both the step summary and
+final CLI response. After the report and all tasks are complete:
 
-Apply **Report** above to the assessment, replacing publication results with
-preview/no-finding/incomplete results. Include the caller run-attempt URL, actual
-CLI/profile settings, analysis deadline/duration, comparison inputs, native-task
-IDs and verified runtime bindings, coverage, and network/API failures. Retain the
-full report in both the agent summary and final CLI response. Native gh-aw
-`agent`, `activation`, `detection`, `usage`, and firewall artifacts supplement
-these reports; missing native `events.jsonl`, terminal results, usage, or retention
-evidence are explicit gaps, not a clean run.
+- Stage at most one new, unlabeled `create_issue` preview if the revision
+  still matches and the finding meets all evidence requirements.
+- End with `report_incomplete` for drift, failures or missing evidence, even
+  alongside a supported preview. Use `noop` only for complete coverage with no finding.
+
+Keep threat detection on and diagnostic issue writers off.
 
 ### Compile and try
 
@@ -178,23 +155,20 @@ gh aw compile owner-feedback-shadow --action-mode release \
 ./scripts/check.sh
 ```
 
-After merge, run **Owner feedback shadow**, not its reusable analysis workflow.
-Supply the live default's full `expected_sha` and a non-future `window_end` in
-`YYYY-MM-DDTHH:MM:SSZ` format. For a matched comparison, copy both from a retained
-production baseline whose default revision is still current. Without such a
-baseline, an initial run can use the current UTC time, but is not a measured
-comparison.
+After merge, run **Owner feedback shadow** with the live default's full
+`expected_sha` and a non-future `window_end` (`YYYY-MM-DDTHH:MM:SSZ`). For a
+matched comparison, use a retained production run's revision and analysis start.
+Its [reported](#report) `maxPromptTokens` must match the shadow root session's
+`events.jsonl` value; a matching `contextTier` alone is insufficient. Recheck
+both `engine.env` limits when the profile or CLI changes.
 
-Compare `maxPromptTokens` in the [production report](#report) with the root
-session's value in the shadow's `events.jsonl`. Missing or unequal limits rule
-out a matched comparison even when `contextTier` matches. Recheck both
-`engine.env` limits when the profile or CLI changes.
+Inspect the full live attempt and artifacts for read-only access, no inherited
+secrets or unintended writes, complete provenance and reports, exact model/task
+bindings and terminal results. Missing records or usage are gaps, not evidence
+of success or savings.
+Compare findings, coverage, duration and usage with the baseline. Measure setup,
+detection, rendering and artifacts separately from analysis.
 
-Before claiming the shadow succeeded, inspect the complete live attempt:
-read-only repository permissions, no inherited secrets/App token, no unintended
-repository mutations, complete reports/provenance, exact model/task bindings, and
-the staged preview or honest incomplete result. Compare useful findings,
-coverage, analysis and detection overhead, and recorded usage against the matched
-baseline; missing measurements do not imply savings. Compilation and mocks alone
-prove none of those live outcomes. A trusted, recovery-safe publisher and
-production migration require a separate decision after this evidence.
+Neither offline checks nor previews verify live publication, authorship, labels
+or recovery. A trusted publisher with a cross-job deadline and any migration
+require a separate decision.

@@ -10,13 +10,7 @@ on:
       window_end:
         required: true
         type: string
-      model:
-        required: true
-        type: string
-      effort:
-        required: true
-        type: string
-      context:
+      review:
         required: true
         type: string
   github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -36,9 +30,8 @@ features:
 engine:
   id: copilot
   cwd: factory
-  model: ${{ inputs.model }}
+  model: ${{ fromJSON(inputs.review).model }}
   args:
-    - --disable-builtin-mcps
     - --excluded-tools
     - semantic_code_search
     - lexical_code_search
@@ -53,8 +46,7 @@ engine:
     GH_AW_HARNESS_STARTUP_RETRIES: "0"
     SHADOW_TARGET_SHA: ${{ inputs.expected_sha }}
     SHADOW_WINDOW_END: ${{ inputs.window_end }}
-    SHADOW_REVIEW_EFFORT: ${{ inputs.effort }}
-    SHADOW_REVIEW_CONTEXT: ${{ inputs.context }}
+    SHADOW_REVIEW: ${{ inputs.review }}
   concurrency:
     group: owner-feedback-shadow-engine
     cancel-in-progress: false
@@ -113,10 +105,9 @@ pre-agent-steps:
       WINDOW_END: ${{ inputs.window_end }}
     run: |
       set -euo pipefail
-      if [[ ! "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]] ||
-        [[ ! "$WINDOW_END" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]] ||
-        [[ "$(date -u -d "$WINDOW_END" +%FT%TZ)" != "$WINDOW_END" ]] ||
-        (( $(date -u -d "$WINDOW_END" +%s) > $(date -u +%s) )); then
+      if [[ ! "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ || ${#WINDOW_END} != 20 ||
+            $(date -u -d "$WINDOW_END" +%FT%TZ) != "$WINDOW_END" ||
+            "$WINDOW_END" > $(date -u +%FT%TZ) ]]; then
         echo "::error::Provide a full default SHA and a valid, non-future UTC window end."
         exit 1
       fi

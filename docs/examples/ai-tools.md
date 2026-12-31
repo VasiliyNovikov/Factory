@@ -147,13 +147,11 @@ Copilot. These argument checks do not inspect live root or native-task toolsets.
 Fixtures keep the checks independent of live model choices; the production
 configuration is not modified.
 
-The [owner-feedback shadow](../factory/owner-feedback.md#staged-shadow-experiment)
-also checks its manual/reusable admission, absent secret inheritance,
-read-only repository permissions, scoped OIDC, staged outputs, and forwarding
-of the comparison inputs and profile.
-A fixture native harness verifies literal arguments, the shared absolute deadline,
-the GNU timeout invocation, and error propagation without a model or GitHub call.
-These checks do not establish live isolation or elapsed-time enforcement.
+For the [owner-feedback shadow](../factory/owner-feedback.md#staged-shadow-experiment),
+the checks cover triggers, secrets, read-only repository access, scoped OIDC,
+staging, comparison inputs, profile and tool flags. The same stub stands in for
+`timeout` to check the harness arguments, shared deadline and exit status, not
+elapsed time or live isolation.
 
 [Offline CI](../../.github/workflows/offline-checks.yml) runs this command on pull
 requests and default-branch pushes, with read-only contents access and no persisted
