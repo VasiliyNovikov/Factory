@@ -32,10 +32,9 @@ GH_TOKEN="${GITHUB_TOKEN:?built-in Actions token is required}" \
   jq -aMce 'select(test("PR_HEAD_SHA|REVIEW_MARKER"))' "$log_file"
 ```
 
-Diagnostics and implementation use this command-scoped built-in token binding under
-[API evidence credentials](github-app.md#api-evidence-credentials); it leaves
-ambient `GH_TOKEN` unchanged for other calls. Other callers omit the binding and
-use the credential their own guide selects.
+Use both command-scoped `GH_TOKEN` overrides only for diagnostics and implementation
+reads that require the [built-in token](github-app.md#api-evidence-credentials).
+Otherwise omit both and use the credential the calling guide selects.
 
 `--allow-escape-sequences` belongs after `api`, not before it. Confine it to the
 log fetch feeding the escaping step; never emit raw logs or disable protections
