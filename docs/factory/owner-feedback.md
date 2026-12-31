@@ -113,8 +113,8 @@ get `id-token: write`. [OIDC](https://docs.github.com/en/actions/how-tos/secure-
 lets them authenticate to external services, not write to the repository.
 
 The caller supplies the `review` profile pinned at `github.workflow_sha`. Match
-production's model, effort, context, tool exclusions and Memory opt-in; no
-aliases, routing, fallback models or extra sessions. The [wrapper](../../scripts/owner-feedback-shadow.cjs)
+production's model, effort, context and tool exclusions. Do not use aliases,
+routing, fallback models or extra sessions. The [wrapper](../../scripts/owner-feedback-shadow.cjs)
 runs the native harness under `timeout` and shares one 30-minute `AI_DEADLINE_UTC`
 with [native tasks](../examples/ai-tools.md#nested-ai-invocations).
 

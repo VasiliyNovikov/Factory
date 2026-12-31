@@ -13,7 +13,6 @@ on:
       review:
         required: true
         type: string
-  github-token: ${{ secrets.GITHUB_TOKEN }}
 if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
 permissions:
   contents: read
@@ -28,7 +27,6 @@ engine:
     - --excluded-tools
     - semantic_code_search
     - lexical_code_search
-    - --enable-memory
   harness:
     use: factory_shadow_harness.cjs
     max-retries: 0

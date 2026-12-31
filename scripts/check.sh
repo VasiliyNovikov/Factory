@@ -76,7 +76,7 @@ jq -se --arg exclusions "${excluded_tool_args[*]}" '
       all(tostring | test("^[1-9][0-9]*$")) and (map(tonumber) | add <= 1000000)) and
     .env.GH_AW_ENGINE_CWD == "factory" and
     (.run | contains("factory_shadow_harness.cjs") and contains(" --disable-builtin-mcps ") and
-      contains(" \($exclusions) --") and contains(" --enable-memory ")))
+      contains(" \($exclusions) --")))
 ' > /dev/null || {
   printf 'FAIL: shadow admission, secret/permission boundary, staging, comparison inputs, profile binding, token limits, or tool exclusions\n' >&2
   exit 1
@@ -172,7 +172,7 @@ assert_args() {
 
 cd -- "$temp_dir"
 shared_args=(--disable-builtin-mcps "${excluded_tool_args[@]}"
-  --enable-memory --prompt "$prompt" --yolo)
+  --prompt "$prompt" --yolo)
 default_args=(copilot --model fixture-default --reasoning-effort medium
   --context default "${shared_args[@]}")
 extended_args=(copilot --model fixture-extended --reasoning-effort high
