@@ -116,19 +116,33 @@ findings or count it as PR-code CI. CI failures/timeouts must match the current
 PR head or merge revision. As CI evidence, exclude router outcomes and all
 `workflow_dispatch` and `schedule` runs, including maintenance and Factory workers.
 
+## Evidence for routing decisions
+
+Direct and delegated assessments need the same evidence: the applicable head and
+default revisions, [approval for the current scope](participant-approval.md), and
+relevant bodies, comments, reviews, thread replies and edit/deletion histories in
+full. [Hold the target](#rest-discovery) if any is missing, and [recheck what
+changed](#final-dispatch-check) before dispatch, even at the same head. Later
+worker checks cannot replace this evidence.
+
+When deciding not to dispatch, identify any reused primary evidence and show
+why it still applies. A verified posted-review receipt for the exact attempt
+and reviewed SHA need not be fetched again; check that the assessment still
+covers the current discussion. A prior conclusion or an excerpt that omits a
+required receipt or history does not verify it. Report what remains unverified
+rather than treating zero dispatches as complete coverage.
+
 ### Delegated assessments
 
 Coordinators may delegate assessment, not dispatch, to native Copilot subagents,
 not GitHub Actions workers. Use the coordinator's `route` profile under the
 [nested launch rule](../examples/ai-tools.md#nested-ai-invocations).
 
-Before accepting eligibility, read each target's completed assessment: checked
-head and default revisions, sources, full inspection of bodies, discussions and
-edit/deletion histories through the last page, scope, approval, failures and gaps.
-Complete missing checks within existing permissions or [hold the target and
-report the gap](#rest-discovery). When revisions or discussions change, refresh
-affected evidence; a head lookup does not refresh history. Counts, an "eligible"
-answer, task completion, promises or later worker checks cannot replace inspection.
+Before accepting eligibility, read each target's completed assessment, including
+the [required evidence](#evidence-for-routing-decisions), sources, failures and
+gaps. Complete missing checks within existing permissions or [hold the target
+and report the gap](#rest-discovery). Counts, an "eligible" answer, task
+completion and promises cannot replace inspection.
 
 ## Dispatch contract
 
