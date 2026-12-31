@@ -27,6 +27,9 @@ set what may run. All use these safeguards:
   `GITHUB_ARTIFACTS_LIST` from every check and its descendants.
   This includes static validators, copied/adapted snippets, synthetic probes,
   and permitted dependency downloads and installs.
+  Reading a diff for context is inspection. Read-only validators such as
+  `git diff --check` require the same ten exclusions as checks that write.
+  Omit an optional check rather than run it without them.
   Never pass credentials or command-file paths through arguments or files, or
   reintroduce them inside a check.
 - Keep ordinary source/evidence reads, authenticated GitHub operations, model
