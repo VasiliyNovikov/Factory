@@ -23,7 +23,7 @@ This guide owns event selection, push fan-out, and event-specific provenance.
 
 ### [Issue / PR implementation](issue-implementation.md)
 
-- An issue receives `triaged`.
+- An issue receives `triaged` after its [verified ready comment](issue-triage.md#ready-issues).
 - An issue or PR conversation has actionable implementation feedback.
 - A submitted review contains findings or change requests, including inline findings.
 - PR-linked CI fails or times out.
@@ -38,8 +38,9 @@ This guide owns event selection, push fan-out, and event-specific provenance.
 - On a non-deletion default-branch push, consider **all**
   [eligible Factory PRs](routing-policy.md#issue--pr-implementation), not just those
   referenced by pushed commits. No feedback or CI failure is required.
-- After [reconciling equivalent work](routing-policy.md#dispatch-reconciliation-and-retries),
-  dispatch one [base-maintenance worker](issue-implementation.md#default-branch-maintenance)
+- [Reconcile equivalent work](routing-policy.md#dispatch-reconciliation-and-retries)
+  for each PR immediately before dispatch, not once per push. Send one
+  [base-maintenance worker](issue-implementation.md#default-branch-maintenance)
   per uncovered PR, even if its head already contains the base. Implementation
   verifies no-ops and [native branch updates](issue-implementation.md#native-push-updates);
   mergeability does not gate routing.

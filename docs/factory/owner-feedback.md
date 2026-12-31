@@ -22,6 +22,9 @@ the shared [AI action](../examples/ai-tools.md#shared-factory-action) with `revi
 - Include verified owner edits regardless of who wrote the original. Compare
   each owner-edited version with the one immediately before it and attribute
   only what changed. If the history is inconclusive, say what cannot be attributed.
+- Attribute replies, thread resolutions (`resolvedBy`), and PR merges (`mergedBy`)
+  separately. Credit the owner with a resolution only if the resolver's account
+  ID matches the verified owner ID. Report an unverifiable resolver as unknown.
 - Read full relevant discussions, threads, and edit/deletion histories, including
   older context and later replies, under the [pagination rules](../../AGENTS.md#github-cli-pagination).
   If a read shows only excerpts, inspect the omitted relevant text before calling

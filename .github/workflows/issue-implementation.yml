@@ -57,7 +57,7 @@ jobs:
           permission-workflows: write
 
       - name: Check out target default branch
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           repository: ${{ env.TARGET_REPOSITORY }}
           ref: ${{ env.TARGET_DEFAULT_BRANCH }}

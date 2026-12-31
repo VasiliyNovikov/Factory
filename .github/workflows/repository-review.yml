@@ -34,7 +34,7 @@ jobs:
           permission-issues: write
 
       - name: Check out target source snapshot
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           repository: ${{ env.TARGET_REPOSITORY }}
           ref: ${{ env.FACTORY_SHA }}

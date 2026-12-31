@@ -17,9 +17,9 @@ target PR tree.
   PR from `TARGET_REPOSITORY` at the expected target `PR_HEAD_SHA`.
 - Read the changes in context. For the PR and any linked issue, inspect the
   bodies, full discussions (including reviews and inline replies), and
-  edit/deletion histories under the [pagination rules](../../AGENTS.md#github-cli-pagination).
-  Match every conversation comment ID to the complete edit history you inspected
-  for it, even if empty. Check deletion events for comments no longer listed.
+  [edit and deletion histories](../../AGENTS.md#graphql-reads). Match each item
+  by ID to its verified edit history, even if empty. Check deletion events for
+  comments no longer listed.
   If a required history remains unverified, report the gap without submitting a
   review; the [final freshness check](#publication) cannot fill gaps in this baseline.
   Apply [review coverage](#review-coverage) even when the head is unchanged.
@@ -39,16 +39,16 @@ synthetic probes, and required dependency installs.
 
 ## Review coverage
 
-Coverage includes code and review-relevant context.
+At every new head, review the whole PR: code and review-relevant context.
+Each review needs its own marker and [receipt](#verification-limits).
 
-- Verify prior same-PR Factory coverage against a successful, non-skipped
-  default-branch `pr-review.yml` assessment **and receipt**: author, full SHA/marker,
-  source PR/head/marker bindings, submission timing, unchanged SHA/marker
-  provenance, and inherited coverage. Use reviewer-App `GH_TOKEN`, exact
+- At an unchanged head, verify prior Factory coverage for this PR against a
+  successful, non-skipped default-branch `pr-review.yml` assessment **and receipt**:
+  author, full SHA/marker, source PR/head/marker bindings, submission timing,
+  and unchanged SHA/marker provenance. Use reviewer-App `GH_TOKEN`, exact
   workflow/attempt/job evidence, and [safe logs](actions-logs.md) when needed.
   A receipt proves submission, not scope. Neither approval nor API `commit_id`
-  alone establishes coverage. Unverifiable coverage requires full review; older
-  coverage never skips a new head.
+  alone establishes coverage. Unverifiable coverage requires full review.
 - Reassess uncovered authorized requests, clarifications, or verified context
   changes, even without a new commit or human review request. Examples include
   PR-description corrections and evidence that a finding was already satisfied.
@@ -62,44 +62,6 @@ Coverage includes code and review-relevant context.
 - Recheck context, head, and eligibility before skipping or publishing; reconcile
   intervening changes. In the review and summary, record the request/correction
   and finding disposition with source links and applicable edit times.
-
-## Clean default-branch merges
-
-Review the whole PR at each new head, including an ordinary fix after a
-`COMMENTED` review. The only exception is **scoped merge-only reassessment**:
-review incoming changes' interactions with the PR, including cross-file
-dependencies, and reuse unaffected checks. Require all:
-
-- The PR targets and includes the latest default branch; an earlier head remains
-  approved. Trace its [verified coverage](#review-coverage) back to a review
-  that approved the whole PR at its then-current head. Each scoped approval in
-  that chain must have assessed merge interactions and met these conditions at
-  the time. A fix-only approval breaks the chain.
-- Every commit since that earlier head on the PR's first-parent path has exactly two
-  parents: the previous PR head, then a commit on the default branch's first-parent
-  history. Reproduce each with `git merge-tree --write-tree <parent1> <parent2>`:
-  exit 0 and the recorded tree, with no hand edits, custom drivers, or strategies.
-  Apply the [check safeguards](review-checks.md).
-- Guidance, workflow, tooling, and effective configuration match between the
-  prior workflow revision and `GITHUB_WORKFLOW_SHA`. For
-  [model profiles](../../.github/model-config.json), compare the model,
-  reasoning effort, and context tier the [launcher](../../scripts/ai.sh)
-  resolves for `review` at each revision. Unrelated profile edits alone do
-  not rule out reuse.
-- The PR's changes against both merge bases match, including paths, content,
-  modes, and binaries.
-- No new actionable feedback, requirements, or review requests. Maintenance
-  reports alone do not invalidate coverage.
-
-If any condition fails or cannot be verified, do a full review and explain why.
-Missing required evidence remains a blocker, not permission to widen access.
-All other review rules still apply.
-
-Identify the scoped assessment in the body and summary with full prior-approved,
-current PR, default, and both workflow SHAs; review/attempt links back to the
-full approval; and each condition's evidence and limits. Recheck head, base,
-discussion, and coverage, then submit a fresh review with this attempt's marker
-and receipt.
 
 ## Review outcome
 
@@ -271,9 +233,7 @@ receipt reads after setup/worker failure. After worker success, only a skip with
 empty `REVIEW_RECEIPT` bypasses it, visibly skipped rather than verified.
 Recorded failure still fails even with a matching receipt.
 
-A matching `DISMISSED` review satisfies the receipt because it was posted.
-It never counts as approval, even for
-[scoped merge reassessment](#clean-default-branch-merges).
+A matching `DISMISSED` review satisfies the receipt but never counts as approval.
 
 Deliver findings once while preserving active same-head reviews. After
 post-submission failure, timeout, or cancellation, remaining findings require a
