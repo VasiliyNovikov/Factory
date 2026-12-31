@@ -3,6 +3,9 @@
 [Router](../../.github/workflows/factory-router.yml) uses Copilot to dispatch
 workers or skip an event.
 
+Public repositories require the narrowly scoped
+[router event policy](github-app.md#router-event-policy) for `pull_request_target`.
+
 Apply the [shared routing policy](routing-policy.md) for eligibility, actionable
 work, holds, feedback verification, dispatch, concurrency, and reporting.
 [Periodic maintenance](factory-maintenance.md) uses the same policy for missed work.
@@ -39,7 +42,8 @@ This guide owns event selection, push fan-out, and event-specific provenance.
   for each PR immediately before dispatch, not once per push. Send one
   [base-maintenance worker](issue-implementation.md#default-branch-maintenance)
   per uncovered PR, even if its head already contains the base. Implementation
-  verifies any no-op; mergeability does not gate routing.
+  verifies no-ops and [native branch updates](issue-implementation.md#native-push-updates);
+  mergeability does not gate routing.
 - Include discovery, dispatch verification, and complete/partial reporting in the budget.
 - The push trigger lists `master`; update that filter if the default branch is
   renamed. Ordinary Factory-branch pushes do not match. This filter is not an
