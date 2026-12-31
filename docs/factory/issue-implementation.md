@@ -305,9 +305,13 @@ published revision and remaining work, even if the base is now present.
 
 ## Skip and report
 
-- Skip before mutation only when no eligible work remains, including base merges,
-  and no API operation, including reads, failed during the attempt. Recovery does
-  not restore skip eligibility. For push-only maintenance or base-only recovery,
+- If GitHub rejects a [GraphQL query](../../AGENTS.md#graphql-reads) as invalid,
+  don't count that rejection as an error or API failure once the corrected
+  read returns all required evidence under the same identity. This includes
+  variable errors and introspection limits. Access denials, server errors,
+  rate limits, and incomplete reads still require a report, even after recovery.
+- Skip only before mutation, with no eligible work (including base merges)
+  and no API failures. For push-only maintenance or base-only recovery,
   verify the head includes the current default branch and there are no changes, unhandled
   feedback, errors, or blockers. A successful read showing ineligibility, or a
   false eligibility predicate alone, is not an API failure. Make no GitHub
