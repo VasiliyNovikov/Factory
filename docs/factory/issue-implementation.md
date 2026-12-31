@@ -217,6 +217,7 @@ the independent PR-review worker.
   or style-only findings. Optional checks use the [shared safeguards](review-checks.md).
 - Apply the [shared improvement loop](../../AGENTS.md#improvement-loop) and
   [simplicity criteria](pr-review.md#simplicity) to the candidate and recommendations.
+  Check [conflict resolutions](#default-branch-maintenance) against the updated base.
 - Return findings to the implementer in the task result: reviewed SHAs and
   scope, actionable findings with paths/lines and impact, checks performed, and
   coverage gaps or blockers. Explicitly distinguish a complete review with no
@@ -239,7 +240,10 @@ the independent PR-review worker.
   is not already an ancestor of the head, including after implementation changes.
   Cleanly mergeable branches are no exception.
 - Resolve conflicts while preserving both histories and intended changes. Do not
-  blindly choose a side or weaken checks.
+  blindly choose a side or weaken checks. Apply the
+  [simplicity criteria](pr-review.md#simplicity) to what the resolved PR adds to
+  the updated base. Keep new behavior and validation without repeating rules
+  the base already covers, including those moved outside the conflict.
 - GitHub mergeability and policy status neither gate this work nor replace revision checks.
 - Default-branch-only maintenance, from a push or periodic/manual recovery,
   covers only `source_pr`: no new issues, PRs, or expanded scope.
