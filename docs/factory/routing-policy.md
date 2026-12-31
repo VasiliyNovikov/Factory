@@ -116,19 +116,33 @@ findings or count it as PR-code CI. CI failures/timeouts must match the current
 PR head or merge revision. As CI evidence, exclude router outcomes and all
 `workflow_dispatch` and `schedule` runs, including maintenance and Factory workers.
 
+## Evidence for routing decisions
+
+Direct and delegated assessments need the same evidence: the applicable head and
+default revisions, [approval for the current scope](participant-approval.md), and
+relevant bodies, comments, reviews, thread replies and edit/deletion histories in
+full. [Hold the target](#rest-discovery) if any is missing, and [recheck what
+changed](#final-dispatch-check) before dispatch, even at the same head. Later
+worker checks cannot replace this evidence.
+
+When deciding not to dispatch, identify any reused primary evidence and show
+why it still applies. A verified posted-review receipt for the exact attempt
+and reviewed SHA need not be fetched again; check that the assessment still
+covers the current discussion. A prior conclusion or an excerpt that omits a
+required receipt or history does not verify it. Report what remains unverified
+rather than treating zero dispatches as complete coverage.
+
 ### Delegated assessments
 
 Coordinators may delegate assessment, not dispatch, to native Copilot subagents,
 not GitHub Actions workers. Use the coordinator's `route` profile under the
 [nested launch rule](../examples/ai-tools.md#nested-ai-invocations).
 
-Before accepting eligibility, read each target's completed assessment: checked
-head and default revisions, sources, full inspection of bodies, discussions and
-edit/deletion histories through the last page, scope, approval, failures and gaps.
-Complete missing checks within existing permissions or [hold the target and
-report the gap](#rest-discovery). When revisions or discussions change, refresh
-affected evidence; a head lookup does not refresh history. Counts, an "eligible"
-answer, task completion, promises or later worker checks cannot replace inspection.
+Before accepting eligibility, read each target's completed assessment, including
+the [required evidence](#evidence-for-routing-decisions), sources, failures and
+gaps. Complete missing checks within existing permissions or [hold the target
+and report the gap](#rest-discovery). Counts, an "eligible" answer, task
+completion and promises cannot replace inspection.
 
 ## Dispatch contract
 
@@ -158,6 +172,14 @@ Do not invent protocols or treat external work as local.
   For reviewer-App feedback, preserve source IDs even at a newer head:
   `run_id`/`run_attempt` identify the verified assessment, not the coordinator
   or a later rerun.
+- Build the expected `source` object from verified evidence. Decode the `source`
+  string in the final inputs once. Send those inputs unchanged only if the result
+  equals the expected object. For a final REST payload:
+
+  ```sh
+  jq -e --argjson expected "$expected_source" \
+    '.inputs.source | fromjson | type == "object" and . == $expected' "$payload"
+  ```
 
 ## Dispatch reconciliation and retries
 
@@ -213,6 +235,15 @@ itself for state and head; a reachable commit does not prove it is open.
 Recheck eligibility, reconcile new or changed runs against the request and
 reassess any changed evidence.
 
+**Dispatch only if every prerequisite explicitly passes for that target.**
+Otherwise stop before sending, report why, and continue with independently
+eligible targets. Distinguish verified active matches (covered), unresolved
+candidates (held), and read errors (failed).
+
+In Bash functions, guard every read and check, including in nested helpers.
+`check "$target" || return` propagates failure, but `||` also
+[suppresses `set -e`](https://www.shellcheck.net/wiki/SC2310) inside `check`.
+
 Concurrency cannot prevent coordinator races. Review preserves the active
 assessment and receipt check per PR/head; different heads run independently.
 Triage and implementation each preserve active jobs per issue, with feedback
@@ -221,13 +252,14 @@ replaced, so workers must check the latest discussion and outstanding feedback.
 
 ### Acceptance and retries
 
-Before checking the worker, verify acceptance from the response and record the
-URL returned by `gh workflow run` or the REST `workflow_run_id`, `run_url` and
-`html_url`. Acceptance proves neither execution nor recovery.
-
-- Reconcile errors, timeouts, missing run details and other uncertain responses
-  before retrying. Do not repeat an accepted dispatch just because its link is
-  missing or its run is not yet visible.
+- Record dispatch acceptance: the `gh workflow run` URL or a [REST `200`](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event)
+  with `workflow_run_id`, `run_url`, and `html_url` for the same host run.
+  Missing `id` or `workflow_id` here is no reason to fail or search run history.
+- Then [verify worker assignment and outcome](https://docs.github.com/en/rest/actions/workflow-runs#get-a-workflow-run)
+  by the returned run ID, without waiting for completion.
+- Reconcile errors, timeouts, missing or conflicting run details and other
+  uncertain responses before retrying. Do not repeat an accepted dispatch just
+  because its link is missing or its run is not yet visible.
 - After a worker fails, times out or is cancelled, check partial mutations,
   current eligibility and remaining work. If **recovery** failed, timed out or
   was cancelled, neither coordinator may retry the same worker, target, revisions
