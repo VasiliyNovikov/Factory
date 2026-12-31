@@ -162,7 +162,8 @@ Dispatch existing workers on the host's current default branch with
 The CLI requests run details on GitHub.com. For REST API `2022-11-28`, set
 `return_run_details` to boolean `true` at the top level, outside `inputs`.
 
-Workers receive `inputs`, not the webhook. Before each dispatch, check the final
+Workers receive `inputs`, not the webhook. Before the
+[final live check](#final-dispatch-check), build the exact payload and verify its
 input names, values and JSON types against the [deployed schema](#rest-discovery).
 Do not invent protocols or treat external work as local.
 
@@ -255,10 +256,13 @@ coordinators, not how many runs match your receipt.
 
 ### Final dispatch check
 
-**Immediately before each dispatch**, after preflight (including schema and
-ancestry checks), refresh the worker run list alongside the target, default
-revision, discussion and sources, even after a parsing repair. A competing
-worker can start mid-batch without changing the PR or base.
+Finish preflight, including payload validation and ancestry checks.
+**Immediately before each dispatch**, refresh the target, default revision,
+discussion, sources and worker run list together.
+
+Repeat the entire live check after any further preparation, repair or
+reassessment of changed evidence, even if the payload is unchanged. A competing
+worker can start without changing the PR or base.
 
 Within the same batch, validate refreshed run IDs as above. A refresh can
 stop once the newest unfiltered pages overlap verified history and the
@@ -268,18 +272,26 @@ For older runs, recheck status and attempt only if they belong to this
 issue or PR and were not `completed` at the last read. If coverage is
 uncertain, repeat the full read or hold the affected dispatch.
 
-For PR work read the PR itself for state and head; a reachable commit does not
-prove it is open. Recheck eligibility, reassess changed evidence and
-[compare the refreshed runs by request](#find-equivalent-work).
+Recheck eligibility and reassess changed evidence.
+[Compare refreshed runs by request](#find-equivalent-work) across coordinators.
+
+For PR work, read the PR itself for state and head; a reachable commit does not
+prove it is open. If the head moved, discard the payload and reassess the new
+head rather than just replacing the SHA.
 
 **Dispatch only if every prerequisite explicitly passes for that target.**
 Otherwise stop before sending, report why, and continue with independently
 eligible targets. Distinguish verified active matches (covered), unresolved
 candidates (held), and read errors (failed).
 
-In Bash functions, guard every read and check, including in nested helpers.
-`check "$target" || return` propagates failure, but `||` also
-[suppresses `set -e`](https://www.shellcheck.net/wiki/SC2310) inside `check`.
+A validation error or rejected comparison blocks the affected target until
+you resolve it and recheck all prerequisites with fresh evidence.
+
+In Bash, guard every read and check, including in nested helpers.
+For standalone commands, `validate && compare && dispatch` sends only if
+both checks pass. Inside a function, `check "$target" || return` propagates
+failure to the caller. `&&` and `||` can
+[suppress `set -e`](https://www.shellcheck.net/wiki/SC2310) inside functions they test.
 
 Concurrency cannot prevent coordinator races. Review preserves the active
 assessment and receipt check per PR/head; different heads run independently.
@@ -339,12 +351,14 @@ Append decisions, source evidence and failures to `GITHUB_STEP_SUMMARY`:
   host worker links directly; retain verified links in later reports. Identify
   uncertain runs and missing fields separately from verified matches. Link failed
   attempts for unchanged recovery blockers.
-- For the final batch report, fetch each worker workflow's full history again.
-  [Repeat the pre-dispatch comparison](#find-equivalent-work) for each request,
-  even if you sent nothing. Link covering runs and confirmed duplicates.
-  For uncertain matches, link the candidates and name the missing evidence.
-  Say when you checked. Report no visible duplicates only after a complete
-  check with no unresolved matches.
+- If you attempted any dispatch, fetch each worker workflow's full history
+  again for the final batch report and
+  [repeat the comparison for every request](#find-equivalent-work).
+  Otherwise reuse the latest comparison for each request and report any gaps.
+- Link covering runs and confirmed duplicates. For uncertain matches, link
+  the candidates and name the missing evidence. Say when you checked.
+  Report no visible duplicates only after a complete check with no unresolved
+  matches.
 - Distinguish the dispatch response, local check failures and later lookups.
   Say what is unknown if a combined command obscures the response or failed step.
   Do not claim unverified success or report partial failure as no work.
