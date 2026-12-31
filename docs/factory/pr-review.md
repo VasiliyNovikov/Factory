@@ -97,8 +97,10 @@ avoid speculative/style-only findings and unrelated refactoring.
 
 ## Publication
 
-AI owns preparation, submission, and reconciliation through `gh`. Choose the
-approach, but preserve these outcomes:
+AI owns preparation, submission, and reconciliation through `gh`. Keep
+[`--include` on GraphQL reads](../../AGENTS.md#graphql-reads) through the
+final freshness check and post-submission verification. Choose the approach,
+but preserve these outcomes:
 
 - **Confirm eligibility before recording a new attempt.** Immediately before
   publication, compare the live bodies, discussion text, and provenance on the
