@@ -30,8 +30,7 @@ access; run-history analysis belongs to [diagnostics](workflow-diagnostics.md).
   what could go wrong, and how it would show up in a run. Accept the risk
   of occasional mistakes only if they're visible, reversible, and cheap to fix.
   [Workflow diagnostics](workflow-diagnostics.md#expected-versus-observed-outcomes)
-  can suggest fixes but may miss failures. Keep approvals, token boundaries,
-  safety checks, required evidence, and receipts intact.
+  can suggest fixes but may miss failures.
 - Run code, tests, or focused experiments when useful to verify a concrete
   question, including copied/adapted snippets and synthetic-input probes.
   Apply the [check safeguards](review-checks.md), including to required dependency
@@ -62,23 +61,31 @@ Copilot capabilities that could simplify Factory:
 
 ## Findings and duplicate prevention
 
-- Before filing each issue, establish what prior work covered and what was
-  decided. Inspect relevant issue and PR bodies, comments, reviews, and inline
-  replies in full. Successful retrieval, excerpts, and summaries cannot replace
-  that inspection.
-- If any required evidence remains unread, defer only the findings that depend
-  on it. If parsing, filtering, or rendering fails, recover and inspect the
-  primary content from saved data or another authorized representation. If
-  inspection cannot finish within budget, report incomplete analysis while
-  preserving independently verified outcomes.
-- Include impact, source permalinks with lines at the reviewed commit, and the
-  producing run attempt URL in each issue.
+Before selecting each proposal for publication, even in a batch:
+
+- Judge the change as if implemented. It must not expand permissions or weaken
+  token boundaries, approvals, safety checks, required evidence, or receipts.
+  Shortening a receipt rule is fine; losing proof of what was posted or where
+  is not. Don't rely on triage to ask the owner for an exception.
+- Finish inspecting the evidence the proposal depends on. Read relevant issue
+  and PR bodies, comments, reviews, and inline replies in full. Establish what
+  prior work covered, what was decided and why, including later explanations.
+  Retrieval, excerpts, and summaries cannot replace inspection. If parsing,
+  filtering, or rendering fails, recover and inspect the primary content from
+  saved data or another authorized representation.
+
+If either check fails or is unfinished, defer that proposal and report the
+safeguard at risk or the missing evidence. Still publish other findings that
+pass both checks under the [shared publication rules](findings.md#publication).
+Include impact, source permalinks with lines at the reviewed commit, and the
+producing run attempt URL in each issue.
 
 ## Reporting and verification
 
 Report **completed with findings** or **completed with no new findings** only
-after verifying the entire review, including feature research. Reading every
-file or publishing issues alone does not establish completion.
+after verifying the entire review, including feature research. The review is
+**incomplete** if required inspection remains unfinished or you published a
+finding before it passed both checks, even if later reads support it.
 
 Include:
 
