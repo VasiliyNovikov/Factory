@@ -286,6 +286,9 @@ replaced, so workers must check the latest discussion and outstanding feedback.
   An accepted dispatch can still be a duplicate.
 - Then [verify worker assignment and outcome](https://docs.github.com/en/rest/actions/workflow-runs#get-a-workflow-run)
   by the returned run ID, without waiting for completion.
+  A queued run's `display_title` may show only the workflow name. That alone
+  means neither failure nor mismatch. [Prove the match](#find-equivalent-work)
+  or hold without redispatch. Report confirmed conflicts separately.
 - Reconcile errors, timeouts, missing or conflicting run details and other
   uncertain responses before retrying. Do not repeat an accepted dispatch just
   because its link is missing or its run is not yet visible.
