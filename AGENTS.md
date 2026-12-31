@@ -172,6 +172,11 @@ and [cursor pagination](https://docs.github.com/en/graphql/guides/using-paginati
   sends literal query text (`-f query='...'`) without loading `@path`.
 - `Actor` exposes `login`, not `id`. For an actor's node ID, use an inline
   fragment from the first query: `author { login ... on Node { id } }`.
+- Omit the unsupported `viewerCanComment` field on `Issue` and `PullRequest`
+  from the first query onward. `viewerCanUpdate` checks edits, not comments.
+  Before commenting, check the token's granted permissions and current
+  restrictions (such as `locked`) without a test write. Hold if access is unclear.
+  A schema error is a failed read, not a permission denial.
 - Reuse verified schema information instead of unnecessary introspection. When
   discovery is needed, cap each introspection collection field (such as
   `__Type.fields` or `__Type.inputFields`) at two selections per request, including
