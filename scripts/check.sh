@@ -75,13 +75,16 @@ jq -se --arg exclusions "${excluded_tool_args[*]}" '
     ([.env.COPILOT_PROVIDER_MAX_PROMPT_TOKENS, .env.COPILOT_PROVIDER_MAX_OUTPUT_TOKENS] |
       all(tostring | test("^[1-9][0-9]*$")) and (map(tonumber) | add <= 1000000)) and
     .env.GH_AW_ENGINE_CWD == "factory" and
+    # The harness derives URL approvals from AWF. Saving pages and reading session logs need local file access.
+    (.env.AWF_REFLECT_ENABLED | tostring) == "1" and
     (.run | contains("factory_shadow_harness.cjs") and contains(" --disable-builtin-mcps ") and
+      contains(" --allow-tool write ") and contains(" --allow-all-paths ") and
       contains(" \($exclusions) --")))
 ' > /dev/null || {
-  printf 'FAIL: shadow admission, secret/permission boundary, staging, comparison inputs, profile binding, token limits, or tool exclusions\n' >&2
+  printf 'FAIL: shadow admission, secret/permission boundary, staging, comparison inputs, profile binding, token limits, or tool flags\n' >&2
   exit 1
 }
-printf 'PASS: shadow admission, no inherited secrets, read-only repository, scoped OIDC, comparison inputs, staging and tool exclusions\n'
+printf 'PASS: shadow admission, no inherited secrets, read-only repository, scoped OIDC, comparison inputs, staging and tool flags\n'
 
 temp_dir=$(mktemp -d)
 trap 'rm -rf -- "$temp_dir"' EXIT

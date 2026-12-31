@@ -56,7 +56,6 @@ network:
     - claude.com
 tools:
   bash: [":*"]
-  edit: false
   github:
     mode: gh-proxy
     github-token: ${{ secrets.GITHUB_TOKEN }}
