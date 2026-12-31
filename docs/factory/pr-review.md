@@ -18,6 +18,10 @@ target PR tree.
 - Read the changes in context. For the PR and any linked issue, inspect the
   bodies, full discussions (including reviews and inline replies), and
   edit/deletion histories under the [pagination rules](../../AGENTS.md#github-cli-pagination).
+  Match every conversation comment ID to the complete edit history you inspected
+  for it, even if empty. Check deletion events for comments no longer listed.
+  If a required history remains unverified, report the gap without submitting a
+  review; the [final freshness check](#publication) cannot fill gaps in this baseline.
   Apply [review coverage](#review-coverage) even when the head is unchanged.
 - Before reviewing, establish who supplied or changed the scope of each request
   under [participant approval](participant-approval.md), including reassessment
