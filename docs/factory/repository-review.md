@@ -113,11 +113,6 @@ Include:
   unread and which conclusions depend on it. Count inspected conversation
   comments, reviews, and inline replies separately. Record processing failures
   and recovery.
-- For historical counts and rates, describe the sample, any cutoffs, and what
-  each number measures. Verify the claim, label proxies as such, or omit the
-  figure. A commit's two parents do not prove a
-  [clean merge](issue-implementation.md#native-push-updates), and `COMMENTED`
-  does not prove a review raised a new finding.
 - Feature research: dated sources, capabilities considered, applicability, and
   decisions. Missing research is not evidence that no opportunity exists.
 - For each check or experiment, report the inputs, observed result, and limits.
