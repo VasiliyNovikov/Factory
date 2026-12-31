@@ -178,6 +178,18 @@ and [cursor pagination](https://docs.github.com/en/graphql/guides/using-paginati
   500,000-node connection limit.
 - Keep every query, including the first, within 500,000 worst-case nodes across
   all nested and sibling connections, with `first`/`last` bounds of 1-100.
+- Capture headers on every read (e.g. `gh api graphql --include`; parse the
+  JSON body separately). Check `errors` even on HTTP 200. Apply
+  [GitHub's retry timing](https://docs.github.com/en/graphql/overview/rate-limits-and-query-limits-for-the-graphql-api#exceeding-the-rate-limit)
+  from the first rate-limit response. Honor `Retry-After` (seconds). With
+  `x-ratelimit-remaining: 0`, also wait until after `x-ratelimit-reset` (UTC
+  epoch seconds) before any GraphQL call. Neither REST `/rate_limit` nor a
+  smaller query shortens the wait. For secondary limits, wait at least a minute
+  if neither delay applies; cap retries and back off exponentially on repeats.
+- Keep the same authorized identity. Retry only if the wait, full pagination,
+  verification, and reporting fit the [invocation budget](docs/examples/ai-tools.md#invocation-budget).
+  Otherwise hold dependent work and identify the missing history. Report the
+  original failure and any recovery.
 - Read all required bodies, discussions, reviews, inline replies, and edit/deletion
   histories. Verify every required connection reaches its terminal page using its
   own cursor, including each object's nested connections. `gh api graphql --paginate`
@@ -206,6 +218,10 @@ feedback learning, also follow these findings-publication rules:
   discussions, resolutions, and adopted guidance; search alone is insufficient.
   Link covered work in the report without editing, commenting on, reopening, or
   replacing it.
+- Hold a finding that would reverse an adopted decision until you have read the
+  decision's rationale in full and have evidence that justifies reversing it.
+  Cite both in the finding and explain what changed. Later reads can inform the
+  report, not justify an issue already filed.
 - For closed or rejected work, explain the materially new evidence; another
   occurrence is not enough. No new actionable finding means no new issue.
 - Create issues **without labels** for normal [triage](docs/factory/issue-triage.md).

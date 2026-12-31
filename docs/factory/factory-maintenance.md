@@ -29,6 +29,13 @@ and keep the executing Factory checkout unchanged.
   APIs. Inspect each relevant discussion, labels, ownership, revisions, native
   children/dependencies, and workflow outcomes. Use all-state branch/PR/child
   history when needed to avoid reviving delivered or deliberately split work.
+- When a decision depends on blockers, read every page of the issue's
+  [native blocked-by list](https://docs.github.com/en/rest/issues/issue-dependencies#list-dependencies-an-issue-is-blocked-by).
+  Identify each blocker by repository, issue number, and current state (open or
+  closed). Tracking lists, parent/child links, and past comments are not substitutes.
+  If a page, link, or state is unverified, name the affected issue and missing
+  evidence; do not dispatch that work or report discovery complete. A closed
+  blocker alone does not prove delivery or lift a separate owner hold.
 - Pass full API responses and derived records via stdin or temporary files
   outside the checkout, from the first fetch through each pre-dispatch refresh.
   Even one record can be too large for an argument or environment variable.
@@ -100,13 +107,18 @@ and keep the executing Factory checkout unchanged.
 - When a PR needs no repeat review, report that outcome alongside any unresolved
   requests, such as an external suggestion awaiting
   [scoped owner approval](participant-approval.md).
-- When reporting failed, timed-out, or cancelled workers, compare each run's
-  primary assignment (repository and issue or PR) with the sweep's open inventory.
-  Interpret historical titles using the workflow revision that produced them;
-  older host-local titles can omit `#`. Count verified open matches, verified
-  assignments outside the inventory, and unknowns separately. For open matches,
-  cite what superseded the work or what remains; a match alone does not justify
-  a retry. For unknowns, identify the run and the missing evidence.
+- For failed, timed-out, or cancelled workers, count distinct runs in the selected
+  history before matching titles to assignments. A total for all unsuccessful
+  workers includes both `workflow_dispatch` and native-event runs. For a narrower
+  total, name the excluded group and its size when known.
+- Count each selected run once by its primary assignment (repository and issue
+  or PR): verified in the sweep's open inventory, verified outside it, or unknown.
+  The three counts must add up to the selected run total. Interpret historical
+  titles using the workflow revision that produced them; older host-local titles
+  can omit `#`. If a title is inconclusive, use other assignment evidence, such
+  as the PR number in the job log. For unknowns, cite the run and the missing
+  evidence; for open matches, cite what superseded the work or what remains.
+  Neither an open match nor an unknown assignment alone justifies a retry.
 - The router ignores maintenance completions; worker events retain their ordinary
   routing. There is no receipt/report workflow or new feedback loop.
 
