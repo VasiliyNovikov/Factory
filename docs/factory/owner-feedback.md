@@ -19,8 +19,9 @@ the shared [AI action](../examples/ai-tools.md#shared-factory-action) with `revi
   issue/PR bodies, discussions, submitted reviews, and inline comments/replies,
   including others' targets and older/closed/merged work. Search results and parent
   timestamps alone cannot prove coverage.
-- Include verified owner edits regardless of original author; attribute only the
-  owner's contribution, not surrounding text.
+- Include verified owner edits regardless of who wrote the original. Compare
+  each owner-edited version with the one immediately before it and attribute
+  only what changed. If the history is inconclusive, say what cannot be attributed.
 - Attribute replies, thread resolutions (`resolvedBy`), and PR merges (`mergedBy`)
   separately. Credit the owner with a resolution only if the resolver's account
   ID matches the verified owner ID. Report an unverifiable resolver as unknown.
