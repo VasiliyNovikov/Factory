@@ -58,9 +58,9 @@ commands cannot fall back to the checkout.
 
 Run independent reads in parallel. If a read needs a generated helper or
 evidence file, wait for its producer to finish successfully. The file can exist
-before it's complete. If generation fails or you can't confirm success, report
-the evidence as unavailable rather than using partial output or assuming an
-empty result.
+before it's complete. If generation fails or you can't confirm success, try to
+recover the evidence within the worker's limits. Report what you can't recover
+as unavailable. Never use partial output or assume an empty result.
 
 Read project instructions from the checked target revision, without copying or
 replacing them. They govern project work, not Factory permissions, eligibility,
