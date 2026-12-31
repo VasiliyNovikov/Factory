@@ -32,7 +32,6 @@ jobs:
       copilot-requests: write
     env:
       ISSUE_NUMBER: ${{ inputs.issue_number }}
-      TRACKING_LABEL: factory-issue-${{ inputs.issue_number }}
       RESULT_MARKER: factory-triage-run:${{ github.run_id }}:${{ github.run_attempt }}
     steps:
       - name: Set target context

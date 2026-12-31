@@ -76,16 +76,16 @@ Commit identity does not establish GitHub authentication or permissions.
   The dispatched `head_sha` alone is not a freshness check.
 - Recheck any required owner approval before implementation, decomposition, or
   maintenance and their mutations. Missing, ambiguous, or revoked approval needs
-  an owner-decision hold, not a code change. Existing handoff labels and a Factory
-  PR do not replace approval; explain the hold using the normal reporting contract.
-- The original issue must be open, with `triaged` and exactly one tracking label:
-  `factory-issue-NUMBER`, matching its number.
+  an owner-decision hold, not a code change. Neither triage nor a Factory PR
+  replaces approval; explain the hold using the normal reporting contract.
+- Verify [issue readiness](issue-triage.md#ready-issues) for the dispatched
+  `issue_number`.
 - Each issue owns `factory/issue-NUMBER`. Do not duplicate or overwrite work in
   any PR state.
 - Reuse a PR only when it is:
-  - Open, in this repository, and authored by `FACTORY_LOGIN` on the issue branch.
-  - Targeting the current default branch.
-  - Labeled `triaged` with exactly the issue's matching tracking label.
+  - Open and authored by `FACTORY_LOGIN`.
+  - From the issue branch in `TARGET_REPOSITORY` to its current default branch.
+  - Labeled `triaged` and linked to that issue by `Fixes #NUMBER`.
   - The dispatched `source_pr`, if supplied.
 - Preserve commits on the latest remote revision. Verify Factory ownership and
   issue linkage before reusing partial work.
@@ -109,15 +109,13 @@ Commit identity does not establish GitHub authentication or permissions.
 
 ## Decompose into sub-issues
 
-- Keep the parent open with `triaged` and its tracking label; follow-ups use the
-  existing implementation route.
+- Keep the parent open with `triaged`; follow-ups use the existing implementation route.
 - Before creating work, record the split in a Factory parent comment so retries
   can recover it without custom markers.
 - Each child's initial body needs a bounded scope, acceptance criteria, parent
   link, context, and explicit dependencies.
-- Create each child and its native parent link in the same GraphQL `createIssue`
-  mutation using `parentIssueId`. Use this repository; do not copy the parent's
-  tracking label or `triaged`.
+- Create each child without labels in `TARGET_REPOSITORY`, setting `parentIssueId`
+  in the same GraphQL `createIssue` mutation.
 - New children's `issues: opened` events enter normal [triage](issue-triage.md).
   Do not triage or implement them in the parent's run.
 - Before retries, reconcile the recorded split, issues, native relationships,
@@ -126,8 +124,8 @@ Commit identity does not establish GitHub authentication or permissions.
 - Follow the [shared issue-creation checks](../../AGENTS.md#github-issue-creation),
   including fresh, paginated native-relationship reads when reconciling uncertain
   creation.
-- Verify every intended child's scope, dependencies, and native link, plus the
-  open parent's labels. Report partial failures with child links and remaining
+- Verify every intended child's scope, dependencies, and native link, and recheck
+  the parent's eligibility. Report partial failures with child links and remaining
   work; parent comments can resume recovery.
 
 ## Implement or reply
@@ -139,8 +137,8 @@ Commit identity does not establish GitHub authentication or permissions.
 - When feedback asks what durable text means, treat it as a clarity concern:
   answer and clarify or remove the text in the candidate, unless the explanation
   shows no change is needed. Explain the edit or why none was needed in the reply.
-- Create or update one PR labeled `triaged` and `factory-issue-NUMBER`, with
-  `Fixes #NUMBER`, a change summary, and actual verification results.
+- Create or update one PR labeled `triaged` with `Fixes #NUMBER`, a change
+  summary, and actual verification results.
 - Answer ordinary comments and review summaries in their main conversation;
   they are not resolvable threads.
 - Answer absorbed feedback where it was raised and in the triggering conversation.

@@ -18,7 +18,7 @@ jobs:
       copilot-requests: write
     steps:
       - name: Check out repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Install Copilot
         env:

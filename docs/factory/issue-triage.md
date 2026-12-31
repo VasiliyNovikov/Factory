@@ -2,7 +2,7 @@
 
 [Triage](../../.github/workflows/issue-triage.yml) assesses issues and clarification
 selected by the [router](factory-router.md) or [maintenance](factory-maintenance.md).
-`triaged` means **ready to implement**, not just inspected.
+`triaged` means [ready to implement](#ready-issues), not just inspected.
 Do not implement code or create issues or PRs.
 
 Follow the [host/target contract](target-context.md): use `TARGET_REPOSITORY` for
@@ -59,22 +59,16 @@ target code. Fetch relevant target code/instructions at a checked target revisio
     blocked, already-satisfied, or conflicting requests, with `<!-- factory-triage:reply -->`.
 - For example, `RESULT_MARKER=factory-triage-run:123:1` requires
   `<!-- factory-triage-run:123:1 -->`, not a bare value or a literal variable name.
-- Replies leave labels unchanged. Explain conflicting `factory-issue-*` labels;
-  do not reassign them or add another tracking identity.
-- For a ready handoff, preserve this order:
+- Replies leave labels unchanged.
+- For a Ready decision, including on a child issue:
   1. Post the scope and acceptance criteria in the marked ready comment and
      [verify its receipt](#verify-the-decision-receipt).
-  2. Add `TRACKING_LABEL` (`factory-issue-<issue-number>`) and verify it is the
-     issue's only `factory-issue-*` label.
-  3. Add `triaged` in a separate request and verify both labels on the issue.
-- Reuse labels or create missing ones; preserve unrelated labels. Handoff requires
-  an open, untriaged issue with no conflicting tracking label.
+  2. Only then add `triaged` (create it if missing) and verify it on the open
+     issue. Preserve all other labels.
 - Reassess current state and discussion before recovering an incomplete handoff.
-  A ready comment or tracking label alone does not complete it.
 
-The Factory-authenticated `triaged` event routes to [implementation](issue-implementation.md);
-label order is required. Children use the same triage path and get their own
-tracking identity when ready. Triage never creates or links children.
+The Factory-authenticated `triaged` event routes to [implementation](issue-implementation.md).
+Triage never creates or links children.
 
 ### Verify the decision receipt
 
@@ -88,6 +82,18 @@ GraphQL may omit `[bot]`; do not compare logins across APIs, strip suffixes, or
 trust display names. If the ID is uncertain, fully paginate the issue's REST
 comments before retrying. Missing receipts, mismatches, and API/schema errors
 block label changes; reconcile and verify first.
+
+## Ready issues
+
+For implementation, both the coordinator and the worker must verify that the
+issue is open with `triaged` and its latest Factory triage decision is a
+[Ready comment](#decision-and-handoff) on that issue. Check the author (REST
+`user.login` must be `factory-worker-bot[bot]`), decision and run markers, and
+[edit history](participant-approval.md). Quoted markers and a parent's comment
+do not count. Later authorized feedback can change the scope without new triage.
+
+`triaged` is the only handoff label on issues and PRs. Ignore existing
+`factory-issue-*` labels, even mismatches; do not create, change or remove them.
 
 ## Skip and report
 

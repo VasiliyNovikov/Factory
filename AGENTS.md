@@ -166,8 +166,21 @@ and [cursor pagination](https://docs.github.com/en/graphql/guides/using-paginati
 - For file-backed queries, use `gh api graphql -F query=@path`; `-F/--field`
   [reads the file](https://cli.github.com/manual/gh_api), while `-f/--raw-field`
   sends literal query text (`-f query='...'`) without loading `@path`.
+- On every refresh, pass the query and all required variables with their
+  declared types. `@include` skips fields, not variable checks. For
+  `$includePR: Boolean!` and `$pr: Int!`, use `-F includePR=false -F pr=0`
+  for issue-only reads. To include the PR, pass its actual number:
+  `-F includePR=true -F pr="$pr_number"`.
 - `Actor` exposes `login`, not `id`. For an actor's node ID, use an inline
   fragment from the first query: `author { login ... on Node { id } }`.
+- Omit the unsupported `viewerCanComment` field on `Issue` and `PullRequest`
+  from the first query onward. `viewerCanUpdate` checks edits, not comments.
+  A schema error is a failed read, not a permission denial.
+  Before commenting, check the
+  [job's token permissions](docs/factory/github-app.md#use-the-app-in-a-workflow)
+  and current restrictions such as `locked`. Don't infer App token grants
+  from the repository's `viewerPermission` or REST `permissions`.
+  Hold if access is unclear; never make a test write.
 - Reuse verified schema information instead of unnecessary introspection. When
   discovery is needed, cap each introspection collection field (such as
   `__Type.fields` or `__Type.inputFields`) at two selections per request, including
@@ -193,9 +206,13 @@ and [cursor pagination](https://docs.github.com/en/graphql/guides/using-paginati
   own cursor, including each object's nested connections. `gh api graphql --paginate`
   [follows only the first `pageInfo`](https://github.com/cli/cli/blob/v2.101.0/pkg/cmd/api/pagination.go);
   a successful command does not prove complete pagination.
+- Request `id` and `lastEditedAt` for every required issue or PR body, comment,
+  review, and inline reply. Only an explicit `lastEditedAt: null` in a successful
+  response with no conflicting evidence verifies an empty history for that ID.
+  Fully paginate `userContentEdits` only for IDs with a `lastEditedAt` timestamp.
 - Preserve the owning guide's evidence, freshness, and approval requirements.
-  Failed reads or gaps in required provenance, including missing identities,
-  block dependent work. They neither prove inactivity nor justify a skip.
+  A failed read, missing identity, or other gap or conflict in required evidence
+  blocks dependent work. None proves inactivity or justifies a skip.
 
 ## GitHub issue creation
 

@@ -47,7 +47,7 @@ and keep the executing Factory checkout unchanged.
   helps reconcile actions but is not a watermark excluding unresolved work.
 - Establish an actionable lifecycle gap, not merely an old `updated_at`:
   - An open untriaged issue lacks an assessment, has a new answer/request awaiting
-    triage, or has an incomplete ready-comment/tracking-label handoff.
+    triage, or needs triage to finish an interrupted handoff.
   - An eligible ready issue has no active/completed implementation, or verified
     partial work needs recovery rather than another response to an unchanged hold.
   - An eligible PR lacks a successful assessment covering its current head and
@@ -67,8 +67,6 @@ and keep the executing Factory checkout unchanged.
   each issue/PR lifecycle. Do not send both issue-only and PR implementation for
   the same issue, or review a head already selected for implementation/base updates.
   Defer dependent stages until their prerequisites produce verifiable state.
-- A `triaged` issue with invalid tracking labels has no eligible triage or
-  implementation handoff. Report the blocker; the coordinator cannot repair it.
 - If pagination, required reads, or coverage cannot finish within the
   [invocation budget](../examples/ai-tools.md#invocation-budget), identify unexamined
   targets/pages and remaining work. Never describe incomplete discovery as no work.
@@ -127,7 +125,8 @@ policy and entry-point wiring, not a wording-only test suite:
 
 | Evidence | Decision |
 |---|---|
-| Ready comment and matching tracking label, no `triaged`, interrupted triage, no active equivalent | Dispatch triage to reassess and finish the handoff; do not label directly. |
+| Ready comment, no `triaged`, interrupted triage, no active equivalent | Dispatch triage to reassess and finish the handoff; do not label directly. |
+| `triaged` without the issue's own verified Factory ready comment | Report the blocker. Neither triage nor implementation is eligible. |
 | Ready issue, no branch/PR/child-owned work or active implementation | Dispatch issue-only implementation. |
 | Review posted but source assessment failed its receipt check; retry gate permits recovery | Dispatch a fresh current-head review if still needed; do not forward its findings. |
 | Current successful review covers the current code and review-relevant context | No review dispatch, including repeated reports of an already-assessed correction. |
