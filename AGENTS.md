@@ -161,35 +161,28 @@ When using `gh api --paginate --slurp`, filter the collected pages with external
 `jq`. Do not combine `--slurp` with gh's `--jq` or `--template`; these options are
 incompatible.
 
+### File reads
+
+For [Contents API](https://docs.github.com/en/rest/repos/contents#get-repository-content)
+file reads, use the workflow's prescribed credential, repository, and revision.
+Request raw bytes with `-H 'Accept: application/vnd.github.raw+json'`. If using
+JSON instead, require `encoding: "base64"` and a `content` string. GitHub wraps
+Base64 across lines, so strip only CR and LF before strict decoding.
+
+Keep all required blob checks for either format. Report failed requests and
+malformed responses or encodings as errors, never as empty or missing files.
+
 ### GraphQL reads
 
 Follow GitHub's [node limit](https://docs.github.com/en/graphql/overview/rate-limits-and-query-limits-for-the-graphql-api#node-limit)
 and [cursor pagination](https://docs.github.com/en/graphql/guides/using-pagination-in-the-graphql-api).
 
-- For file-backed queries, use `gh api graphql -F query=@path`; `-F/--field`
-  [reads the file](https://cli.github.com/manual/gh_api), while `-f/--raw-field`
-  sends literal query text (`-f query='...'`) without loading `@path`.
-- On every refresh, pass the query and all required variables with their
-  declared types. `@include` skips fields, not variable checks. For
-  `$includePR: Boolean!` and `$pr: Int!`, use `-F includePR=false -F pr=0`
-  for issue-only reads. To include the PR, pass its actual number:
-  `-F includePR=true -F pr="$pr_number"`.
-- `Actor` exposes `login`, not `id`. For an actor's node ID, use an inline
-  fragment from the first query: `author { login ... on Node { id } }`.
-- Omit the unsupported `viewerCanComment` field on `Issue` and `PullRequest`
-  from the first query onward. `viewerCanUpdate` checks edits, not comments.
-  A schema error is a failed read, not a permission denial.
-  Before commenting, check the
+- If GitHub rejects a query as invalid, use the error to correct it and rerun
+  the read.
+- Before commenting, check the
   [job's token permissions](docs/factory/github-app.md#use-the-app-in-a-workflow)
-  and current restrictions such as `locked`. Don't infer App token grants
-  from the repository's `viewerPermission` or REST `permissions`.
-  Hold if access is unclear; never make a test write.
-- Reuse verified schema information instead of unnecessary introspection. When
-  discovery is needed, cap each introspection collection field (such as
-  `__Type.fields` or `__Type.inputFields`) at two selections per request, including
-  across aliased lookups, from the first request. Split larger probes into
-  separate requests. These observed repetition limits are independent of the
-  500,000-node connection limit.
+  and current restrictions such as locks. Don't infer App token grants from
+  repository access. Hold if access is unclear; never make a test write.
 - Keep every query, including the first, within 500,000 worst-case nodes across
   all nested and sibling connections, with `first`/`last` bounds of 1-100.
 - Capture headers on every read (e.g. `gh api graphql --include`; parse the

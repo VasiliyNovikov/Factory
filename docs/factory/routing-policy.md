@@ -324,11 +324,14 @@ establish the wait and you can still recover, verify and report within the
 Otherwise leave dependent work undispatched and identify the missing evidence.
 Report the original failure and any recovery.
 
+In the job summary and final message, keep `FACTORY_REPOSITORY@FACTORY_SHA`
+separate from each target repository's checked revisions. Distinguish the
+base from each PR head. Check each reported commit ID against its source:
+use the full SHA or, where shortening is allowed, an exact prefix.
+
 Append decisions, source evidence and failures to `GITHUB_STEP_SUMMARY`:
 
-- Separate each target repository and its checked revisions from
-  `FACTORY_REPOSITORY@FACTORY_SHA`. Include any required owner-decision link
-  and adopted scope or approval hold.
+- Include any required owner-decision link and adopted scope or approval hold.
 - Separate accepted, uncertain, blocked and undispatched targets. Use returned
   host worker links directly; retain verified links in later reports. Identify
   uncertain runs and missing fields separately from verified matches. Link failed
