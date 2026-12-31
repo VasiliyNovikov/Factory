@@ -226,10 +226,11 @@ On every launch, explicitly pass the owning guide's profile values from
 | --- | --- |
 | `model` | `model` |
 | `reasoningEffort` | `reasoning_effort` |
-| `longContext` | `context_tier`: `long_context` when true, `default` when false |
+| `longContext` | `context_tier`: `long_context` when true, `default` when false or omitted |
 
-Do not use parent/CLI defaults, hard-code models, retune profiles, or fall back
-when a profile or parameter is unavailable.
+Do not use parent/CLI defaults, hard-code models, or retune profiles. If a profile
+or parameter is unavailable or a launch is rejected, report the coverage gap
+without falling back.
 
 - **Context:** Supply trusted Factory guidance, the assessment contract, scope,
   evidence/candidate paths and revisions, and completion criteria; do not assume
@@ -245,13 +246,11 @@ when a profile or parameter is unavailable.
   continue it. Only the root has a hard timeout; shutdown does not prove
   tool/service cleanup or an exact token cap, and child draining may consume the
   reserve. Preserve owning-guide incomplete checkpoints and report unverified cleanup.
-- **Evidence:** Track task IDs; verify full results, terminal status, and profile
-  binding against agent-correlated runtime configuration and dispatch records in
-  the root's `${COPILOT_HOME:-$HOME/.copilot}/session-state/<session-id>/events.jsonl`.
-  Tool success, idle status, and self-reports are insufficient. Retain settings,
-  status, and coverage evidence outside the checkouts. Missing/mismatched binding,
-  cancelled/failed/incomplete tasks, and unaccounted delegation are coverage gaps
-  under the owning guide, not permission for unbound or out-of-budget recovery.
+- **Results:** Read the full result and final status for each task ID. Verify
+  that the assessment covers the assigned work and revisions; tool success or
+  idle status alone is not enough. Report failed, cancelled, late, missing, or
+  incomplete assessments as coverage gaps. Keep results and status evidence
+  outside both checkouts.
 
 ### Invocation budget
 
