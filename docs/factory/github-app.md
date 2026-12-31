@@ -92,9 +92,14 @@ Request only the permissions needed by the job, within the installation's grants
 | Job | App token permissions |
 |---|---|
 | Triage | Contents read, Issues write |
-| Implementation | Contents, Pull requests, Issues, and Workflows write |
+| Implementation and PR branch updates | Contents, Pull requests, Issues, and Workflows write |
 | PR review | Contents read, Pull requests write |
 | Diagnostics, repository review, model profile improvement, and owner feedback learning | Contents/Pull requests read, Issues write |
+
+Implementation and PR branch updates use the same
+[setup](../../.github/actions/implementation-context/action.yml) after target
+validation. A reusable call passes only the Factory private key by name; the
+called job mints its own scoped App token. Neither worker needs Actions write.
 
 Workflow changes need Workflows write **before pushing a PR branch**. The
 installation must grant it, and the worker's token-generation input must already

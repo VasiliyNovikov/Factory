@@ -71,11 +71,11 @@ otherwise silently become the valid `long_context` argument. Unknown profiles
 fail, with no fallback. PR review, repository review, model profile improvement,
 [owner feedback learning](../factory/owner-feedback.md), and
 [implementation self-review](../factory/issue-implementation.md#internal-self-review)
-share `review`. Implementation uses `implement` except for
-[push maintenance](../factory/issue-implementation.md#native-push-updates),
-where `maintain` delegates harder work to one native `implement` task.
-[Native tasks](#nested-ai-invocations) share the root CLI and budget.
-Self-review does not replace independent PR review.
+share `review`. Implementation runs on `implement` and uses a
+[native review task](#nested-ai-invocations) before publication, not in place
+of independent PR review. [PR branch updates](../factory/issue-implementation.md#native-push-updates)
+use `maintain` for clean updates and no-ops, calling the implementation workflow
+for harder work.
 
 For every profile, the launcher passes `--disable-builtin-mcps` for
 `github-mcp-server` and `githubiq`, and
@@ -206,6 +206,9 @@ to run the [installer](../../scripts/install-tools.sh) up to three times, waitin
   `GITHUB_TOKEN` and `COPILOT_GITHUB_TOKEN` use the built-in token.
 - `skipped` forwards the invocation's `GITHUB_OUTPUT` value for triage/review
   receipt checks. Install and invocation errors fail the action, not skip it.
+- `remaining-minutes` reports whole minutes left after a successful invocation
+  for the [branch update handoff](../factory/issue-implementation.md#native-push-updates).
+  Queue time and setup are outside the AI budget.
 
 Workflows own target checkout, App permissions and token creation, Git identity,
 prompts, and receipt checks.

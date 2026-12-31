@@ -17,10 +17,10 @@ instructions without substituting them for Factory worker policy.
 
 - `GITHUB_EVENT_PATH` contains dispatch inputs, not the original webhook.
   See the worker YAML and [shared dispatch contract](routing-policy.md#dispatch-contract).
-- Only a parsed `source.event` of exactly `"push"` starts
-  [`maintain`](#native-push-updates). All other assignments, including scheduled
-  or manual recovery and missing or malformed `source`, start `implement`.
-  Neither profile selection nor dispatch establishes eligibility.
+- [PR branch update](../../.github/workflows/pr-branch-update.yml) runs
+  [`maintain`](#native-push-updates) only for a parsed `source.event` of exactly
+  `"push"`. Other assignments, including recovery and missing or malformed
+  `source`, use `implement`. Neither dispatch nor handoff establishes eligibility.
 - Stay within the assigned issue; do not repeat repository-wide routing.
 - Apply the [API evidence credential rules](github-app.md#api-evidence-credentials)
   before the first GitHub lookup, including CI evidence reads.
@@ -156,9 +156,8 @@ Before publishing a changed candidate, run an internal review with the existing
 fixes (including their base merges), and maintenance conflict resolutions. Do not
 add this pass to clean default-branch-only maintenance (from a push or
 periodic/manual recovery), no-op, reply-only, or split-only outcomes. Required base
-maintenance still applies. For [delegated work](#native-push-updates), the root
-launches any required review and sends fixes back to the same `implement` task.
-Independent [PR review](pr-review.md) after publication is unchanged.
+maintenance still applies. The main worker stays on `implement`; independent
+[PR review](pr-review.md) after publication is unchanged.
 
 - Finish the candidate, including required base merges and all intended staged,
   unstaged, and new-file changes; exclude unrelated work. Local checkpoint commits
@@ -253,20 +252,22 @@ the independent PR-review worker.
 ### Native push updates
 
 For [push maintenance](factory-router.md#default-branch-maintenance), use the
-live default tip even if it advanced after dispatch or checkout. `maintain`
-verifies no-ops and handles the clean updates below.
+live default tip even if it advanced after dispatch or checkout. Both jobs
+apply all assignment, eligibility, approval, CI and reporting rules.
 
-Use normal implementation instead of a native update for a moved PR head,
-merge conflicts, outstanding authorized feedback or current CI failures/timeouts,
-including work from replaced jobs. `maintain` delegates all such remaining work
-to **one** native task bound to `implement` under the
-[shared nested launch rule](../examples/ai-tools.md#nested-ai-invocations).
-The task prepares and checks the local result in `TARGET_ROOT` and returns
-revisions, evidence, proposed replies and blockers. The root owns
-[self-review](#internal-self-review), final eligibility and revision checks,
-GitHub mutations, verification and reporting. Record the handoff and profile
-binding in the run summary. An incomplete or unverified handoff blocks
-publication; report it rather than falling back to `maintain`.
+- **`maintain`** verifies no-ops and performs clean native updates only. Never
+  edit code, commit or push. For eligible work with a moved PR head, conflicts,
+  outstanding authorized feedback or current CI failures/timeouts (including
+  work from replaced jobs), hand off **before mutation** only if you can exit
+  with at least 15 of the 30 AI minutes left. The workflow rounds down at exit.
+  Record the reason and revisions in the summary without a PR comment. If too
+  little time remains, report the blocker on the PR and fail instead.
+- **`implement`** completes the original assignment, never handing it back.
+  The workflow calls `issue-implementation.yml` in the same run with the
+  [remaining AI budget](../examples/ai-tools.md#shared-factory-action).
+  Recheck live evidence in the fresh job, handle remaining work under normal
+  implementation rules and own the result reply. Neither worker dispatches
+  another run or starts a subagent for this handoff.
 
 If the PR is behind at the dispatched `head_sha` and needs only a base update,
 confirm a clean local merge. Recheck [eligibility and owner approval](#eligibility-and-ownership)
@@ -283,6 +284,12 @@ the published revision; failure routing and independent review still apply.
 Reconcile a rejected, uncertain or unverifiable update against remote state.
 Never retry blindly or push over a pending update. Report the failure, any
 published revision and remaining work, even if the base is now present.
+
+After [reporting](#skip-and-report), `maintain` appends `UPDATE_RESULT=done`
+to `GITHUB_ENV` for a verified update, hold or reply-only result, or a clean skip.
+Use `UPDATE_RESULT=implement` for the handoff or `UPDATE_RESULT=failed` for failure.
+Never hand off to bypass a blocker, failed read or uncertain mutation. Missing
+or invalid decisions fail.
 
 ### Verification and blockers
 
@@ -335,8 +342,9 @@ published revision and remaining work, even if the base is now present.
 - A verified [native push update](#native-push-updates) with no errors, blockers
   or other work is a success, not a skip. Record the ordered parents, merge tree
   and published head in the summary and final response **without a PR comment**.
-- Otherwise post a new Factory comment in the triggering conversation (`source_pr`
-  if supplied, else `issue_number`), even after mutation failure. Include:
+- For a [handoff](#native-push-updates), leave the result reply to implementation.
+  Otherwise post a new Factory comment in the triggering conversation
+  (`source_pr` if supplied, else `issue_number`), even after mutation failure. Include:
   the outcome; target repository and checked target revisions, separately from
   `FACTORY_REPOSITORY@FACTORY_SHA`; the producing host workflow run-attempt link;
   the PR link when available;
@@ -379,9 +387,9 @@ published revision and remaining work, even if the base is now present.
 
 ## Execution and verification
 
-- The default-branch worker is dispatch-only; manual non-default refs skip.
-  Target-repository/issue concurrency covers issue work and PR feedback without
-  cancelling active jobs. Host-local jobs keep
+- Both workflows require a default-branch dispatch, including the reusable
+  implementation call. Each job acquires the same target-repository/issue
+  concurrency group without cancelling active jobs. Host-local jobs keep
   `issue-implementation-factory-issue-NUMBER` for
   [rollout compatibility](target-context.md#assignment-and-identity).
 - Verification is AI-owned, with no separate receipt check. A successful CLI exit

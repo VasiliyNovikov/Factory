@@ -59,9 +59,10 @@ readiness assessment.
 
 ### Issue / PR implementation
 
-Select [implementation](issue-implementation.md) for ready issues, actionable
-issue/PR feedback, verified review findings, applicable CI failures/timeouts or
-default-branch maintenance.
+Use [implementation](issue-implementation.md) for ready issues, actionable
+issue/PR feedback, verified review findings, applicable CI failures/timeouts and
+periodic or manual base recovery. Only [default-branch pushes](factory-router.md#default-branch-maintenance)
+go to `pr-branch-update.yml`. Both workers require the same eligibility:
 
 - Require a [ready issue](issue-triage.md#ready-issues) even for PR work.
   Hold `triaged` issues without a verified Factory ready comment.
@@ -172,9 +173,10 @@ Do not invent protocols or treat external work as local.
   `-F return_run_details=true`. `-F` converts integer literals to numbers.
 - Always set `target_repository=TARGET_REPOSITORY`. `router_run_id` identifies
   the dispatching coordinator's run (router or maintenance), never a worker.
-- Triage and implementation take `issue_number`. For PR implementation pair
-  `source_pr` with `head_sha`; omit both for issue-only work. Review takes
-  `pr_number` and `head_sha`. Use the current expected PR head.
+- Triage, implementation and PR branch updates take `issue_number`. Pair
+  `source_pr` with `head_sha` for PR implementation and branch updates; omit both
+  for issue-only work. Review takes `pr_number` and `head_sha`. Use the current
+  expected PR head.
 - `source` must be a string that decodes once to the expected JSON object.
   Preserve the actual `event`/`action` and applicable `issue_number`, `pr_number`,
   `comment_id`, `review_id`, `run_id`, `run_attempt` and `run_repository`.
@@ -198,6 +200,11 @@ Reconcile native runs, coordinator logs/summaries, worker receipts and live
 GitHub outcomes across both coordinators and all rerun attempts. Dispatch only
 remaining eligible work. Never duplicate active, accepted or handled work;
 a job awaiting approval is a hold.
+
+For implementation and base maintenance, check **both** deployed workflows
+(`issue-implementation.yml` and `pr-branch-update.yml`) throughout discovery, refresh
+and reporting. A reusable implementation call belongs to the branch-update
+run, not a second dispatch. A handoff decision alone does not prove completion.
 
 ### Find equivalent work
 
@@ -226,7 +233,8 @@ a job awaiting approval is a hold.
   Fix parsing errors using saved pages; they show run state at fetch time.
 - **Locate candidates.** Match the start of `display_title` to the deployed
   `run-name`: `Issue implementation: OWNER/REPO#ISSUE (coordinator` (likewise
-  for `Issue triage`) or `PR review: OWNER/REPO#PR:` before the head SHA.
+  for `Issue triage` and `PR branch update`) or `PR review: OWNER/REPO#PR:`
+  before the head SHA.
   Include the delimiter after the number and accept any coordinator ID.
   Titles, host SHAs and timing locate runs but do not prove assignments.
 - **Prove the match.** Tie the run to the target repository, applicable issue

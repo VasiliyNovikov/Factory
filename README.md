@@ -11,7 +11,8 @@ An agentic software factory experiment, starting with small CI milestones:
 ## Factory workflow
 
 The [router](docs/factory/factory-router.md) sends events to Copilot workers for
-triage, implementation, or review. Workers check current state and verify results.
+triage, implementation, PR branch updates, or review. Workers check current state
+and verify results.
 
 Assignments carry an explicit target repository, defaulting to this Factory host
 for existing callers. **External targets are disabled.** Factory tooling and
@@ -30,7 +31,10 @@ flowchart TD
     ownerDecision --> router
     triage -->|Verify ready comment, then add triaged| router
     triage -->|Not ready| reply["Clarification or explanation"]
-    router -->|Ready issue, feedback, or base update| implementation["Implementation"]
+    router -->|Ready issue or feedback| implementation["Implementation"]
+    router -->|Default-branch push| update["PR branch update"]
+    update -->|Needs implementation| implementation
+    update -->|Clean update| pr
     implementation --> pr["Create or update the issue's PR"]
     implementation --> children["Create or reuse native sub-issues"]
     children -->|New issue| router
@@ -62,12 +66,9 @@ outside it, under GitHub's default job limit.
 PR reviewers may run PR code, tests, and focused experiments under the
 [PR-review execution rules](docs/factory/pr-review.md#local-checks).
 
-Implementation keeps eligible PRs current with the default branch and resolves
-conflicts, but never merges PRs or closes issues. On a push, `maintain` requests
-and verifies [GitHub's clean branch updates](docs/factory/issue-implementation.md#native-push-updates)
-without a routine PR comment and delegates harder work to `implement`.
-Implementation self-reviews changed candidates with the `review`
-profile before publication, except for clean default-branch-only maintenance.
+Implementation resolves conflicts but never merges PRs or closes issues. It
+self-reviews changed candidates with the `review` profile before publication,
+except for clean default-branch-only maintenance.
 Independent review covers the whole PR at every new head.
 Review-relevant PR metadata edits and Factory PR replies also reach the router:
 verified corrections or already-addressed findings can need
@@ -84,6 +85,26 @@ Other events and workers use the default branch. See the
 PR checks also run in a credentialed reviewer job, with the
 [accepted risk of approval-token access or receipt-check bypass](docs/factory/pr-review.md#accepted-risk-pr-code-runs-in-the-reviewer-job).
 Removing environment variables does not isolate credentials.
+
+## PR branch updates
+
+On a default-branch push, the router sends each uncovered eligible PR to
+[PR branch update](.github/workflows/pr-branch-update.yml). `maintain` verifies no-ops
+and [clean native updates](docs/factory/issue-implementation.md#native-push-updates)
+without a routine PR comment. For harder work it calls the implementation
+workflow in the same run, sharing the 30-minute AI budget. Periodic recovery
+uses implementation directly.
+
+```mermaid
+flowchart TD
+    push["Router push assignment"] --> check{"Check eligibility, feedback, CI and both refs"}
+    check -->|Current, no other work| skip["Verified no-op"]
+    check -->|Clean base update only| update["Update PR branch and verify parents and tree"]
+    check -->|Moved head, conflict, feedback or CI failure| implement["Call issue implementation"]
+    check -->|Blocked or failed| report["Report; no automatic retry"]
+    update -->|Unverified| report
+    update -->|Verified| review["Offline CI and independent review"]
+```
 
 ## Periodic recovery
 

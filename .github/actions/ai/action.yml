@@ -19,6 +19,9 @@ outputs:
   skipped:
     description: Whether the AI explicitly skipped before mutation
     value: ${{ steps.invoke.outputs.skipped }}
+  remaining-minutes:
+    description: Whole minutes left for a handoff after a successful invocation
+    value: ${{ steps.invoke.outputs.remaining-minutes }}
 
 runs:
   using: composite
@@ -73,6 +76,8 @@ runs:
         export AI_DEADLINE_UTC
         budget_notice="Invocation budget: $AI_BUDGET_MINUTES minutes; finish by $AI_DEADLINE_UTC."
         printf '%s\n' "$budget_notice"
+        SECONDS=0
         timeout --verbose --kill-after=30s "${AI_BUDGET_MINUTES}m" \
           ./scripts/ai.sh --profile "$AI_PROFILE" \
             --prompt "$AI_PROMPT"$'\n\n'"$budget_notice"
+        printf '\nremaining-minutes=%d\n' "$(((AI_BUDGET_MINUTES * 60 - SECONDS) / 60))" >> "$GITHUB_OUTPUT"

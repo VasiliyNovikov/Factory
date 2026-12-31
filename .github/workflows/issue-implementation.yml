@@ -25,12 +25,27 @@ on:
         description: Dispatching coordinator run ID (legacy input name)
         required: true
         type: string
+  workflow_call:
+    inputs:
+      budget:
+        description: Remaining AI minutes from the PR branch update
+        required: true
+        type: string
+    secrets:
+      FACTORY_PRIVATE_KEY:
+        required: true
 
 jobs:
   implement:
-    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    # A reusable call retains the caller's dispatch event and original assignment.
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     concurrency:
-      group: issue-implementation-${{ inputs.target_repository && inputs.target_repository != github.repository && format('{0}-', inputs.target_repository) || '' }}factory-issue-${{ inputs.issue_number }}
+      group: >-
+        issue-implementation-${{ github.event.inputs.target_repository &&
+        github.event.inputs.target_repository != github.repository &&
+        format('{0}-', github.event.inputs.target_repository) || '' }}factory-issue-${{ github.event.inputs.issue_number }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
     permissions:
@@ -41,68 +56,22 @@ jobs:
       - name: Set target context
         uses: $/.github/actions/target-context
         with:
-          target-repository: ${{ inputs.target_repository || github.repository }}
+          target-repository: ${{ github.event.inputs.target_repository || github.repository }}
 
-      - name: Create Factory App token
+      - name: Set up implementation
         id: factory-token
-        uses: actions/create-github-app-token@v3
+        uses: ./factory/.github/actions/implementation-context
         with:
           client-id: ${{ vars.FACTORY_CLIENT_ID }}
           private-key: ${{ secrets.FACTORY_PRIVATE_KEY }}
-          owner: ${{ env.TARGET_OWNER }}
-          repositories: ${{ env.TARGET_NAME }}
-          permission-contents: write
-          permission-pull-requests: write
-          permission-issues: write
-          permission-workflows: write
-
-      - name: Check out target default branch
-        uses: actions/checkout@v7
-        with:
-          repository: ${{ env.TARGET_REPOSITORY }}
-          ref: ${{ env.TARGET_DEFAULT_BRANCH }}
-          path: target
-          token: ${{ steps.factory-token.outputs.token }}
-          fetch-depth: 0
-
-      - name: Configure Factory identity
-        env:
-          GH_TOKEN: ${{ steps.factory-token.outputs.token }}
-          APP_SLUG: ${{ steps.factory-token.outputs.app-slug }}
-        run: |
-          login="${APP_SLUG}[bot]"
-          id=$(gh api "users/${login}" --jq .id)
-          {
-            printf 'FACTORY_LOGIN=%s\n' "$login"
-            printf 'GIT_AUTHOR_NAME=%s\n' "$login"
-            printf 'GIT_COMMITTER_NAME=%s\n' "$login"
-            printf 'GIT_AUTHOR_EMAIL=%s+%s@users.noreply.github.com\n' "$id" "$login"
-            printf 'GIT_COMMITTER_EMAIL=%s+%s@users.noreply.github.com\n' "$id" "$login"
-          } >> "$GITHUB_ENV"
-
-      - name: Identify push assignments
-        id: source
-        shell: node {0}
-        env:
-          SOURCE: ${{ inputs.source }}
-        run: |
-          let push = false;
-          try {
-            push = JSON.parse(process.env.SOURCE)?.event === 'push';
-          } catch (error) {
-            if (!(error instanceof SyntaxError)) throw error;
-            console.warn('::warning::Invalid source JSON; using implement.');
-          }
-          require('node:fs').appendFileSync(process.env.GITHUB_OUTPUT, `push=${push}\n`);
 
       - name: Implement, decompose, or reply with Copilot
-        if: steps.source.outputs.push != 'true'
         uses: ./factory/.github/actions/ai
         with:
           gh-token: ${{ steps.factory-token.outputs.token }}
           profile: implement
-          budget: 30
-          prompt: &assignment >-
+          budget: ${{ inputs.budget || 30 }}
+          prompt: >-
             Read and follow AGENTS.md and docs/factory/issue-implementation.md in FACTORY_ROOT.
             Complete the coordinator-selected implementation assignment in GITHUB_EVENT_PATH for
             target ${{ env.TARGET_REPOSITORY }}; edit target code only in TARGET_ROOT and preserve its project guidance.
@@ -111,12 +80,3 @@ jobs:
             Verify code and GitHub outcomes, follow the guide's conversation reporting rules,
             and append the decision and evidence to GITHUB_STEP_SUMMARY.
             Report failures and partial outcomes accurately, not as skips.
-
-      - name: Maintain the PR after a push with Copilot
-        if: steps.source.outputs.push == 'true'
-        uses: ./factory/.github/actions/ai
-        with:
-          gh-token: ${{ steps.factory-token.outputs.token }}
-          profile: maintain
-          budget: 30
-          prompt: *assignment
