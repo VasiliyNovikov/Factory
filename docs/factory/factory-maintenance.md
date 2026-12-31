@@ -29,6 +29,13 @@ and keep the executing Factory checkout unchanged.
   APIs. Inspect each relevant discussion, labels, ownership, revisions, native
   children/dependencies, and workflow outcomes. Use all-state branch/PR/child
   history when needed to avoid reviving delivered or deliberately split work.
+- When a decision depends on blockers, read every page of the issue's
+  [native blocked-by list](https://docs.github.com/en/rest/issues/issue-dependencies#list-dependencies-an-issue-is-blocked-by).
+  Identify each blocker by repository, issue number, and current state (open or
+  closed). Tracking lists, parent/child links, and past comments are not substitutes.
+  If a page, link, or state is unverified, name the affected issue and missing
+  evidence; do not dispatch that work or report discovery complete. A closed
+  blocker alone does not prove delivery or lift a separate owner hold.
 - Pass full API responses and derived records via stdin or temporary files
   outside the checkout, from the first fetch through each pre-dispatch refresh.
   Even one record can be too large for an argument or environment variable.
