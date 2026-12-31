@@ -166,9 +166,9 @@ incompatible.
 Follow GitHub's [node limit](https://docs.github.com/en/graphql/overview/rate-limits-and-query-limits-for-the-graphql-api#node-limit)
 and [cursor pagination](https://docs.github.com/en/graphql/guides/using-pagination-in-the-graphql-api).
 
-- For file-backed queries, use `gh api graphql -F query=@path`; `-F/--field`
-  [reads the file](https://cli.github.com/manual/gh_api), while `-f/--raw-field`
-  sends literal query text (`-f query='...'`) without loading `@path`.
+- For file-backed queries, use `gh api graphql --include -F query=@path`.
+  `-F/--field` [reads the file](https://cli.github.com/manual/gh_api);
+  `-f/--raw-field` sends literal text (`-f query='...'`) without loading `@path`.
 - On every refresh, pass the query and all required variables with their
   declared types. `@include` skips fields, not variable checks. For
   `$includePR: Boolean!` and `$pr: Int!`, use `-F includePR=false -F pr=0`
@@ -192,10 +192,12 @@ and [cursor pagination](https://docs.github.com/en/graphql/guides/using-paginati
   500,000-node connection limit.
 - Keep every query, including the first, within 500,000 worst-case nodes across
   all nested and sibling connections, with `first`/`last` bounds of 1-100.
-- Capture headers on every read (e.g. `gh api graphql --include`; parse the
-  JSON body separately). Check `errors` even on HTTP 200. Apply
-  [GitHub's retry timing](https://docs.github.com/en/graphql/overview/rate-limits-and-query-limits-for-the-graphql-api#exceeding-the-rate-limit)
-  from the first rate-limit response. Honor `Retry-After` (seconds). With
+- Capture headers (`--include`) on every read, successful or not. This includes
+  later pages, refreshes, and verification. Parse the JSON body separately and
+  check `errors` even on HTTP 200.
+- Use each rate-limit response's own headers for
+  [GitHub's retry timing](https://docs.github.com/en/graphql/overview/rate-limits-and-query-limits-for-the-graphql-api#exceeding-the-rate-limit),
+  starting with the first. Honor `Retry-After` (seconds). With
   `x-ratelimit-remaining: 0`, also wait until after `x-ratelimit-reset` (UTC
   epoch seconds) before any GraphQL call. Neither REST `/rate_limit` nor a
   smaller query shortens the wait. For secondary limits, wait at least a minute
