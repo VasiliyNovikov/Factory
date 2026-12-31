@@ -21,14 +21,19 @@ or conflicting evidence block the affected work. Report the failure until a
 successful read closes the gap; never infer an empty history, missing file or skip.
 Independently verified targets can proceed.
 
+Keep [response headers](#boundaries-and-reporting) from the first REST request,
+including errors and every page. Use `gh api --include` for reads, not probes
+like `gh auth status` that hide headers. Separate headers from bodies before
+parsing JSON or YAML.
+
 Read the target issue branch's full PR history and `.github/workflows/$worker_file`
 on the host's current default branch, never a PR copy:
 
 ```sh
-gh api --method GET --paginate --slurp "repos/$TARGET_REPOSITORY/pulls" \
+gh api --method GET --include --paginate "repos/$TARGET_REPOSITORY/pulls" \
   -f state=all -f head="$TARGET_OWNER:$issue_branch" -F per_page=100
 
-gh api --method GET "repos/$FACTORY_REPOSITORY/contents/.github/workflows/$worker_file" \
+gh api --method GET --include "repos/$FACTORY_REPOSITORY/contents/.github/workflows/$worker_file" \
   -H 'Accept: application/vnd.github.raw+json' \
   -f ref="$factory_default_branch"
 ```
@@ -47,7 +52,7 @@ ambiguous target or substitute another one.
 
 Select [triage](issue-triage.md) only for an untriaged issue, never a PR:
 an unattended initial request, actionable clarification or interrupted handoff.
-A ready comment or tracking label without `triaged` does not finish the handoff.
+A ready comment without `triaged` does not finish the handoff.
 For external issues, dispatch triage to request owner approval or explain
 rejection. Do not hand off unapproved work. An owner approval comment resumes
 readiness assessment.
@@ -58,16 +63,17 @@ Select [implementation](issue-implementation.md) for ready issues, actionable
 issue/PR feedback, verified review findings, applicable CI failures/timeouts or
 default-branch maintenance.
 
-- The original issue and any PR each need `triaged` and exactly one tracking
-  label, `factory-issue-NUMBER`, matching the issue number.
-- Issue-only work needs no PR. Any PR must be by `factory-worker-bot[bot]` from
-  `factory/issue-NUMBER` to the current default branch. Base-only maintenance
-  stays on that existing eligible PR: no new issues, PRs or expanded scope.
+- Require a [ready issue](issue-triage.md#ready-issues) even for PR work.
+  Hold `triaged` issues without a verified Factory ready comment.
+- Issue-only work needs no PR. Any PR must carry `triaged`, be authored by
+  `factory-worker-bot[bot]` and go from `factory/issue-NUMBER` in `TARGET_REPOSITORY`
+  to its current default branch. Verify that `Fixes #NUMBER` links it to the same issue.
+- Base-only maintenance stays on that existing eligible PR: no new issues, PRs
+  or expanded scope.
 - Before assignment, reconcile the branch, all PR states, native children and
   earlier Factory decisions. A partial split may need recovery; never redo
   delivered work or implement child-owned scope on the parent. Ownership
-  conflicts, closed/merged PRs and invalid tracking labels block implementation;
-  do not reopen or relabel.
+  conflicts and closed/merged PRs block implementation; do not reopen or relabel.
 
 ### PR review
 
@@ -75,9 +81,7 @@ Select [review](pr-review.md) for a non-draft PR unless a
 [verified assessment](#feedback-verification) covers the current head and
 [review context](pr-review.md#review-coverage). Review uncovered, verified
 corrections or evidence that a finding was already addressed, even without a new
-commit or human request. Prior approval never covers a new head. Only the review
-worker can choose
-[scoped reassessment](pr-review.md#clean-default-branch-merges).
+commit or human request. Prior approval never covers a new head.
 
 ## Holds and handled work
 
@@ -197,11 +201,11 @@ a job awaiting approval is a hold.
 
 ### Find equivalent work
 
-- **Read all runs.** Paginate the host worker workflow's runs without `event`,
+- **Read all runs first.** Paginate the host worker workflow's runs without `event`,
   `status` or other [filters capped at 1,000 results](https://docs.github.com/en/rest/actions/workflow-runs#list-workflow-runs-for-a-workflow).
-  Save the `gh api --paginate --slurp` pages and confirm the fetch reached the
-  last page. Use external `jq` to compare each page's unfiltered `total_count`
-  with the number of distinct run IDs:
+  Save the JSON page bodies and confirm the fetch reached the last page.
+  Use external `jq -s` on those bodies to compare each page's unfiltered
+  `total_count` with the number of distinct run IDs:
 
     ```jq
     if type == "array" and length > 0 and all(.[]; .workflow_runs | type == "array")
@@ -227,9 +231,10 @@ a job awaiting approval is a hold.
   Titles, host SHAs and timing locate runs but do not prove assignments.
 - **Prove the match.** Tie the run to the target repository, applicable issue
   and PR numbers and outstanding request/source. For PR work, match the `head_sha`
-  input to the expected PR head. Also match the default revision for base updates
-  and the review ID/source attempt for findings. If inputs are unavailable, use
-  other authorized evidence such as the coordinator's record linking those inputs
+  input to the expected PR head. For base updates, match the live default
+  revision: different pushes can request the same update. For findings, match
+  the review ID and source attempt. If inputs are unavailable, use other
+  authorized evidence such as the coordinator's record linking those inputs
   to the returned worker run ID. Hold uncertain matches.
 - **Compare the request, not just IDs.** Check current comments against earlier
   creation/edit dispatches, active work and verified results. Route newly
@@ -241,12 +246,22 @@ a job awaiting approval is a hold.
 
 ### Final dispatch check
 
-Immediately before each dispatch, after preflight (including schema and ancestry
-checks), refresh the worker run list alongside the target, default revision,
-discussion and sources, even after a parsing repair. For PR work read the PR
-itself for state and head; a reachable commit does not prove it is open.
-Recheck eligibility, reconcile new or changed runs against the request and
-reassess any changed evidence.
+**Immediately before each dispatch**, after preflight (including schema and
+ancestry checks), refresh the worker run list alongside the target, default
+revision, discussion and sources, even after a parsing repair. A competing
+worker can start mid-batch without changing the PR or base.
+
+Within the same batch, validate refreshed run IDs as above. A refresh can
+stop once the newest unfiltered pages overlap verified history and the
+combined distinct ID count matches every refreshed page's `total_count`.
+Keep the fresh records for overlapping IDs.
+For older runs, recheck status and attempt only if they belong to this
+issue or PR and were not `completed` at the last read. If coverage is
+uncertain, repeat the full read or hold the affected dispatch.
+
+For PR work read the PR itself for state and head; a reachable commit does not
+prove it is open. Recheck eligibility, reconcile new or changed runs across
+coordinators against the request and reassess any changed evidence.
 
 **Dispatch only if every prerequisite explicitly passes for that target.**
 Otherwise stop before sending, report why, and continue with independently
@@ -268,8 +283,12 @@ replaced, so workers must check the latest discussion and outstanding feedback.
 - Record dispatch acceptance: the `gh workflow run` URL or a [REST `200`](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event)
   with `workflow_run_id`, `run_url`, and `html_url` for the same host run.
   Missing `id` or `workflow_id` here is no reason to fail or search run history.
+  An accepted dispatch can still be a duplicate.
 - Then [verify worker assignment and outcome](https://docs.github.com/en/rest/actions/workflow-runs#get-a-workflow-run)
   by the returned run ID, without waiting for completion.
+  A queued run's `display_title` may show only the workflow name. That alone
+  means neither failure nor mismatch. [Prove the match](#find-equivalent-work)
+  or hold without redispatch. Report confirmed conflicts separately.
 - Reconcile errors, timeouts, missing or conflicting run details and other
   uncertain responses before retrying. Do not repeat an accepted dispatch just
   because its link is missing or its run is not yet visible.
@@ -284,9 +303,21 @@ replaced, so workers must check the latest discussion and outstanding feedback.
 
 ## Boundaries and reporting
 
-When rate-limited, respect [GitHub's retry timing](https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api#handle-rate-limit-errors-appropriately).
-Resume normal checks only if the built-in token obtains the required evidence
-within budget. Otherwise leave affected work undispatched and report the blocker.
+Pause REST calls on the first rate-limit error and each repeat. Apply
+[GitHub's retry rules](https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api#handle-rate-limit-errors-appropriately)
+using the failing response's headers. Neither `/rate_limit` nor another
+response's balance can shorten the wait.
+
+- Honor `Retry-After` (seconds). With `x-ratelimit-remaining: 0`, also wait
+  until after `x-ratelimit-reset` (UTC epoch seconds).
+- If neither delay applies, wait at least a minute. Cap retries and back off
+  exponentially on repeated secondary limits.
+
+Retry with the same built-in token only if the failing response's headers
+establish the wait and you can still recover, verify and report within the
+[invocation budget](../examples/ai-tools.md#invocation-budget).
+Otherwise leave dependent work undispatched and identify the missing evidence.
+Report the original failure and any recovery.
 
 Append decisions, source evidence and failures to `GITHUB_STEP_SUMMARY`:
 
@@ -297,6 +328,11 @@ Append decisions, source evidence and failures to `GITHUB_STEP_SUMMARY`:
   host worker links directly; retain verified links in later reports. Identify
   uncertain runs and missing fields separately from verified matches. Link failed
   attempts for unchanged recovery blockers.
+- For the final batch report, fetch each worker workflow's full history again.
+  Reconcile each assignment across coordinators, not just this run's returned
+  IDs. Link competing runs by request, separating confirmed duplicates from
+  uncertain matches. Report no visible duplicates only after a complete check
+  and say when you checked.
 - Distinguish the dispatch response, local check failures and later lookups.
   Say what is unknown if a combined command obscures the response or failed step.
   Do not claim unverified success or report partial failure as no work.
