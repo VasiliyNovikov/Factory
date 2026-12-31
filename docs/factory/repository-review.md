@@ -65,12 +65,16 @@ Use the findings path below; adoption remains separate, normally triaged work.
 ## Findings and duplicate prevention
 
 - Follow the [shared findings-publication rules](../../AGENTS.md#github-issue-creation).
-- Retrieval alone is not inspection. Failed parsing, filtering, or rendering of
-  required evidence leaves the dependent assessment incomplete. Recover and inspect
-  the primary content from saved data or another authorized representation; related
-  summaries do not replace required discussion reads. Defer dependent publication
-  until recovery completes. If recovery cannot finish within the budget, report
-  incomplete analysis while preserving independently verified outcomes.
+  Before filing each issue, establish what prior work covered and what was
+  decided. Inspect relevant issue and PR bodies, comments, reviews, and inline
+  replies in full. Successful retrieval, search results, excerpts, and summaries
+  cannot replace that inspection. Later reads or disclosure cannot justify an
+  earlier write.
+- If any required evidence remains unread, defer only the findings that depend
+  on it. If parsing, filtering, or rendering fails, recover and inspect the
+  primary content from saved data or another authorized representation. If
+  inspection cannot finish within budget, report incomplete analysis while
+  preserving independently verified outcomes.
 - Create one issue per new finding in `TARGET_REPOSITORY` as `FACTORY_LOGIN`, using
   the Factory App token. Include:
   - Source permalinks with lines at the reviewed commit.
