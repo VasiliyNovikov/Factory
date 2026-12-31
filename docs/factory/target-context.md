@@ -52,10 +52,15 @@ active tooling/policy only in a later workflow revision.
 
 Keep scratch files, including saved API responses, outside both checkouts at
 all times. Confirm the destination is ready before launching reads that write
-there. Independent reads can then run in parallel. If setup or `cd` fails,
-stop all dependent writes before any redirection. For relative paths, guard
-each shell with `cd -- "$scratch" || exit 1` so later commands cannot fall
-back to the checkout.
+there. If setup or `cd` fails, stop all dependent writes before any redirection.
+For relative paths, guard each shell with `cd -- "$scratch" || exit 1` so later
+commands cannot fall back to the checkout.
+
+Run independent reads in parallel. If a read needs a generated helper or
+evidence file, wait for its producer to finish successfully. The file can exist
+before it's complete. If generation fails or you can't confirm success, try to
+recover the evidence within the worker's limits. Report what you can't recover
+as unavailable. Never use partial output or assume an empty result.
 
 Read project instructions from the checked target revision, without copying or
 replacing them. They govern project work, not Factory permissions, eligibility,
