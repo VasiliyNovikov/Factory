@@ -168,6 +168,14 @@ and [cursor pagination](https://docs.github.com/en/graphql/guides/using-paginati
   sends literal query text (`-f query='...'`) without loading `@path`.
 - `Actor` exposes `login`, not `id`. For an actor's node ID, use an inline
   fragment from the first query: `author { login ... on Node { id } }`.
+- Omit the unsupported `viewerCanComment` field on `Issue` and `PullRequest`
+  from the first query onward. `viewerCanUpdate` checks edits, not comments.
+  A schema error is a failed read, not a permission denial.
+  Before commenting, check the
+  [job's token permissions](docs/factory/github-app.md#use-the-app-in-a-workflow)
+  and current restrictions such as `locked`. Don't infer App token grants
+  from the repository's `viewerPermission` or REST `permissions`.
+  Hold if access is unclear; never make a test write.
 - Reuse verified schema information instead of unnecessary introspection. When
   discovery is needed, cap each introspection collection field (such as
   `__Type.fields` or `__Type.inputFields`) at two selections per request, including
