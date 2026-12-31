@@ -159,6 +159,15 @@ or reason to slow work.
 ## Findings and reporting
 
 - Follow the [shared findings-publication rules](../../AGENTS.md#github-issue-creation).
+- File on the first occurrence if the problem caused wrong, lost, duplicate, or
+  incomplete work; wasted significant time or quota; crossed a security,
+  permission, or approval safeguard; or showed that runs interpreted the same
+  rule differently.
+- Otherwise, mark the problem **held** in the run report with evidence links.
+  This includes a reporting error that did not change the outcome. Carry
+  forward unresolved holds and their links from the last available final report.
+  File when the same underlying problem occurs in a different run, citing both
+  runs. Retries of the same run and repeated mentions do not count.
 - Create one Factory issue per new actionable finding, with evidence links,
   impact, scope, acceptance criteria, and `<!-- factory-diagnostics:RUN_ID:ATTEMPT -->`
   using this run's ID and attempt.
