@@ -208,6 +208,7 @@ the independent PR-review worker.
   or style-only findings. Optional checks use the [shared safeguards](review-checks.md).
 - Apply the [shared improvement loop](../../AGENTS.md#improvement-loop) and
   [simplicity criteria](pr-review.md#simplicity) to the candidate and recommendations.
+  Check [conflict resolutions](#default-branch-maintenance) against the updated base.
 - Return findings to the implementer in the task result: reviewed SHAs and
   scope, actionable findings with paths/lines and impact, checks performed, and
   coverage gaps or blockers. Explicitly distinguish a complete review with no
@@ -230,10 +231,36 @@ the independent PR-review worker.
   is not already an ancestor of the head, including after implementation changes.
   Cleanly mergeable branches are no exception.
 - Resolve conflicts while preserving both histories and intended changes. Do not
-  blindly choose a side or weaken checks.
+  blindly choose a side or weaken checks. Apply the
+  [simplicity criteria](pr-review.md#simplicity) to what the resolved PR adds to
+  the updated base. Keep new behavior and validation without repeating rules
+  the base already covers, including those moved outside the conflict.
 - GitHub mergeability and policy status neither gate this work nor replace revision checks.
 - Default-branch-only maintenance, from a push or periodic/manual recovery,
   covers only `source_pr`: no new issues, PRs, or expanded scope.
+
+### Native push updates
+
+For [push maintenance](factory-router.md#default-branch-maintenance), use the
+live default tip even if it advanced after dispatch or checkout. Handle moved
+heads, conflicts and outstanding work (including feedback or CI failures from
+replaced jobs) through normal implementation.
+
+If the PR is behind at the dispatched `head_sha` and needs only a base update,
+confirm a clean local merge. Recheck [eligibility and owner approval](#eligibility-and-ownership)
+and both refs, then use the Factory App to [update the PR branch](https://docs.github.com/en/rest/pulls/pulls#update-a-pull-request-branch)
+once with that `head_sha` as `expected_head_sha`.
+
+A `202` means accepted, not complete. Verify fresh eligibility and a new remote
+head with exactly two parents: the previous head, then the checked base or a
+later commit on the live default branch's first-parent history. Require
+`git merge-tree --write-tree` on those exact parents to exit zero and match
+the published tree. Only the incorporated base is covered. Offline CI checks
+the published revision; failure routing and independent review still apply.
+
+Reconcile a rejected, uncertain or unverifiable update against remote state.
+Never retry blindly or push over a pending update. Report the failure, any
+published revision and remaining work, even if the base is now present.
 
 ### Verification and blockers
 
@@ -241,14 +268,14 @@ the independent PR-review worker.
   specific PR blocker, not a speculative or partial push.
 - Recheck eligibility and both remote revisions at mutation. Reassess and rerun
   checks after head or base drift; never overwrite work.
-- A completed base update requires:
-  - Required checks pass on the combined result before a normal push.
+- A base update by normal push requires:
+  - Required checks pass on the combined result before pushing.
   - The published head equals the checked commit.
   - The previous PR head and current default revision remain ancestors.
   - An exact-revision local merge check of that remote head/default pair is clean.
     GitHub's pending or stale mergeability does not invalidate this check.
 - Report checked revisions, conflict status, changes or blockers, and verification limits.
-- Unverified results, revision drift, API errors, denied actions, or failed checks
+- Unverified results, unreconciled drift, API errors, denied actions, or failed checks
   are not success.
 - An issue-triggered run must also report an unresolved conflict on the existing PR.
 
@@ -283,6 +310,9 @@ the independent PR-review worker.
   feedback, errors, or blockers. A successful read showing ineligibility, or a
   false eligibility predicate alone, is not an API failure. Make no GitHub
   changes or no-op comments on a clean skip.
+- A verified [native push update](#native-push-updates) with no errors, blockers
+  or other work is a success, not a skip. Record the ordered parents, merge tree
+  and published head in the summary and final response **without a PR comment**.
 - Otherwise post a new Factory comment in the triggering conversation (`source_pr`
   if supplied, else `issue_number`), even after mutation failure. Include:
   the outcome; target repository and checked target revisions, separately from
