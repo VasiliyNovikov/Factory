@@ -92,13 +92,11 @@ settings, failed tasks, and incomplete results cannot establish full coverage.
   stop further investigation then, even if coverage is incomplete.
 - Keep the full history inventory, but bound detailed assessment. Group work by
   workflow and established contract revision, reusing shared contract evidence
-  where valid. Prioritize failures/timeouts, distinct skips and handoffs, and first
-  runs after contract changes; sample repetitive successes within the remaining
-  investigation budget.
-- On the first [push covering multiple PRs](issue-implementation.md#native-push-updates)
-  after a `maintain` profile change, check published parents and merge trees,
-  handoffs, invocation time and credits. For a wrong push or missed handoff,
-  recommend returning pushes to `implement` through the [findings path](#findings-and-reporting).
+  where valid. Prioritize failures/timeouts, distinct skips and handoffs, and the
+  first runs after contract or model profile changes, including the first batch
+  (such as a [multi-PR push](issue-implementation.md#native-push-updates)).
+  Check invocation time and credits for changed profiles. Sample repetitive
+  successes within the remaining investigation budget.
 - For each assessed run/attempt, identify the workflow, prompt, and owning guidance
   revisions it actually used, plus the target revision when different. Determine
   expected behavior from those contracts, not today's default branch or an assumed
