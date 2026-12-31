@@ -161,6 +161,17 @@ When using `gh api --paginate --slurp`, filter the collected pages with external
 `jq`. Do not combine `--slurp` with gh's `--jq` or `--template`; these options are
 incompatible.
 
+### File reads
+
+For [Contents API](https://docs.github.com/en/rest/repos/contents#get-repository-content)
+file reads, use the workflow's prescribed credential, repository, and revision.
+Request raw bytes with `-H 'Accept: application/vnd.github.raw+json'`. If using
+JSON instead, require `encoding: "base64"` and a `content` string. GitHub wraps
+Base64 across lines, so strip only CR and LF before strict decoding.
+
+Keep all required blob checks for either format. Report failed requests and
+malformed responses or encodings as errors, never as empty or missing files.
+
 ### GraphQL reads
 
 Follow GitHub's [node limit](https://docs.github.com/en/graphql/overview/rate-limits-and-query-limits-for-the-graphql-api#node-limit)
