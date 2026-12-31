@@ -170,6 +170,8 @@ and [cursor pagination](https://docs.github.com/en/graphql/guides/using-paginati
 - For file-backed queries, use `gh api graphql -F query=@path`; `-F/--field`
   [reads the file](https://cli.github.com/manual/gh_api), while `-f/--raw-field`
   sends literal query text (`-f query='...'`) without loading `@path`.
+- `Actor` exposes `login`, not `id`. For an actor's node ID, use an inline
+  fragment from the first query: `author { login ... on Node { id } }`.
 - Reuse verified schema information instead of unnecessary introspection. When
   discovery is needed, cap each introspection collection field (such as
   `__Type.fields` or `__Type.inputFields`) at two selections per request, including
@@ -178,14 +180,26 @@ and [cursor pagination](https://docs.github.com/en/graphql/guides/using-paginati
   500,000-node connection limit.
 - Keep every query, including the first, within 500,000 worst-case nodes across
   all nested and sibling connections, with `first`/`last` bounds of 1-100.
+- Capture headers on every read (e.g. `gh api graphql --include`; parse the
+  JSON body separately). Check `errors` even on HTTP 200. Apply
+  [GitHub's retry timing](https://docs.github.com/en/graphql/overview/rate-limits-and-query-limits-for-the-graphql-api#exceeding-the-rate-limit)
+  from the first rate-limit response. Honor `Retry-After` (seconds). With
+  `x-ratelimit-remaining: 0`, also wait until after `x-ratelimit-reset` (UTC
+  epoch seconds) before any GraphQL call. Neither REST `/rate_limit` nor a
+  smaller query shortens the wait. For secondary limits, wait at least a minute
+  if neither delay applies; cap retries and back off exponentially on repeats.
+- Keep the same authorized identity. Retry only if the wait, full pagination,
+  verification, and reporting fit the [invocation budget](docs/examples/ai-tools.md#invocation-budget).
+  Otherwise hold dependent work and identify the missing history. Report the
+  original failure and any recovery.
 - Read all required bodies, discussions, reviews, inline replies, and edit/deletion
   histories. Verify every required connection reaches its terminal page using its
   own cursor, including each object's nested connections. `gh api graphql --paginate`
   [follows only the first `pageInfo`](https://github.com/cli/cli/blob/v2.101.0/pkg/cmd/api/pagination.go);
   a successful command does not prove complete pagination.
 - Preserve the owning guide's evidence, freshness, and approval requirements.
-  Missing, partial, or failed required provenance is a blocker, not evidence of
-  no activity or grounds for a skip.
+  Failed reads or gaps in required provenance, including missing identities,
+  block dependent work. They neither prove inactivity nor justify a skip.
 
 ## GitHub issue creation
 
@@ -206,6 +220,10 @@ feedback learning, also follow these findings-publication rules:
   discussions, resolutions, and adopted guidance; search alone is insufficient.
   Link covered work in the report without editing, commenting on, reopening, or
   replacing it.
+- Hold a finding that would reverse an adopted decision until you have read the
+  decision's rationale in full and have evidence that justifies reversing it.
+  Cite both in the finding and explain what changed. Later reads can inform the
+  report, not justify an issue already filed.
 - For closed or rejected work, explain the materially new evidence; another
   occurrence is not enough. No new actionable finding means no new issue.
 - Create issues **without labels** for normal [triage](docs/factory/issue-triage.md).
