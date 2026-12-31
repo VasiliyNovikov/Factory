@@ -141,21 +141,26 @@ answer, task completion, promises or later worker checks cannot replace inspecti
 
 Dispatch existing workers on the host's current default branch with
 `gh workflow run "$worker_file" --repo "$FACTORY_REPOSITORY"` or the host API.
-The CLI requests run details on GitHub.com; REST API `2022-11-28` needs top-level
-`return_run_details: true`, not a workflow input.
+The CLI requests run details on GitHub.com. For REST API `2022-11-28`, set
+`return_run_details` to boolean `true` at the top level, outside `inputs`.
 
-Workers receive these inputs, not the webhook. Use only the
-[deployed schema](#rest-discovery). Do not invent protocols or treat external
-work as local.
+Workers receive `inputs`, not the webhook. Before each dispatch, check the final
+input names, values and JSON types against the [deployed schema](#rest-discovery).
+Do not invent protocols or treat external work as local.
 
+- All current worker inputs are strings, including `issue_number`, `source_pr`,
+  `pr_number` and `router_run_id`. With [`gh api`](https://cli.github.com/manual/gh_api),
+  send the checked JSON unchanged via `--input` or use `-f` for strings and
+  `-F return_run_details=true`. `-F` converts integer literals to numbers.
 - Always set `target_repository=TARGET_REPOSITORY`. `router_run_id` identifies
   the dispatching coordinator's run (router or maintenance), never a worker.
 - Triage and implementation take `issue_number`. For PR implementation pair
   `source_pr` with `head_sha`; omit both for issue-only work. Review takes
   `pr_number` and `head_sha`. Use the current expected PR head.
-- `source` is a JSON-encoded object with the actual `event`/`action` and
-  applicable `issue_number`, `pr_number`, `comment_id`, `review_id`, `run_id`,
-  `run_attempt` and `run_repository`. Follow the entry-point guide and
+- `source` must be a string that decodes once to the expected JSON object.
+  Preserve the actual `event`/`action` and applicable `issue_number`, `pr_number`,
+  `comment_id`, `review_id`, `run_id`, `run_attempt` and `run_repository`.
+  Follow the entry-point guide and
   [run provenance and legacy rules](target-context.md#assignment-and-identity).
   For reviewer-App feedback, preserve source IDs even at a newer head:
   `run_id`/`run_attempt` identify the verified assessment, not the coordinator
