@@ -75,9 +75,7 @@ Select [review](pr-review.md) for a non-draft PR unless a
 [verified assessment](#feedback-verification) covers the current head and
 [review context](pr-review.md#review-coverage). Review uncovered, verified
 corrections or evidence that a finding was already addressed, even without a new
-commit or human request. Prior approval never covers a new head. Only the review
-worker can choose
-[scoped reassessment](pr-review.md#clean-default-branch-merges).
+commit or human request. Prior approval never covers a new head.
 
 ## Holds and handled work
 
