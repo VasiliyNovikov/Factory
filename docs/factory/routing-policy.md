@@ -251,9 +251,9 @@ Finish preflight, including payload validation and ancestry checks.
 **Immediately before each dispatch**, refresh the target, default revision,
 discussion, sources and worker run list together.
 
-Repeat the entire live check after any further preparation or repair, even if
-the history read succeeded and the payload is unchanged. A competing worker
-can start without changing the PR or base.
+Repeat the entire live check after any further preparation, repair or
+reassessment of changed evidence, even if the payload is unchanged. A competing
+worker can start without changing the PR or base.
 
 Within the same batch, validate refreshed run IDs as above. A refresh can
 stop once the newest unfiltered pages overlap verified history and the
