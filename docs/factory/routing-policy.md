@@ -232,18 +232,25 @@ a job awaiting approval is a hold.
   Titles, host SHAs and timing locate runs but do not prove assignments.
 - **Prove the match.** Tie the run to the target repository, applicable issue
   and PR numbers and outstanding request/source. For PR work, match the `head_sha`
-  input to the expected PR head. For base updates, match the live default
-  revision: different pushes can request the same update. For findings, match
-  the review ID and source attempt. If inputs are unavailable, use other
-  authorized evidence such as the coordinator's record linking those inputs
-  to the returned worker run ID. Hold uncertain matches.
-- **Compare the request, not just IDs.** Check current comments against earlier
-  creation/edit dispatches, active work and verified results. Route newly
-  actionable edits, not cosmetic ones. For same-head reviews match the correction
-  or finding disposition: a metadata edit and its reply may cover the same work.
+  input to the expected PR head. If inputs are unavailable, use other authorized
+  evidence such as the coordinator's record linking them to the worker run ID.
+  A verified active match needs no repeat; its result is pending. Hold uncertain
+  matches for reconciliation without claiming coverage.
+- **Active base updates.** Every verified active implementation assignment for
+  the current PR head, including feedback or CI work, covers the
+  [live tip](issue-implementation.md#default-branch-maintenance) of the same
+  default branch even if it advanced after dispatch and the PR is still behind.
+  Neither the run's host SHA nor `source.after` proves or rules out a match.
 - **Verify completed base updates** by matching the base actually included and
   resulting PR head to the live default and PR head. Dispatch revisions and start
-  time do not decide coverage. A base update does not cover new feedback.
+  time do not decide coverage.
+- **Match feedback separately.** Require evidence tying the specific request to
+  an assignment, work in progress or a verified result. If only base work matches,
+  route eligible feedback even when the worker started later and must read the
+  discussion. For findings, match the review ID and source attempt. Compare
+  current comments with earlier creation/edit dispatches. Route newly actionable
+  edits, not cosmetic ones. For same-head reviews match the correction or finding
+  disposition: a metadata edit and its reply may cover the same work.
 
 ### Final dispatch check
 
