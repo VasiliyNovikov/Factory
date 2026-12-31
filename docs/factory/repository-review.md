@@ -33,6 +33,15 @@ run.
   churn, or unnecessary refactoring. Follow the [test-value policy](../../AGENTS.md#test-value-and-verification).
 - Apply the [shared improvement loop](../../AGENTS.md#improvement-loop) to the source
   assessment and recommendations, using the [simplicity criteria](pr-review.md#simplicity).
+- Look for ways to aggressively simplify workflow prompts and agent guides.
+  For example, replace a checklist with its goal and constraints, consolidate
+  overlapping rules in the guide that owns them, or drop whole procedures
+  the model can infer. Explain why each proposal should work in most cases,
+  what could go wrong, and how it would show up in a run. Accept the risk
+  of occasional mistakes only if they're visible, reversible, and cheap to fix.
+  [Workflow diagnostics](workflow-diagnostics.md#expected-versus-observed-outcomes)
+  can suggest fixes but may miss failures. Keep approvals, token boundaries,
+  safety checks, required evidence, and receipts intact.
 - Run code, tests, or focused experiments when useful to verify a concrete
   question, including copied/adapted snippets and synthetic-input probes.
   Ordinary queries over fetched evidence remain allowed.
