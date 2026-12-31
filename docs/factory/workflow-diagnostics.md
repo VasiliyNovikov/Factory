@@ -10,8 +10,8 @@ delayed. Checkout is pinned to `github.workflow_sha`.
 
 Copilot selects history, investigates, checks duplicates, creates issues, and
 verifies results. The shared [AI action](../examples/ai-tools.md#shared-factory-action)
-uses the `default` profile; the prompt supplies the run ID, attempt, and
-Factory login (`FACTORY_LOGIN` for issue-author verification).
+uses the `default` profile. Actions sets `GITHUB_RUN_ID` and `GITHUB_RUN_ATTEMPT`.
+The AI step sets `FACTORY_LOGIN` from the App slug to verify issue authors.
 For source analysis instead of run history, use [repository review](repository-review.md).
 
 The [host/target context](target-context.md) is explicit, but diagnostics remains
