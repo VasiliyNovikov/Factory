@@ -36,6 +36,8 @@ settings changes, PRs, native children, comments, or changes to existing work.
   and explain what changed. For closed or rejected work, explain the materially
   new evidence; another occurrence is not enough. Later reads or disclosure
   cannot justify an earlier write.
+- Draft issue bodies as literal Markdown outside the shell. Preserve backticks
+  and GitHub Actions expressions verbatim; insert resolved evidence URLs.
 - Include evidence, bounded scope, verifiable acceptance criteria, and the
   workflow-specific details. Apply the [issue-creation checks](../../AGENTS.md#github-issue-creation)
   and verify initially empty labels through fresh API reads. Do not self-triage

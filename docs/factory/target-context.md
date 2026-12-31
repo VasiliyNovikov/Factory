@@ -96,14 +96,19 @@ Pending jobs can be replaced. Triage, implementation and PR review must check
 current eligibility and the full discussion before acting or skipping.
 
 - **Skip** without changing GitHub only if no eligible work remains, no GitHub
-  write was attempted and no API call failed. A successful read showing
+  write was attempted and no API failure occurred. A successful read showing
   ineligibility is not a failure.
+- If GitHub rejects a [GraphQL query](../../AGENTS.md#graphql-reads) as invalid,
+  don't count that rejection as an error or API failure once the corrected
+  read returns all required evidence under the same identity. This includes
+  variable errors and introspection limits.
 - **Verify** even partial results against fresh GitHub state. Reconcile uncertain
   writes before any permitted retry. API errors, denied permissions and unverified
   outcomes are failures, not skips.
-- **A successful retry** never restores skip eligibility. Post only as the
-  worker's guide allows. Even if a retried read finds no work, report the
-  failed operation, error, recovery evidence and remaining impact.
+- **After an API failure**, recovery never restores skip eligibility. This
+  includes access denials, server errors, rate limits and incomplete reads.
+  Post only as the worker's guide allows. Even if a retried read finds no work,
+  report the failed operation, error, recovery evidence and remaining impact.
 - **Report** every outcome by appending to `GITHUB_STEP_SUMMARY`, preserving the
   Factory context. Include the decision and why, [target and host evidence](#apis-credentials-and-evidence),
   verification links, any required owner decision (source link and adopted scope)
