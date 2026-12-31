@@ -201,9 +201,13 @@ and [cursor pagination](https://docs.github.com/en/graphql/guides/using-paginati
   own cursor, including each object's nested connections. `gh api graphql --paginate`
   [follows only the first `pageInfo`](https://github.com/cli/cli/blob/v2.101.0/pkg/cmd/api/pagination.go);
   a successful command does not prove complete pagination.
+- Request `id` and `lastEditedAt` for every required issue or PR body, comment,
+  review, and inline reply. Only an explicit `lastEditedAt: null` in a successful
+  response with no conflicting evidence verifies an empty history for that ID.
+  Fully paginate `userContentEdits` only for IDs with a `lastEditedAt` timestamp.
 - Preserve the owning guide's evidence, freshness, and approval requirements.
-  Failed reads or gaps in required provenance, including missing identities,
-  block dependent work. They neither prove inactivity nor justify a skip.
+  A failed read, missing identity, or other gap or conflict in required evidence
+  blocks dependent work. None proves inactivity or justifies a skip.
 
 ## GitHub issue creation
 
