@@ -75,7 +75,7 @@ checkout and use it for persisted push credentials:
     permission-pull-requests: write
 
 - name: Check out repository
-  uses: actions/checkout@v6
+  uses: actions/checkout@v7
   with:
     token: ${{ steps.pr-app-token.outputs.token }}
 ```

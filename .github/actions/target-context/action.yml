@@ -23,7 +23,7 @@ runs:
         fi
 
     - name: Check out Factory workflow revision
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
       with:
         repository: ${{ github.repository }}
         ref: ${{ github.workflow_sha }}
