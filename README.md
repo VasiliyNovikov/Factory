@@ -204,6 +204,22 @@ and implementation. It does not directly edit guidance or existing discussions.
 No new actionable pattern means no new issue; incomplete coverage and failures
 are reported explicitly in the job summary and retained log.
 
+### Manual staged comparison
+
+The [owner-feedback shadow](docs/factory/owner-feedback.md#staged-shadow-experiment)
+tries gh-aw on the same revision, feedback window and `review` profile as
+production. It previews at most one finding without creating an issue.
+
+```mermaid
+flowchart TD
+    manual["Manual on default branch<br/>No repository secrets"] --> analysis["Read-only analysis<br/>30 minutes"]
+    analysis --> detection["Threat detection"] --> preview["Preview or no finding"]
+    analysis --> incomplete["Report missing evidence or failures"]
+    preview --> compare["Compare with production"]
+```
+
+Only a live run can verify isolation and results. Adoption is a separate decision.
+
 ## CI examples
 
 These are reusable snippets, not installed workflows. Basic examples use the

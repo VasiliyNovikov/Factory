@@ -117,7 +117,7 @@ Run the same checks locally and in CI:
 ./scripts/check.sh
 ```
 
-Requires Bash, `jq`, [Mike Farah's `yq` v4](https://github.com/mikefarah/yq), and
+Requires Bash, Node.js, `jq`, [Mike Farah's `yq` v4](https://github.com/mikefarah/yq), and
 standard shell utilities, all preinstalled on the Ubuntu CI runner.
 The checks validate each `scripts/*.sh` with `bash -n` and parse
 `.github/model-config.json` as one JSON object. YAML parsing requires the shared
@@ -141,6 +141,12 @@ rejection of unknown profiles, invalid context values, or arguments without invo
 Copilot. These argument checks do not inspect live root or native-task toolsets.
 Fixtures keep the checks independent of live model choices; the production
 configuration is not modified.
+
+For the [owner-feedback shadow](../factory/owner-feedback.md#staged-shadow-experiment),
+the checks cover triggers, secrets, read-only repository access, scoped OIDC,
+staging, comparison inputs, profile and tool flags. The same stub stands in for
+`timeout` to check the harness arguments, shared deadline and exit status, not
+elapsed time or live isolation.
 
 [Offline CI](../../.github/workflows/offline-checks.yml) runs this command on pull
 requests and default-branch pushes, with read-only contents access and no persisted
