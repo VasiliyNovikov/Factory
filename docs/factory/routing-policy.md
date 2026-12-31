@@ -62,7 +62,8 @@ readiness assessment.
 Use [implementation](issue-implementation.md) for ready issues, actionable
 issue/PR feedback, verified review findings, applicable CI failures/timeouts and
 periodic or manual base recovery. Only [default-branch pushes](factory-router.md#default-branch-maintenance)
-go to `pr-branch-update.yml`. Both workers require the same eligibility:
+with `source.event` exactly `"push"` go to `pr-branch-update.yml`.
+Both workers require the same eligibility:
 
 - Require a [ready issue](issue-triage.md#ready-issues) even for PR work.
   Hold `triaged` issues without a verified Factory ready comment.

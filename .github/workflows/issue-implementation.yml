@@ -26,11 +26,6 @@ on:
         required: true
         type: string
   workflow_call:
-    inputs:
-      budget:
-        description: Remaining AI minutes from the PR branch update
-        required: true
-        type: string
     secrets:
       FACTORY_PRIVATE_KEY:
         required: true
@@ -70,7 +65,7 @@ jobs:
         with:
           gh-token: ${{ steps.factory-token.outputs.token }}
           profile: implement
-          budget: ${{ inputs.budget || 30 }}
+          budget: 30
           prompt: >-
             Complete the implementation assignment in GITHUB_EVENT_PATH for target ${{ env.TARGET_REPOSITORY }}.
             Follow AGENTS.md and docs/factory/issue-implementation.md in FACTORY_ROOT.

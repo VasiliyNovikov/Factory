@@ -92,16 +92,16 @@ On a default-branch push, the router sends each uncovered eligible PR to
 [PR branch update](.github/workflows/pr-branch-update.yml). `maintain` verifies no-ops
 and [clean native updates](docs/factory/issue-implementation.md#native-push-updates)
 without a routine PR comment. For harder work it calls the implementation
-workflow in the same run, sharing the 30-minute AI budget. Periodic recovery
-uses implementation directly.
+workflow in the same run. Each job has its own 30-minute AI budget.
+Periodic recovery uses implementation directly.
 
 ```mermaid
 flowchart TD
     push["Router push assignment"] --> check{"Check eligibility, feedback, CI and both refs"}
     check -->|Current, no other work| skip["Verified no-op"]
-    check -->|Clean base update only| update["Update PR branch and verify parents and tree"]
-    check -->|Moved head, conflict, feedback or CI failure| implement["Call issue implementation"]
-    check -->|Blocked or failed| report["Report; no automatic retry"]
+    check -->|Only a clean base update at the assigned head| update["Update PR branch and verify parents and tree"]
+    check -->|Update on a moved head, conflict, feedback or CI failure| implement["Call issue implementation"]
+    check -->|Blocked or failed| report["Report; no handoff"]
     update -->|Unverified| report
     update -->|Verified| review["Offline CI and independent review"]
 ```

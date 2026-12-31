@@ -206,9 +206,6 @@ to run the [installer](../../scripts/install-tools.sh) up to three times, waitin
   `GITHUB_TOKEN` and `COPILOT_GITHUB_TOKEN` use the built-in token.
 - `skipped` forwards the invocation's `GITHUB_OUTPUT` value for triage/review
   receipt checks. Install and invocation errors fail the action, not skip it.
-- `remaining-minutes` reports whole minutes left after a successful invocation
-  for the [branch update handoff](../factory/issue-implementation.md#native-push-updates).
-  Queue time and setup are outside the AI budget.
 
 Workflows own target checkout, App permissions and token creation, Git identity,
 prompts, and receipt checks.

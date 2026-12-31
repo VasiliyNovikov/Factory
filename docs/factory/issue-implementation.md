@@ -17,10 +17,7 @@ instructions without substituting them for Factory worker policy.
 
 - `GITHUB_EVENT_PATH` contains dispatch inputs, not the original webhook.
   See the worker YAML and [shared dispatch contract](routing-policy.md#dispatch-contract).
-- [PR branch update](../../.github/workflows/pr-branch-update.yml) runs
-  [`maintain`](#native-push-updates) only for a parsed `source.event` of exactly
-  `"push"`. Other assignments, including recovery and missing or malformed
-  `source`, use `implement`. Neither dispatch nor handoff establishes eligibility.
+  Neither dispatch nor handoff establishes eligibility.
 - Stay within the assigned issue; do not repeat repository-wide routing.
 - Apply the [API evidence credential rules](github-app.md#api-evidence-credentials)
   before the first GitHub lookup, including CI evidence reads.
@@ -251,23 +248,21 @@ the independent PR-review worker.
 
 ### Native push updates
 
-For [push maintenance](factory-router.md#default-branch-maintenance), use the
-live default tip even if it advanced after dispatch or checkout. Both jobs
-apply all assignment, eligibility, approval, CI and reporting rules.
+[PR branch update](../../.github/workflows/pr-branch-update.yml) requires a verified
+[default-branch push](factory-router.md#dispatch-and-reporting). Use the live
+default tip even if it advanced after dispatch or checkout. Both jobs apply all
+assignment, eligibility, approval, CI and reporting rules. The workflow handles
+the handoff; neither worker dispatches another run or delegates it to a subagent.
 
 - **`maintain`** verifies no-ops and performs clean native updates only. Never
-  edit code, commit or push. For eligible work with a moved PR head, conflicts,
-  outstanding authorized feedback or current CI failures/timeouts (including
-  work from replaced jobs), hand off **before mutation** only if you can exit
-  with at least 15 of the 30 AI minutes left. The workflow rounds down at exit.
-  Record the reason and revisions in the summary without a PR comment. If too
-  little time remains, report the blocker on the PR and fail instead.
-- **`implement`** completes the original assignment, never handing it back.
-  The workflow calls `issue-implementation.yml` in the same run with the
-  [remaining AI budget](../examples/ai-tools.md#shared-factory-action).
-  Recheck live evidence in the fresh job, handle remaining work under normal
-  implementation rules and own the result reply. Neither worker dispatches
-  another run or starts a subagent for this handoff.
+  edit code, commit or push. Hand off other eligible work **before mutation**:
+  base updates on moved PR heads, conflicts, outstanding authorized feedback
+  or current CI failures/timeouts, including work from replaced jobs. Record
+  the reason and revisions in the summary without a PR comment.
+- **`implement`** runs in a fresh job in the same run with its normal
+  [invocation budget](../examples/ai-tools.md#invocation-budget). Recheck live
+  evidence and complete all remaining work on the assignment under normal
+  implementation rules. Own the result reply; never hand work back.
 
 If the PR is behind at the dispatched `head_sha` and needs only a base update,
 confirm a clean local merge. Recheck [eligibility and owner approval](#eligibility-and-ownership)
