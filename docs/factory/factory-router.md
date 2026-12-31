@@ -35,7 +35,11 @@ This guide owns event selection, push fan-out, and event-specific provenance.
 
 ## Default-branch maintenance
 
-- On a non-deletion default-branch push, consider **all**
+For non-deletion default-branch pushes, [GitHub concurrency](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency)
+allows one running and one pending router job per ref. New pushes replace only
+the pending job. Reruns and non-push events stay independent.
+
+- Pushes can run out of order. Check the live default tip and **all**
   [eligible Factory PRs](routing-policy.md#issue--pr-implementation), not just those
   referenced by pushed commits. No feedback or CI failure is required.
 - [Reconcile equivalent work](routing-policy.md#dispatch-reconciliation-and-retries)
@@ -123,7 +127,6 @@ these event-specific `source` fields:
 
 ## Execution and verification
 
-- Router events run independently; worker coordination follows the shared policy.
 - Router events other than submitted reviews, and all workers, use the default
   branch. Checkouts use `github.workflow_sha`; manual non-default jobs skip in
   versions with the guard.
