@@ -42,8 +42,9 @@ Coverage includes code and review-relevant context.
   source PR/head/marker bindings, submission timing, unchanged SHA/marker
   provenance, and inherited coverage. Use reviewer-App `GH_TOKEN`, exact
   workflow/attempt/job evidence, and [safe logs](actions-logs.md) when needed.
-  Approval or API `commit_id` alone is insufficient. Unverifiable coverage
-  requires full review; older coverage never skips a new head.
+  A receipt proves submission, not scope. Neither approval nor API `commit_id`
+  alone establishes coverage. Unverifiable coverage requires full review; older
+  coverage never skips a new head.
 - Reassess uncovered authorized requests, clarifications, or verified context
   changes, even without a new commit or human review request. Examples include
   PR-description corrections and evidence that a finding was already satisfied.
@@ -60,12 +61,17 @@ Coverage includes code and review-relevant context.
 
 ## Clean default-branch merges
 
-For **scoped merge-only reassessment**, review incoming changes' interactions with
-the PR, including cross-file dependencies; reuse unaffected checks. Require all:
+Review the whole PR at each new head, including an ordinary fix after a
+`COMMENTED` review. The only exception is **scoped merge-only reassessment**:
+review incoming changes' interactions with the PR, including cross-file
+dependencies, and reuse unaffected checks. Require all:
 
 - The PR targets and includes the latest default branch; an earlier head remains
-  approved with [verified coverage](#review-coverage).
-- Every commit after that approval on the PR's first-parent path has exactly two
+  approved. Trace its [verified coverage](#review-coverage) back to a review
+  that approved the whole PR at its then-current head. Each scoped approval in
+  that chain must have assessed merge interactions and met these conditions at
+  the time. A fix-only approval breaks the chain.
+- Every commit since that earlier head on the PR's first-parent path has exactly two
   parents: the previous PR head, then a commit on the default branch's first-parent
   history. Reproduce each with `git merge-tree --write-tree <parent1> <parent2>`:
   exit 0 and the recorded tree, with no hand edits, custom drivers, or strategies.
@@ -80,9 +86,10 @@ Otherwise do a full review and explain why; missing required evidence remains a
 blocker, not permission to widen access. All other review rules still apply.
 
 Identify the scoped assessment in the body and summary with full prior-approved,
-current PR, default, and both workflow SHAs; prior review/attempt links; and each
-condition's evidence and limits. Recheck head, base, discussion, and coverage,
-then submit a fresh review with this attempt's marker and receipt.
+current PR, default, and both workflow SHAs; review/attempt links back to the
+full approval; and each condition's evidence and limits. Recheck head, base,
+discussion, and coverage, then submit a fresh review with this attempt's marker
+and receipt.
 
 ## Review outcome
 
@@ -121,16 +128,17 @@ avoid speculative/style-only findings and unrelated refactoring.
 AI owns preparation, submission, and reconciliation through `gh`. Choose the
 approach, but preserve these outcomes:
 
-- **Publish only while eligible.** For each relevant edit, including PR
-  description edits, compare the old and new text to assess its effect on scope.
-  Immediately before recording an attempt and submitting, compare the live
-  bodies, discussion text, and provenance on the PR and any linked issue with
-  what you assessed. An unchanged head or matching metadata alone is not enough.
-  Reassess relevant changes and recheck eligibility, including required owner
-  approval. Known ineligibility stops both the state write and POST. If required
-  version text or other evidence cannot be verified, do not submit; report the
-  gap as a publication error, not a skip. A head can move after a valid check,
-  so HTTP 422 alone does not prove the check was broken.
+- **Confirm eligibility before recording a new attempt.** Immediately before
+  publication, compare the live bodies, discussion text, and provenance on the
+  PR and any linked issue with what you assessed. An unchanged head or matching
+  metadata is not enough. For each relevant edit, including PR description edits,
+  compare the old and new text to assess its effect on scope. For required
+  [owner approval](participant-approval.md), compare the owner's decision text,
+  the request it covers, and the edit/deletion histories of both.
+  Reassess relevant changes. If now ineligible, leave the receipt untouched and
+  do not POST. If required version text or other evidence cannot be verified,
+  do not submit; report a publication error, not a skip. A head can move after
+  a valid check, so HTTP 422 alone does not prove the check was broken.
 - **Publish a valid review once.** Reconcile this attempt's marker and
   reviewer-owned pending reviews; reuse an exact submitted review. Conflicting
   or pending reviews are failures. Inline paths and line/side or diff-position
@@ -144,7 +152,7 @@ to `GITHUB_ENV` without changing other entries:
 
 | State to record | When it is required |
 |---|---|
-| `REVIEW_RECEIPT=required` | Before POST, when reconciling an existing attempt, or after a publication read error. |
+| `REVIEW_RECEIPT=required` | For a new POST, only after the final eligibility check passes and immediately before submission. Also required when reconciling an existing attempt or after a publication read error. |
 | `REVIEW_RECEIPT=failed` | After a rejected or uncertain POST, or a conflicting or pending review, even if nothing persisted or a matching review is later found. |
 
 Only POST after the `required` state write succeeds and no `failed` state has been
