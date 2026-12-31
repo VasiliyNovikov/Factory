@@ -25,7 +25,7 @@ See the [README](../../README.md#workflow-diagnostics) for schedules. Runs can b
 
 Only the coordinator may write to GitHub: one issue **without labels** per new
 actionable finding in `TARGET_REPOSITORY` as `FACTORY_LOGIN`. No repository or
-settings changes, PRs, native children, or changes to existing work.
+settings changes, PRs, native children, comments, or changes to existing work.
 
 - Before each finding, reconcile issues and PRs in **all states**, including prior
   attempts, assessments, and other Factory findings. [Paginate](../../AGENTS.md#github-cli-pagination)
