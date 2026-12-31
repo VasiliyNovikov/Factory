@@ -109,10 +109,14 @@ For assessed independent-review findings, explain why actionable issues survived
 [verified reviewed SHA](routing-policy.md#feedback-verification) to its
 implementation attempt and internal task, then compare candidate, published, and
 reviewed trees and both reviews' contracts, context, findings, dispositions, and
-requested model settings. Matching requests do not verify the settings used or
-show that coverage matched. Distinguish misses or unfixed findings from later
-code/context changes, absent/incomplete/exempt self-review, and disputed/invalid
-findings. Differing results alone are not a new finding.
+requested model settings. For the internal review, use the task launch line in
+the implementation run log. Report missing settings as unknown rather than
+inferring them from the profile. Matching requests do not verify the settings
+used or show that coverage matched.
+
+Distinguish misses or unfixed findings from later code/context changes,
+absent/incomplete/exempt self-review, and disputed/invalid findings. Differing
+results alone are not a new finding.
 
 ## Time-budget utilization
 

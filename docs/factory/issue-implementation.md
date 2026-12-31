@@ -172,13 +172,14 @@ maintenance still applies. The main worker stays on `implement`; independent
   base and candidate SHAs with no outstanding findings. The implementer owns
   fixes and reruns relevant validation. Have subsequent changes reviewed, reusing
   coverage of unchanged work.
-- Credit an optional check only if the reviewer's tool record shows it ran on
-  the reviewed candidate under the [shared safeguards](review-checks.md). When
-  first reporting the candidate, name any unsupported check and explain why in both
-  the new or updated PR description and the result reply. Credit a verified
-  rerun separately: it establishes only its own result, not how the original
-  check ran. Keep supported findings; an omitted or unsupported optional check
-  alone does not block publication.
+- Credit an optional check only if the reviewer's tool calls in
+  `${COPILOT_HOME:-$HOME/.copilot}/session-state/<root-session-id>/events.jsonl`
+  show it ran on the reviewed candidate under the
+  [shared safeguards](review-checks.md). When first reporting the candidate,
+  name any unsupported check and explain why in both the PR description and
+  the result reply. Credit a verified rerun separately: it cannot prove how
+  the original check ran. Keep supported findings; an omitted or unsupported
+  optional check alone does not block publication.
 - Recheck eligibility and remote head/base before publication as usual. After
   drift, reconcile changes and refresh affected review coverage and checks.
   Fix confirmed actionable findings before publication; if blocked, report the
