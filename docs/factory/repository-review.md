@@ -63,10 +63,10 @@ Copilot capabilities that could simplify Factory:
 
 Before selecting each proposal for publication, even in a batch:
 
-- Judge the change as if implemented. It must not expand permissions, change
-  token roles, or weaken approvals, safety checks, required evidence, or
-  receipts. Shortening a receipt rule is fine; losing proof of what was posted
-  or where is not. Don't rely on triage to ask the owner for an exception.
+- Judge the change as if implemented. It must not expand permissions or weaken
+  token boundaries, approvals, safety checks, required evidence, or receipts.
+  Shortening a receipt rule is fine; losing proof of what was posted or where
+  is not. Don't rely on triage to ask the owner for an exception.
 - Finish inspecting the evidence the proposal depends on. Read relevant issue
   and PR bodies, comments, reviews, and inline replies in full. Establish what
   prior work covered, what was decided and why, including later explanations.
