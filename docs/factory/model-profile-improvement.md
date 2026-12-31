@@ -101,6 +101,13 @@ Include:
   and API invocation evidence (endpoint/operation, credential role, and outcome,
   including the first optional lookup). Use role/variable names, never token values;
   disclose any credential deviation separately from later compliant reads.
+- **Optional timing sample:** Count successful and failed reads by operation
+  (run metadata, job lists, logs). Report verified skips, such as attempts with
+  no eligible step, separately from failed lookups. Only verified invocation
+  times count toward sample sizes and statistics; exclude failed log reads and
+  logs without the budget notice. Reconcile read counts with per-workflow sample
+  sizes by explaining skips and other exclusions. Mark unsupported counts and
+  outcomes unknown.
 - **Catalog compatibility:** Report how many profiles you checked and how many
   had a listed model. Limit each capability claim to profiles with supporting
   catalog evidence. Name the profiles using each unlisted ID. Absence alone
