@@ -111,8 +111,8 @@ Include:
 - For historical counts and rates, describe the sample, any cutoffs, and what
   each number measures. Verify the claim, label proxies as such, or omit the
   figure. A commit's two parents do not prove a
-  [clean merge](pr-review.md#clean-default-branch-merges), and `COMMENTED` does
-  not prove a review raised a new finding.
+  [clean merge](issue-implementation.md#native-push-updates), and `COMMENTED`
+  does not prove a review raised a new finding.
 - Feature research: dated sources, capabilities considered, applicability, and
   decisions. Report unavailable research or unfinished assessment as incomplete,
   not evidence that no opportunity exists.

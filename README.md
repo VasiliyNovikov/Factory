@@ -67,9 +67,7 @@ conflicts, but never merges PRs or closes issues. On a push, Copilot requests
 and verifies [GitHub's clean branch updates](docs/factory/issue-implementation.md#native-push-updates)
 without a routine PR comment. It self-reviews changed candidates with the `review`
 profile before publication, except for clean default-branch-only maintenance.
-Independent PR review still runs. Verified clean base-merge heads can reuse prior
-coverage for a [scoped reassessment](docs/factory/pr-review.md#clean-default-branch-merges),
-with a fresh review of the new head.
+Independent review covers the whole PR at every new head.
 Review-relevant PR metadata edits and Factory PR replies also reach the router:
 verified corrections or already-addressed findings can need
 [fresh review at the same head](docs/factory/pr-review.md#review-coverage).
