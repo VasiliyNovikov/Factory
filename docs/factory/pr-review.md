@@ -17,9 +17,9 @@ target PR tree.
   PR from `TARGET_REPOSITORY` at the expected target `PR_HEAD_SHA`.
 - Read the changes in context. For the PR and any linked issue, inspect the
   bodies, full discussions (including reviews and inline replies), and
-  edit/deletion histories under the [pagination rules](../../AGENTS.md#github-cli-pagination).
-  Match every conversation comment ID to the complete edit history you inspected
-  for it, even if empty. Check deletion events for comments no longer listed.
+  [edit and deletion histories](../../AGENTS.md#graphql-reads). Match each item
+  by ID to its verified edit history, even if empty. Check deletion events for
+  comments no longer listed.
   If a required history remains unverified, report the gap without submitting a
   review; the [final freshness check](#publication) cannot fill gaps in this baseline.
   Apply [review coverage](#review-coverage) even when the head is unchanged.
