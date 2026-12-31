@@ -47,7 +47,7 @@ ambiguous target or substitute another one.
 
 Select [triage](issue-triage.md) only for an untriaged issue, never a PR:
 an unattended initial request, actionable clarification or interrupted handoff.
-A ready comment or tracking label without `triaged` does not finish the handoff.
+A ready comment without `triaged` does not finish the handoff.
 For external issues, dispatch triage to request owner approval or explain
 rejection. Do not hand off unapproved work. An owner approval comment resumes
 readiness assessment.
@@ -58,16 +58,17 @@ Select [implementation](issue-implementation.md) for ready issues, actionable
 issue/PR feedback, verified review findings, applicable CI failures/timeouts or
 default-branch maintenance.
 
-- The original issue and any PR each need `triaged` and exactly one tracking
-  label, `factory-issue-NUMBER`, matching the issue number.
-- Issue-only work needs no PR. Any PR must be by `factory-worker-bot[bot]` from
-  `factory/issue-NUMBER` to the current default branch. Base-only maintenance
-  stays on that existing eligible PR: no new issues, PRs or expanded scope.
+- Require a [ready issue](issue-triage.md#ready-issues) even for PR work.
+  Hold `triaged` issues without a verified Factory ready comment.
+- Issue-only work needs no PR. Any PR must carry `triaged`, be authored by
+  `factory-worker-bot[bot]` and go from `factory/issue-NUMBER` in `TARGET_REPOSITORY`
+  to its current default branch. Verify that `Fixes #NUMBER` links it to the same issue.
+- Base-only maintenance stays on that existing eligible PR: no new issues, PRs
+  or expanded scope.
 - Before assignment, reconcile the branch, all PR states, native children and
   earlier Factory decisions. A partial split may need recovery; never redo
   delivered work or implement child-owned scope on the parent. Ownership
-  conflicts, closed/merged PRs and invalid tracking labels block implementation;
-  do not reopen or relabel.
+  conflicts and closed/merged PRs block implementation; do not reopen or relabel.
 
 ### PR review
 
