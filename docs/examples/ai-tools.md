@@ -145,8 +145,8 @@ configuration is not modified.
 [Offline CI](../../.github/workflows/offline-checks.yml) runs this command on pull
 requests and default-branch pushes, with read-only contents access and no persisted
 checkout credentials. No secrets, AI installations, model calls, or GitHub API
-calls are needed by the checks. They do not verify model availability, AI
-adherence, approval enforcement, or live GitHub delivery.
+calls are needed by the checks. They do not verify model availability or
+approval enforcement.
 
 ## Installation authentication
 

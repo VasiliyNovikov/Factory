@@ -40,9 +40,8 @@ target code. Fetch relevant target code/instructions at a checked target revisio
   unchanged; do not assess it as ready or begin the handoff.
 - If the owner rejects the request, explain the hold with a marked reply when
   not already answered. Do not close the issue, change labels, or keep asking.
-- Skip before mutation when an equivalent Factory approval request or rejection
-  reply already covers unchanged discussion. A clarification that does not supply
-  the missing owner decision is not approval.
+- Treat triage as handled if an equivalent Factory approval request or rejection
+  reply covers the unchanged discussion. Clarification alone is not approval.
 - After explicit owner approval, apply the
   [shared decision checks](participant-approval.md#scoped-owner-decisions), then
   assess readiness normally. Ask about any new external scope separately;
@@ -52,7 +51,8 @@ target code. Fetch relevant target code/instructions at a checked target revisio
 
 ## Decision and handoff
 
-- Post a new Factory comment with one decision marker and `<!-- ${RESULT_MARKER} -->`.
+- On the assigned issue, post a new Factory comment that names the target
+  repository and includes one decision marker and `<!-- ${RESULT_MARKER} -->`.
   Use the exact `RESULT_MARKER` environment value, with one space on each side:
   - **Ready:** agreed scope and acceptance criteria, with `<!-- factory-triage:ready -->`.
   - **Reply:** specific questions or an explanation of unclear, unsuitable,
@@ -97,19 +97,13 @@ do not count. Later authorized feedback can change the scope without new triage.
 
 ## Skip and report
 
-- Skip stale or handled work only before mutation: write `skipped=true` to
-  `GITHUB_OUTPUT`, explain in `GITHUB_STEP_SUMMARY`, and make no GitHub changes.
-- After mutation, verify and report partial outcomes, not skips. Use unmarked
-  comments for failure details after a marked decision.
-- Confirm the Factory decision and claimed label handoff in fresh state.
-  Reconcile uncertain outcomes before retrying.
-- Include the target repository in the decision. Append the decision, checked
-  target revisions, verification links, outstanding work, and owner decision or
-  outstanding approval to `GITHUB_STEP_SUMMARY`, preserving the separate Factory
-  revision report.
-  Include the first receipt check's endpoint, outcome, comment link, and
-  `GITHUB_WORKFLOW_SHA`; distinguish any failed check from its recovery.
-  API errors and unverified outcomes are failures, not skips.
+Follow the [shared worker rules](target-context.md#issue-and-pr-worker-outcomes).
+When skipping stale or handled work, write `skipped=true` to `GITHUB_OUTPUT`.
+
+Verify the Factory decision and any label handoff. After a marked decision,
+use unmarked comments for failure details. Include the first receipt check's
+endpoint, outcome, comment link and `GITHUB_WORKFLOW_SHA` in the summary;
+distinguish any failed check from its recovery.
 
 ## Tokens and execution
 
@@ -117,16 +111,9 @@ do not count. Later authorized feedback can change the scope without new triage.
   `GITHUB_TOKEN`, which has no Issues access. `COPILOT_GITHUB_TOKEN` is for model requests.
 - [App setup](github-app.md) owns credentials and permission prerequisites.
   A new issue comment can request reassessment after a blocker is resolved.
-- The default-branch worker is dispatch-only, checks out `github.workflow_sha`,
-  and uses the `triage` [profile](../../.github/model-config.json).
-- Target-repository/issue concurrency preserves active runs. Host-local jobs keep
-  `issue-triage-NUMBER` for [rollout compatibility](target-context.md#assignment-and-identity).
-  Pending jobs may be superseded; reassess the full discussion and current state.
 
 ## Verification limits
 
-The read-only receipt check queries the assigned target issue and requires a
-Factory comment with this run's marker, unless Copilot skipped before mutation.
-Copilot verifies its content and label
-handoff; a green receipt alone proves neither label handoff nor implementation.
-Static checks do not prove AI adherence or event delivery.
+Unless skipped, the read-only receipt check requires a Factory comment on the
+assigned issue with this run's marker. It does not verify the decision text,
+label handoff or implementation.

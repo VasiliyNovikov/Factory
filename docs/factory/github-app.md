@@ -198,7 +198,7 @@ Retain non-secret API invocation evidence in the run log and summary: exercised
 workflow revision, endpoint/operation, credential role, and outcome, including the
 first Actions lookup. Use variable names or role labels, never token values.
 Report any credential-role deviation and its corrective reread separately.
-A successful request or static inspection alone does not prove live adherence.
+A successful request alone does not identify the credential used.
 
 ## Review identity and approvals
 

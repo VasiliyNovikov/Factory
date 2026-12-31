@@ -105,5 +105,5 @@ and keep the executing Factory checkout unchanged.
 - The router ignores maintenance completions; worker events retain their ordinary
   routing. There is no receipt/report workflow or new feedback loop.
 
-Static and contract checks can't prove AI adherence, rule out races, or verify
-live GitHub recovery. A PR alone doesn't test the schedule.
+Static and contract checks can't rule out races or verify live GitHub recovery.
+A PR alone doesn't test the schedule.

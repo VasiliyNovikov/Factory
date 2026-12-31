@@ -86,6 +86,31 @@ live default branch and revisions before work or mutations; neither that name,
   target evidence and preserve that summary content.
 
 Pre-merge checks can verify configuration, target rejection, checkout separation,
-and receipt contracts. They do not prove AI adherence or event delivery.
+and receipt contracts.
 Participant approval follows the [shared policy](participant-approval.md) for
 `TARGET_REPOSITORY`. Private-key isolation remains separate work in #79.
+
+## Issue and PR worker outcomes
+
+Pending jobs can be replaced. Triage, implementation and PR review must check
+current eligibility and the full discussion before acting or skipping.
+
+- **Skip** without changing GitHub only if no eligible work remains, no GitHub
+  write was attempted and no API failure occurred. A successful read showing
+  ineligibility is not a failure.
+- If GitHub rejects a [GraphQL query](../../AGENTS.md#graphql-reads) as invalid,
+  don't count that rejection as an error or API failure once the corrected
+  read returns all required evidence under the same identity. This includes
+  variable errors and introspection limits.
+- **Verify** even partial results against fresh GitHub state. Reconcile uncertain
+  writes before any permitted retry. API errors, denied permissions and unverified
+  outcomes are failures, not skips.
+- **An API failure** rules out a skip even after recovery. This includes access
+  denials, server errors, rate limits and incomplete reads. If no eligible work
+  remains after recovery and no GitHub write was attempted, implementation
+  replies; triage and PR review post nothing and let their receipt checks fail.
+- **Report** every outcome by appending to `GITHUB_STEP_SUMMARY`, preserving the
+  Factory context. Include the decision and why, [target and host evidence](#apis-credentials-and-evidence),
+  verification links, any required owner decision (source link and adopted scope)
+  or approval hold, partial results, failures and remaining work. For recoveries,
+  include the failed operation, error, recovery evidence and remaining impact.
