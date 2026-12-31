@@ -2,7 +2,8 @@
 
 [Implementation](../../.github/workflows/issue-implementation.yml) handles triaged
 issues and Factory PR feedback selected by the [router](factory-router.md) or
-[maintenance](factory-maintenance.md).
+[maintenance](factory-maintenance.md). [PR branch update](../../.github/workflows/pr-branch-update.yml)
+handles [push maintenance](#native-push-updates).
 Copilot checks current state, implements or splits the work, replies, and verifies
 results. For unclear, blocked, or already-satisfied requests, ask or explain.
 Follow the [test-value policy](../../AGENTS.md#test-value-and-verification).
@@ -15,8 +16,10 @@ instructions without substituting them for Factory worker policy.
 
 ## Assignment and context
 
-- `GITHUB_EVENT_PATH` contains dispatch inputs, not the original webhook.
+- `GITHUB_EVENT_PATH` keeps the dispatch inputs even on handoff. It does not
+  contain the original webhook.
   See the worker YAML and [shared dispatch contract](routing-policy.md#dispatch-contract).
+  Neither dispatch nor handoff establishes eligibility.
 - Stay within the assigned issue; do not repeat repository-wide routing.
 - Apply the [API evidence credential rules](github-app.md#api-evidence-credentials)
   before the first GitHub lookup, including CI evidence reads.
@@ -51,8 +54,9 @@ instructions without substituting them for Factory worker policy.
 
 ## Commit identity
 
-The caller supplies `FACTORY_LOGIN`, `GIT_AUTHOR_NAME`, `GIT_AUTHOR_EMAIL`,
-`GIT_COMMITTER_NAME`, and `GIT_COMMITTER_EMAIL` through the environment.
+Both jobs receive `FACTORY_LOGIN`. These checks apply only to `implement`,
+whose workflow also sets `GIT_AUTHOR_NAME`, `GIT_AUTHOR_EMAIL`,
+`GIT_COMMITTER_NAME`, and `GIT_COMMITTER_EMAIL`.
 For the initial identity check, use `git var GIT_AUTHOR_IDENT` and
 `git var GIT_COMMITTER_IDENT`, which inspect Git's effective identity.
 Unset `git config user.name` or `git config user.email` is valid here and must
@@ -243,18 +247,26 @@ the independent PR-review worker.
 
 ### Native push updates
 
-For [push maintenance](factory-router.md#default-branch-maintenance), use the
-live default tip even if it advanced after dispatch or checkout. Handle moved
-heads, conflicts and outstanding work (including feedback or CI failures from
-replaced jobs) through normal implementation.
+Require a verified [default-branch push](factory-router.md#dispatch-and-reporting).
+Both jobs check the live PR head and default tip, even if either moved since
+dispatch. Apply the same assignment, eligibility, approval, CI and reporting rules.
 
-If the PR is behind at the dispatched `head_sha` and needs only a base update,
-confirm a clean local merge. Recheck [eligibility and owner approval](#eligibility-and-ownership)
-and both refs, then use the Factory App to [update the PR branch](https://docs.github.com/en/rest/pulls/pulls#update-a-pull-request-branch)
-once with that `head_sha` as `expected_head_sha`.
+- **`maintain`** handles no-ops and clean native updates only. Never edit code,
+  commit or push. Hand off conflicts, outstanding authorized feedback and current
+  CI failures/timeouts **before mutation**, including work from replaced jobs.
+  Record the reason and revisions in the summary. The workflow calls implementation;
+  do not dispatch a run or launch a subagent.
+- **`implement`** runs in a fresh job with its normal
+  [budget](../examples/ai-tools.md#invocation-budget). Recheck live evidence and
+  finish all remaining work under normal implementation rules. Never hand work back.
+
+If the PR needs only a base update, confirm a clean local merge. Recheck
+[eligibility and owner approval](#eligibility-and-ownership) and confirm neither
+ref has changed. Use the Factory App to [update the PR branch](https://docs.github.com/en/rest/pulls/pulls#update-a-pull-request-branch)
+once with the checked PR head SHA as `expected_head_sha`.
 
 A `202` means accepted, not complete. Verify fresh eligibility and a new remote
-head with exactly two parents: the previous head, then the checked base or a
+head with exactly two parents: the checked PR head, then the checked base or a
 later commit on the live default branch's first-parent history. Require
 `git merge-tree --write-tree` on those exact parents to exit zero and match
 the published tree. Only the incorporated base is covered. Offline CI checks
@@ -263,6 +275,12 @@ the published revision; failure routing and independent review still apply.
 Reconcile a rejected, uncertain or unverifiable update against remote state.
 Never retry blindly or push over a pending update. Report the failure, any
 published revision and remaining work, even if the base is now present.
+
+After [reporting](#skip-and-report), `maintain` appends `UPDATE_RESULT=done`
+to `GITHUB_ENV` for a verified update, hold or reply-only result, or a clean skip.
+Use `UPDATE_RESULT=implement` for the handoff or `UPDATE_RESULT=failed` for failure.
+Never hand off to bypass a blocker, failed read or uncertain mutation. Missing
+or invalid decisions fail.
 
 ### Verification and blockers
 
@@ -319,8 +337,9 @@ published revision and remaining work, even if the base is now present.
 - A verified [native push update](#native-push-updates) with no errors, blockers
   or other work is a success, not a skip. Record the ordered parents, merge tree
   and published head in the summary and final response **without a PR comment**.
-- Otherwise post a new Factory comment in the triggering conversation (`source_pr`
-  if supplied, else `issue_number`), even after mutation failure. Include:
+- For a [handoff](#native-push-updates), leave the result reply to implementation.
+  Otherwise post a new Factory comment in the triggering conversation
+  (`source_pr` if supplied, else `issue_number`), even after mutation failure. Include:
   the outcome; target repository and checked target revisions, separately from
   `FACTORY_REPOSITORY@FACTORY_SHA`; the producing host workflow run-attempt link;
   the PR link when available;
@@ -363,9 +382,9 @@ published revision and remaining work, even if the base is now present.
 
 ## Execution and verification
 
-- The default-branch worker is dispatch-only; manual non-default refs skip.
-  Target-repository/issue concurrency covers issue work and PR feedback without
-  cancelling active jobs. Host-local jobs keep
+- Both workflows require a default-branch dispatch, including the reusable
+  implementation call. Each job acquires the same target-repository/issue
+  concurrency group without cancelling active jobs. Host-local jobs keep
   `issue-implementation-factory-issue-NUMBER` for
   [rollout compatibility](target-context.md#assignment-and-identity).
 - Verification is AI-owned, with no separate receipt check. A successful CLI exit

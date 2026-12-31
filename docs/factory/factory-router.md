@@ -43,11 +43,11 @@ the pending job. Reruns and non-push events stay independent.
   [eligible Factory PRs](routing-policy.md#issue--pr-implementation), not just those
   referenced by pushed commits. No feedback or CI failure is required.
 - [Reconcile equivalent work](routing-policy.md#dispatch-reconciliation-and-retries)
-  for each PR immediately before dispatch, not once per push. Send one
-  [base-maintenance worker](issue-implementation.md#default-branch-maintenance)
-  per uncovered PR, even if its head already contains the base. Implementation
-  verifies no-ops and [native branch updates](issue-implementation.md#native-push-updates);
-  mergeability does not gate routing.
+  for each PR immediately before dispatch, not once per push. Dispatch
+  [PR branch update](../../.github/workflows/pr-branch-update.yml) once per uncovered PR,
+  even if its head already contains the base. It verifies no-ops and
+  [native branch updates](issue-implementation.md#native-push-updates) or calls
+  implementation itself. Do not dispatch both or gate on mergeability.
 - Include discovery, dispatch verification, and complete/partial reporting in the budget.
 - The push trigger lists `master`; update that filter if the default branch is
   renamed. Ordinary Factory-branch pushes do not match. This filter is not an

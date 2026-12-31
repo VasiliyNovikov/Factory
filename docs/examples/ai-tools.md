@@ -71,10 +71,11 @@ otherwise silently become the valid `long_context` argument. Unknown profiles
 fail, with no fallback. PR review, repository review, model profile improvement,
 [owner feedback learning](../factory/owner-feedback.md), and
 [implementation self-review](../factory/issue-implementation.md#internal-self-review)
-share `review`. Implementation stays on `implement` and binds its
-[native review subagent](#nested-ai-invocations) to `review` for the internal
-pre-publication pass; it does not install another CLI or replace independent
-PR review.
+share `review`. Implementation runs on `implement` and uses a
+[native review task](#nested-ai-invocations) before publication, not in place
+of independent PR review. [PR branch updates](../factory/issue-implementation.md#native-push-updates)
+use `maintain` for clean updates and no-ops, calling the implementation workflow
+for harder work.
 
 For every profile, the launcher passes `--disable-builtin-mcps` for
 `github-mcp-server` and `githubiq`, and

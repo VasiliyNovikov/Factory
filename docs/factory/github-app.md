@@ -84,17 +84,20 @@ Factory workflows first establish the [target context](target-context.md), then
 scope App-token creation explicitly with `owner: TARGET_OWNER` and
 `repositories: TARGET_NAME`. Only the host target is enabled; this does not grant
 or enable external access. The built-in token checks out pinned Factory tooling
-without persisted credentials; implementation persists its App credential only
-in the separate target checkout.
+without persisted credentials. Implementation and PR branch updates persist
+their App credentials only in the separate target checkout.
 
 Request only the permissions needed by the job, within the installation's grants:
 
 | Job | App token permissions |
 |---|---|
 | Triage | Contents read, Issues write |
-| Implementation | Contents, Pull requests, Issues, and Workflows write |
+| Implementation and PR branch updates | Contents, Pull requests, Issues, and Workflows write |
 | PR review | Contents read, Pull requests write |
 | Diagnostics, repository review, model profile improvement, and owner feedback learning | Contents/Pull requests read, Issues write |
+
+The only secret PR branch update passes to implementation is the Factory
+private key. Each job creates its own scoped App token. Neither needs Actions write.
 
 Workflow changes need Workflows write **before pushing a PR branch**. The
 installation must grant it, and the worker's token-generation input must already

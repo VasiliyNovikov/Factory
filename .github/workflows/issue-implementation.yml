@@ -25,6 +25,16 @@ on:
         description: Dispatching coordinator run ID (legacy input name)
         required: true
         type: string
+  workflow_call:
+    inputs:
+      target_repository:
+        type: string
+      issue_number:
+        required: true
+        type: string
+    secrets:
+      FACTORY_PRIVATE_KEY:
+        required: true
 
 jobs:
   implement:
