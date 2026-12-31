@@ -128,5 +128,5 @@ policy and entry-point wiring, not a wording-only test suite:
 | Batch accepted A, response for B uncertain, C not attempted | Reconcile A/B before retries; dispatch C only if still eligible. Report partial recovery. |
 | Page/API failure after examining only some targets | Report incomplete coverage and actual accepted work, not a clean no-work result. |
 
-Static/contract checks and these manual decisions do not prove AI adherence, race
-freedom, or live GitHub recovery. No live schedule is exercised by a PR alone.
+These checks cannot rule out races or verify live recovery. A PR alone does
+not exercise the schedule.

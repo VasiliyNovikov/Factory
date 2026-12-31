@@ -275,8 +275,8 @@ In Bash functions, guard every read and check, including in nested helpers.
 Concurrency cannot prevent coordinator races. Review preserves the active
 assessment and receipt check per PR/head; different heads run independently.
 Triage and implementation each preserve active jobs per issue, with feedback
-and base maintenance sharing implementation's group. Pending jobs can be
-replaced, so workers must check the latest discussion and outstanding feedback.
+and base maintenance sharing implementation's group. See the
+[worker freshness checks](target-context.md#issue-and-pr-worker-outcomes).
 
 ### Acceptance and retries
 
@@ -345,5 +345,5 @@ Append decisions, source evidence and failures to `GITHUB_STEP_SUMMARY`:
 For changes to the assessment handoff, exercise incomplete and stale delegated
 results, completion before dispatch, and discovery of premature acceptance.
 Inspect the ordered assessment, hold/dispatch, and reconciliation results, not
-just matching guidance text. Controlled model exercises do not prove live GitHub
-delivery or future AI adherence; report those limits and any unavailable evidence.
+just matching guidance text. Report the [verification limits](../../AGENTS.md#test-value-and-verification)
+of controlled model exercises and any unavailable evidence.

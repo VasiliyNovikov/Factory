@@ -73,4 +73,4 @@ incorrect.
 
 Verification is AI-owned, without a report artifact or separate receipt job.
 Setup or CLI failures can leave no summary. A green exit or static check does
-not prove complete analysis, live adherence, correct publication, or triage.
+not prove complete analysis, correct publication, or triage.
