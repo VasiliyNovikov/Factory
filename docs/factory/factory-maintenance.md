@@ -105,28 +105,5 @@ and keep the executing Factory checkout unchanged.
 - The router ignores maintenance completions; worker events retain their ordinary
   routing. There is no receipt/report workflow or new feedback loop.
 
-Use these representative decisions for focused manual verification of the shared
-policy and entry-point wiring, not a wording-only test suite:
-
-| Evidence | Decision |
-|---|---|
-| Ready comment, no `triaged`, interrupted triage, no active equivalent | Dispatch triage to reassess and finish the handoff; do not label directly. |
-| `triaged` without the issue's own verified Factory ready comment | Report the blocker. Neither triage nor implementation is eligible. |
-| Ready issue, no branch/PR/child-owned work or active implementation | Dispatch issue-only implementation. |
-| Review posted but source assessment failed its receipt check; retry gate permits recovery | Dispatch a fresh current-head review if still needed; do not forward its findings. |
-| Current successful review covers the current code and review-relevant context | No review dispatch, including repeated reports of an already-assessed correction. |
-| Successful `COMMENTED` review, then a verified relevant description correction at the same head | Dispatch review if no equivalent work is active; an explicit human request is unnecessary. |
-| Factory PR reply demonstrates a finding was already satisfied; that evidence has not been reassessed | Verify the evidence and dispatch review, not another implementation or an approval. |
-| Description edit and Factory reply describe the same correction; an equivalent review is active | No duplicate dispatch; head equality alone is insufficient to establish equivalence. |
-| Cosmetic metadata edit or routine Factory report with no uncovered review context | No review dispatch. |
-| Same-head follow-up on a closed, draft, or fork PR, or only unapproved external scope | No review dispatch; preserve eligibility and owner-decision holds. |
-| Two nonterminal ordinary runs cover the same outstanding request | Report both run links under one request; no recovery dispatch. |
-| Recovery failed/timed out/cancelled; same worker, target, revisions, and request in a later scheduled/manual sweep | Record the blocker and failed run links; no equivalent dispatch. |
-| After failed recovery, relevant revision or actionable feedback changes, or a human explicitly requests retry | Reassess eligibility, partial outcomes, and active work before dispatching remaining work. |
-| Unanswered Factory question, pending owner decision, rejection, or parent awaiting children | Record the hold; no recovery dispatch without changed evidence. |
-| Factory PR missing the live default revision, otherwise eligible and unblocked | Dispatch PR-scoped implementation for a base update, not issue creation. |
-| Batch accepted A, response for B uncertain, C not attempted | Reconcile A/B before retries; dispatch C only if still eligible. Report partial recovery. |
-| Page/API failure after examining only some targets | Report incomplete coverage and actual accepted work, not a clean no-work result. |
-
-Static/contract checks and these manual decisions do not prove AI adherence, race
-freedom, or live GitHub recovery. No live schedule is exercised by a PR alone.
+Static and contract checks can't prove AI adherence, rule out races, or verify
+live GitHub recovery. A PR alone doesn't test the schedule.
