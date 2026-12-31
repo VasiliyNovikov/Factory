@@ -116,43 +116,70 @@ findings or count it as PR-code CI. CI failures/timeouts must match the current
 PR head or merge revision. As CI evidence, exclude router outcomes and all
 `workflow_dispatch` and `schedule` runs, including maintenance and Factory workers.
 
+## Evidence for routing decisions
+
+Direct and delegated assessments need the same evidence: the applicable head and
+default revisions, [approval for the current scope](participant-approval.md), and
+relevant bodies, comments, reviews, thread replies and edit/deletion histories in
+full. [Hold the target](#rest-discovery) if any is missing, and [recheck what
+changed](#final-dispatch-check) before dispatch, even at the same head. Later
+worker checks cannot replace this evidence.
+
+When deciding not to dispatch, identify any reused primary evidence and show
+why it still applies. A verified posted-review receipt for the exact attempt
+and reviewed SHA need not be fetched again; check that the assessment still
+covers the current discussion. A prior conclusion or an excerpt that omits a
+required receipt or history does not verify it. Report what remains unverified
+rather than treating zero dispatches as complete coverage.
+
 ### Delegated assessments
 
 Coordinators may delegate assessment, not dispatch, to native Copilot subagents,
 not GitHub Actions workers. Use the coordinator's `route` profile under the
 [nested launch rule](../examples/ai-tools.md#nested-ai-invocations).
 
-Before accepting eligibility, read each target's completed assessment: checked
-head and default revisions, sources, full inspection of bodies, discussions and
-edit/deletion histories through the last page, scope, approval, failures and gaps.
-Complete missing checks within existing permissions or [hold the target and
-report the gap](#rest-discovery). When revisions or discussions change, refresh
-affected evidence; a head lookup does not refresh history. Counts, an "eligible"
-answer, task completion, promises or later worker checks cannot replace inspection.
+Before accepting eligibility, read each target's completed assessment, including
+the [required evidence](#evidence-for-routing-decisions), sources, failures and
+gaps. Complete missing checks within existing permissions or [hold the target
+and report the gap](#rest-discovery). Counts, an "eligible" answer, task
+completion and promises cannot replace inspection.
 
 ## Dispatch contract
 
 Dispatch existing workers on the host's current default branch with
 `gh workflow run "$worker_file" --repo "$FACTORY_REPOSITORY"` or the host API.
-The CLI requests run details on GitHub.com; REST API `2022-11-28` needs top-level
-`return_run_details: true`, not a workflow input.
+The CLI requests run details on GitHub.com. For REST API `2022-11-28`, set
+`return_run_details` to boolean `true` at the top level, outside `inputs`.
 
-Workers receive these inputs, not the webhook. Use only the
-[deployed schema](#rest-discovery). Do not invent protocols or treat external
-work as local.
+Workers receive `inputs`, not the webhook. Before each dispatch, check the final
+input names, values and JSON types against the [deployed schema](#rest-discovery).
+Do not invent protocols or treat external work as local.
 
+- All current worker inputs are strings, including `issue_number`, `source_pr`,
+  `pr_number` and `router_run_id`. With [`gh api`](https://cli.github.com/manual/gh_api),
+  send the checked JSON unchanged via `--input` or use `-f` for strings and
+  `-F return_run_details=true`. `-F` converts integer literals to numbers.
 - Always set `target_repository=TARGET_REPOSITORY`. `router_run_id` identifies
   the dispatching coordinator's run (router or maintenance), never a worker.
 - Triage and implementation take `issue_number`. For PR implementation pair
   `source_pr` with `head_sha`; omit both for issue-only work. Review takes
   `pr_number` and `head_sha`. Use the current expected PR head.
-- `source` is a JSON-encoded object with the actual `event`/`action` and
-  applicable `issue_number`, `pr_number`, `comment_id`, `review_id`, `run_id`,
-  `run_attempt` and `run_repository`. Follow the entry-point guide and
+- `source` must be a string that decodes once to the expected JSON object.
+  Preserve the actual `event`/`action` and applicable `issue_number`, `pr_number`,
+  `comment_id`, `review_id`, `run_id`, `run_attempt` and `run_repository`.
+  Follow the entry-point guide and
   [run provenance and legacy rules](target-context.md#assignment-and-identity).
   For reviewer-App feedback, preserve source IDs even at a newer head:
   `run_id`/`run_attempt` identify the verified assessment, not the coordinator
   or a later rerun.
+- Build the expected `source` object from verified evidence. Decode the `source`
+  string in the final inputs once. Send those inputs unchanged only if the result
+  equals the expected object. For a final REST payload:
+
+  ```sh
+  jq -e --argjson expected "$expected_source" \
+    '.inputs.source | fromjson | type == "object" and . == $expected' "$payload"
+  ```
 
 ## Dispatch reconciliation and retries
 
