@@ -175,11 +175,12 @@ maintenance still applies. The main worker stays on `implement`; independent
 - Credit an optional check only if the reviewer's tool calls in
   `${COPILOT_HOME:-$HOME/.copilot}/session-state/<root-session-id>/events.jsonl`
   show it ran on the reviewed candidate under the
-  [shared safeguards](review-checks.md). When first reporting the candidate,
-  name any unsupported check and explain why in both the PR description and
-  the result reply. Credit a verified rerun separately: it cannot prove how
-  the original check ran. Keep supported findings; an omitted or unsupported
-  optional check alone does not block publication.
+  [shared safeguards](review-checks.md), including any required
+  [environment exclusions](review-checks.md#environment-exclusions).
+  When first reporting the candidate, name each unsupported check and explain
+  why in both the PR description and result reply. Credit verified reruns
+  separately: they cannot prove how the original ran. Keep supported findings;
+  an omitted or unsupported optional check alone does not block publication.
 - Recheck eligibility and remote head/base before publication as usual. After
   drift, reconcile changes and refresh affected review coverage and checks.
   Fix confirmed actionable findings before publication; if blocked, report the
