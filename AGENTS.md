@@ -12,9 +12,13 @@
   outcome instead of duplicating child work in a PR.
 - Keep decisions in the component that owns them. Reuse existing logic and
   contracts rather than spreading implementation details across boundaries.
-- Prefer existing tools and native GitHub features. Add scripts or orchestration
-  only for a concrete need or a clear reduction in complexity; remove unnecessary
-  mechanisms rather than renaming them.
+- Prefer existing tools and native GitHub features. If an AI worker can make a
+  decision and verify the result, leave it to the worker. Add scripts, workflow
+  steps, or other orchestration only for work the AI can't do itself (such as
+  payload-only filters before startup) or for critical performance or complexity
+  needs. Saving AI sessions, time, or tokens alone isn't enough. Keep required
+  safety checks, receipts, and offline checks. Remove unnecessary mechanisms
+  rather than renaming them.
 
 ## AI-led work
 
