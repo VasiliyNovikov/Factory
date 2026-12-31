@@ -16,7 +16,6 @@ on:
     workflows: ['*']
     types: [completed]
 
-# Events route independently. Workers own issue/PR concurrency.
 jobs:
   route:
     if: >-
@@ -40,6 +39,9 @@ jobs:
          github.event.workflow_run.event != 'workflow_dispatch' &&
          github.event.workflow_run.event != 'schedule' &&
          github.event.workflow_run.conclusion != 'success'))
+    concurrency:
+      group: factory-router-${{ github.event_name == 'push' && github.run_attempt == '1' && github.ref || github.run_id }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     permissions:
       actions: write
