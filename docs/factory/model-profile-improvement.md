@@ -1,7 +1,8 @@
 # Improve Factory model profiles
 
-Before the first GitHub lookup, including optional run-history probes, follow
-the [shared findings rules](findings.md) and [credential rules](#permissions-and-trust).
+From the first GitHub lookup (including optional run-history probes) through
+the final report, follow the [shared findings rules](findings.md) and
+[credential rules](#permissions-and-trust).
 
 [Model profile improvement](../../.github/workflows/model-profile-improvement.yml)
 evaluates every Factory workflow for justified profile changes.
@@ -97,7 +98,7 @@ Include in the report:
   pressure unverified unless you cite verified
   [invocation time and budget](../examples/ai-tools.md#invocation-budget)
   from the same attempt.
-- **Follow-up:** checks actually run and their limits.
+- **Checks:** those actually run and their limits.
 
 Research and capability checks do not prove comparative quality or model-request success.
 Verify credential use and failed-read handling in an eligible evaluator invocation,

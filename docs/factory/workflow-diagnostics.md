@@ -1,7 +1,8 @@
 # Diagnose workflow runs
 
-Before the first GitHub lookup, including current-run metadata, follow the
-[shared findings rules](findings.md) and [API evidence credential rules](github-app.md#api-evidence-credentials).
+From the first GitHub lookup (including current-run metadata) through the
+final report, follow the [shared findings rules](findings.md) and
+[API evidence credential rules](github-app.md#api-evidence-credentials).
 Use command-scoped `GH_TOKEN="$GITHUB_TOKEN"` for read-only Actions endpoints only.
 The prompt supplies the run ID, attempt, and Factory login (`FACTORY_LOGIN` for
 issue-author verification).
@@ -173,8 +174,6 @@ Include in the report:
   mean incomplete analysis; do not extrapolate a sample to the whole window.
   Unexpected delegation, mismatched or unverified settings, and unverified
   delegation checks are coverage gaps.
-
-Inspect the summary and logs; there is no JSON contract or automated workflow test.
 
 ### Interrupted coordinators
 

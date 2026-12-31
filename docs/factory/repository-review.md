@@ -1,6 +1,7 @@
 # Review the whole repository
 
-Before the first GitHub lookup, follow the [shared findings rules](findings.md).
+From the first GitHub lookup through the final report, follow the
+[shared findings rules](findings.md).
 [Repository review](../../.github/workflows/repository-review.yml) has no Actions
 access; run-history analysis belongs to [diagnostics](workflow-diagnostics.md).
 

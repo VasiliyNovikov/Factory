@@ -1,6 +1,7 @@
 # Learn from owner feedback
 
-Before the first GitHub lookup, follow the [shared findings rules](findings.md).
+From the first GitHub lookup through the final report, follow the
+[shared findings rules](findings.md).
 [Owner feedback learning](../../.github/workflows/owner-feedback.yml) looks for
 recurring owner preferences that reveal gaps in instructions, docs, or prompts.
 

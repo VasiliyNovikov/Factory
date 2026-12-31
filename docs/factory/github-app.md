@@ -102,8 +102,6 @@ be on the default branch.
 
 Of the [findings workflows](findings.md), only [diagnostics](workflow-diagnostics.md)
 requests built-in `actions: read` for same-repository runs, jobs, and logs.
-[Repository review](repository-review.md), [model profile improvement](model-profile-improvement.md),
-and [owner feedback learning](owner-feedback.md) request no Actions access.
 
 The [router](factory-router.md) and [maintenance](factory-maintenance.md) need no
 App token: they use built-in Actions write for dispatch and
