@@ -235,11 +235,11 @@ a job awaiting approval is a hold.
   evidence such as the coordinator's record linking them to the worker run ID.
   A verified active match needs no repeat; its result is pending. Hold uncertain
   matches for reconciliation without claiming coverage.
-- **Active base updates.** An assignment to update the current PR head to the
+- **Active base updates.** Every verified active implementation assignment for
+  the current PR head, including feedback or CI work, covers the
   [live tip](issue-implementation.md#default-branch-maintenance) of the same
-  default branch covers that tip even if it advanced after dispatch and the PR
-  is still behind. Neither the run's host SHA nor `source.after` proves or
-  rules out a match.
+  default branch even if it advanced after dispatch and the PR is still behind.
+  Neither the run's host SHA nor `source.after` proves or rules out a match.
 - **Verify completed base updates** by matching the base actually included and
   resulting PR head to the live default and PR head. Dispatch revisions and start
   time do not decide coverage.
