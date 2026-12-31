@@ -9,6 +9,10 @@ set what may run. All use these safeguards:
   the reviewed revision. If the tool record doesn't already show those source
   reads, omit the check and report what's missing. Matching patches, file lists,
   passing results, and later reads don't establish prior inspection.
+- For each runtime claim, verify that the experiment reproduced the reviewed
+  revision's relevant settings and inputs or show why any differences don't
+  affect that claim. Otherwise, report only what the fixture showed and what
+  remains uncertain.
 - Reject credential access, destructive actions, and external mutations.
   Unsafe or inconclusive checks and checks needing GitHub authentication are
   evidence gaps; never supply tokens.
