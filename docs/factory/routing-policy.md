@@ -201,6 +201,10 @@ a job awaiting approval is a hold.
 
 ### Find equivalent work
 
+A [dispatch receipt](#acceptance-and-retries) identifies one run. Before
+dispatch and in the final report, compare what workers cover across
+coordinators, not how many runs match your receipt.
+
 - **Read all runs first.** Paginate the host worker workflow's runs without `event`,
   `status` or other [filters capped at 1,000 results](https://docs.github.com/en/rest/actions/workflow-runs#list-workflow-runs-for-a-workflow).
   Save the JSON page bodies and confirm the fetch reached the last page.
@@ -221,28 +225,31 @@ a job awaiting approval is a hold.
 
   Only then select `workflow_dispatch` runs locally, including completed,
   queued, pending, requested, waiting and running jobs.
-  An empty selection from verified history means no dispatch runs. Never filter
-  by `head_sha`: it records the host default revision at dispatch.
+  An empty selection from verified history means no dispatch runs.
   Fix parsing errors using saved pages; they show run state at fetch time.
 - **Locate candidates.** Match the start of `display_title` to the deployed
   `run-name`: `Issue implementation: OWNER/REPO#ISSUE (coordinator` (likewise
   for `Issue triage`) or `PR review: OWNER/REPO#PR:` before the head SHA.
-  Include the delimiter after the number and accept any coordinator ID.
-  Titles, host SHAs and timing locate runs but do not prove assignments.
-- **Prove the match.** Tie the run to the target repository, applicable issue
-  and PR numbers and outstanding request/source. For PR work, match the `head_sha`
-  input to the expected PR head. For base updates, match the live default
-  revision: different pushes can request the same update. For findings, match
-  the review ID and source attempt. If inputs are unavailable, use other
-  authorized evidence such as the coordinator's record linking those inputs
-  to the returned worker run ID. Hold uncertain matches.
-- **Compare the request, not just IDs.** Check current comments against earlier
-  creation/edit dispatches, active work and verified results. Route newly
-  actionable edits, not cosmetic ones. For same-head reviews match the correction
-  or finding disposition: a metadata edit and its reply may cover the same work.
-- **Verify completed base updates** by matching the base actually included and
-  resulting PR head to the live default and PR head. Dispatch revisions and start
-  time do not decide coverage. A base update does not cover new feedback.
+  Include the delimiter after the number. Keep candidates across coordinators
+  and source events. Never narrow them by returned run ID, exact title
+  (including coordinator suffix), host `head_sha`, creation time or start time.
+- **Verify each assignment.** Tie the run to its target repository, applicable
+  issue and PR numbers and source request. A title alone is not proof.
+  For PR work, verify the requested head using the `head_sha` input, not
+  the run's `head_sha` (the host default at dispatch). If inputs are
+  unavailable, use other authorized evidence such as the coordinator's record
+  linking those inputs to the returned worker run ID. Hold uncertain matches.
+- **Compare requests.** Check current comments against earlier creation/edit
+  dispatches, active work and verified results. Route newly actionable edits,
+  not cosmetic ones. For findings, match the review ID and source attempt.
+  For reviews, match both the PR head and [review context](pr-review.md#review-coverage):
+  a metadata edit and its reply may describe the same correction or finding
+  disposition.
+- **Match base requests to the live default revision.** Different pushes
+  can request the same update. For completed updates, match the base
+  actually included and resulting PR head to the live default and PR head,
+  even if a feedback worker started on an older head before the push.
+  A base update alone does not cover new feedback.
 
 ### Final dispatch check
 
@@ -260,8 +267,8 @@ issue or PR and were not `completed` at the last read. If coverage is
 uncertain, repeat the full read or hold the affected dispatch.
 
 For PR work read the PR itself for state and head; a reachable commit does not
-prove it is open. Recheck eligibility, reconcile new or changed runs across
-coordinators against the request and reassess any changed evidence.
+prove it is open. Recheck eligibility, reassess changed evidence and
+[compare the refreshed runs by request](#find-equivalent-work).
 
 **Dispatch only if every prerequisite explicitly passes for that target.**
 Otherwise stop before sending, report why, and continue with independently
@@ -283,12 +290,11 @@ replaced, so workers must check the latest discussion and outstanding feedback.
 - Record dispatch acceptance: the `gh workflow run` URL or a [REST `200`](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event)
   with `workflow_run_id`, `run_url`, and `html_url` for the same host run.
   Missing `id` or `workflow_id` here is no reason to fail or search run history.
-  An accepted dispatch can still be a duplicate.
-- Then [verify worker assignment and outcome](https://docs.github.com/en/rest/actions/workflow-runs#get-a-workflow-run)
-  by the returned run ID, without waiting for completion.
-  A queued run's `display_title` may show only the workflow name. That alone
-  means neither failure nor mismatch. [Prove the match](#find-equivalent-work)
-  or hold without redispatch. Report confirmed conflicts separately.
+- [Look up the returned run ID](https://docs.github.com/en/rest/actions/workflow-runs#get-a-workflow-run)
+  without waiting for completion. Check the outcome and [verify the assignment](#find-equivalent-work)
+  against the inputs you sent. A queued run's `display_title` may show only
+  the workflow name. That alone means neither failure nor mismatch. Hold
+  uncertain matches without redispatch. Report confirmed conflicts separately.
 - Reconcile errors, timeouts, missing or conflicting run details and other
   uncertain responses before retrying. Do not repeat an accepted dispatch just
   because its link is missing or its run is not yet visible.
@@ -329,10 +335,11 @@ Append decisions, source evidence and failures to `GITHUB_STEP_SUMMARY`:
   uncertain runs and missing fields separately from verified matches. Link failed
   attempts for unchanged recovery blockers.
 - For the final batch report, fetch each worker workflow's full history again.
-  Reconcile each assignment across coordinators, not just this run's returned
-  IDs. Link competing runs by request, separating confirmed duplicates from
-  uncertain matches. Report no visible duplicates only after a complete check
-  and say when you checked.
+  [Repeat the pre-dispatch comparison](#find-equivalent-work) for each request,
+  even if you sent nothing. Link covering runs and confirmed duplicates.
+  For uncertain matches, link the candidates and name the missing evidence.
+  Say when you checked. Report no visible duplicates only after a complete
+  check with no unresolved matches.
 - Distinguish the dispatch response, local check failures and later lookups.
   Say what is unknown if a combined command obscures the response or failed step.
   Do not claim unverified success or report partial failure as no work.
