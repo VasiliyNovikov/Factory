@@ -107,8 +107,8 @@ these event-specific `source` fields:
   and the original `comment_id`, without new worker inputs.
 - PR metadata edits use `event: "pull_request_target"`, `action: "edited"`, and
   `pr_number`; preserve the relevant changed-context evidence in the report.
-- Push maintenance includes `event: "push"`, `ref`, and `after` in `source` for
-  provenance, not as live revision checks.
+- Push maintenance sets `event: "push"`, which [selects `maintain`](issue-implementation.md#assignment-and-context).
+  Include `ref` and `after` for provenance, not as live revision checks.
 
 ## Accepted risk: router changes can run before merge
 

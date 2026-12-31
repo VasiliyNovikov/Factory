@@ -17,6 +17,10 @@ instructions without substituting them for Factory worker policy.
 
 - `GITHUB_EVENT_PATH` contains dispatch inputs, not the original webhook.
   See the worker YAML and [shared dispatch contract](routing-policy.md#dispatch-contract).
+- Only a parsed `source.event` of exactly `"push"` starts
+  [`maintain`](#native-push-updates). All other assignments, including scheduled
+  or manual recovery and missing or malformed `source`, start `implement`.
+  Neither profile selection nor dispatch establishes eligibility.
 - Stay within the assigned issue; do not repeat repository-wide routing.
 - Apply the [API evidence credential rules](github-app.md#api-evidence-credentials)
   before the first GitHub lookup, including CI evidence reads.
@@ -154,8 +158,9 @@ Before publishing a changed candidate, run an internal review with the existing
 fixes (including their base merges), and maintenance conflict resolutions. Do not
 add this pass to clean default-branch-only maintenance (from a push or
 periodic/manual recovery), no-op, reply-only, or split-only outcomes. Required base
-maintenance still applies. The main worker stays on `implement`; independent
-[PR review](pr-review.md) after publication is unchanged.
+maintenance still applies. For [delegated work](#native-push-updates), the root
+launches any required review and sends fixes back to the same `implement` task.
+Independent [PR review](pr-review.md) after publication is unchanged.
 
 - Finish the candidate, including required base merges and all intended staged,
   unstaged, and new-file changes; exclude unrelated work. Local checkpoint commits
@@ -251,9 +256,20 @@ the independent PR-review worker.
 ### Native push updates
 
 For [push maintenance](factory-router.md#default-branch-maintenance), use the
-live default tip even if it advanced after dispatch or checkout. Handle moved
-heads, conflicts and outstanding work (including feedback or CI failures from
-replaced jobs) through normal implementation.
+live default tip even if it advanced after dispatch or checkout. `maintain`
+verifies no-ops and handles the clean updates below.
+
+Use normal implementation instead of a native update for a moved PR head,
+merge conflicts, outstanding authorized feedback or current CI failures/timeouts,
+including work from replaced jobs. `maintain` delegates all such remaining work
+to **one** native task bound to `implement` under the
+[shared nested launch rule](../examples/ai-tools.md#nested-ai-invocations).
+The task prepares and checks the local result in `TARGET_ROOT` and returns
+revisions, evidence, proposed replies and blockers. The root owns
+[self-review](#internal-self-review), final eligibility and revision checks,
+GitHub mutations, verification and reporting. Record the handoff and profile
+binding in the run summary. An incomplete or unverified handoff blocks
+publication; report it rather than falling back to `maintain`.
 
 If the PR is behind at the dispatched `head_sha` and needs only a base update,
 confirm a clean local merge. Recheck [eligibility and owner approval](#eligibility-and-ownership)

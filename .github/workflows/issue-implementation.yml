@@ -80,13 +80,29 @@ jobs:
             printf 'GIT_COMMITTER_EMAIL=%s+%s@users.noreply.github.com\n' "$id" "$login"
           } >> "$GITHUB_ENV"
 
+      - name: Identify push assignments
+        id: source
+        shell: node {0}
+        env:
+          SOURCE: ${{ inputs.source }}
+        run: |
+          let push = false;
+          try {
+            push = JSON.parse(process.env.SOURCE)?.event === 'push';
+          } catch (error) {
+            if (!(error instanceof SyntaxError)) throw error;
+            console.warn('::warning::Invalid source JSON; using implement.');
+          }
+          require('node:fs').appendFileSync(process.env.GITHUB_OUTPUT, `push=${push}\n`);
+
       - name: Implement, decompose, or reply with Copilot
+        if: steps.source.outputs.push != 'true'
         uses: ./factory/.github/actions/ai
         with:
           gh-token: ${{ steps.factory-token.outputs.token }}
           profile: implement
           budget: 30
-          prompt: >-
+          prompt: &assignment >-
             Read and follow AGENTS.md and docs/factory/issue-implementation.md in FACTORY_ROOT.
             Complete the coordinator-selected implementation assignment in GITHUB_EVENT_PATH for
             target ${{ env.TARGET_REPOSITORY }}; edit target code only in TARGET_ROOT and preserve its project guidance.
@@ -95,3 +111,12 @@ jobs:
             Verify code and GitHub outcomes, follow the guide's conversation reporting rules,
             and append the decision and evidence to GITHUB_STEP_SUMMARY.
             Report failures and partial outcomes accurately, not as skips.
+
+      - name: Maintain the PR after a push with Copilot
+        if: steps.source.outputs.push == 'true'
+        uses: ./factory/.github/actions/ai
+        with:
+          gh-token: ${{ steps.factory-token.outputs.token }}
+          profile: maintain
+          budget: 30
+          prompt: *assignment

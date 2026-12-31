@@ -69,9 +69,10 @@ PR reviewers may run PR code, tests, and focused experiments under the
 [PR-review execution rules](docs/factory/pr-review.md#local-checks).
 
 Implementation keeps eligible PRs current with the default branch and resolves
-conflicts, but never merges PRs or closes issues. On a push, Copilot requests
+conflicts, but never merges PRs or closes issues. On a push, `maintain` requests
 and verifies [GitHub's clean branch updates](docs/factory/issue-implementation.md#native-push-updates)
-without a routine PR comment. It self-reviews changed candidates with the `review`
+without a routine PR comment and delegates harder work to `implement`.
+Implementation self-reviews changed candidates with the `review`
 profile before publication, except for clean default-branch-only maintenance.
 Independent PR review still runs. Verified clean base-merge heads can reuse prior
 coverage for a [scoped reassessment](docs/factory/pr-review.md#clean-default-branch-merges),
@@ -161,9 +162,10 @@ for triage and report supported conclusions and coverage gaps in the job summary
 
 [Model profile improvement](docs/factory/model-profile-improvement.md) discovers
 models available to Copilot, researches current provider guidance, and assesses
-each workflow individually. It prioritizes intelligence by default.
-For frequent, simpler work, it favors a faster or cheaper model that meets the
-workflow's quality bar.
+each workflow individually. Among models that meet the workflow's quality and
+compatibility requirements, it prefers MAI, then OpenAI, then Anthropic.
+Within a provider, it favors intelligence by default and speed or cost for
+frequent, simpler work.
 
 ```mermaid
 flowchart TD

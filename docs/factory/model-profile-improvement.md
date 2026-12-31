@@ -1,9 +1,10 @@
 # Improve Factory model profiles
 
 Evaluate every Factory workflow and file **new untriaged issues** for justified
-profile changes. By default, prioritize intelligence, then speed, then cost.
-For simpler work that runs often, such as routing, prefer a faster or cheaper
-model that meets the workflow's quality bar: small per-run savings add up.
+profile changes. Among models that meet the workflow's quality and compatibility
+requirements, prefer **MAI, then OpenAI, then Anthropic**. Within a provider,
+prioritize intelligence, then speed, then cost; for frequent, simpler work
+such as routing, favor speed or cost because small per-run savings add up.
 Unlimited tokens do not remove availability, context, rate, reliability, or
 deadline constraints.
 
