@@ -65,12 +65,16 @@ Use the findings path below; adoption remains separate, normally triaged work.
 ## Findings and duplicate prevention
 
 - Follow the [shared findings-publication rules](../../AGENTS.md#github-issue-creation).
-- Retrieval alone is not inspection. Failed parsing, filtering, or rendering of
-  required evidence leaves the dependent assessment incomplete. Recover and inspect
-  the primary content from saved data or another authorized representation; related
-  summaries do not replace required discussion reads. Defer dependent publication
-  until recovery completes. If recovery cannot finish within the budget, report
-  incomplete analysis while preserving independently verified outcomes.
+  Before filing each issue, establish what prior work covered and what was
+  decided. Inspect relevant issue and PR bodies, comments, reviews, and inline
+  replies in full. Successful retrieval, search results, excerpts, and summaries
+  cannot replace that inspection. Later reads or disclosure cannot justify an
+  earlier write.
+- If any required evidence remains unread, defer only the findings that depend
+  on it. If parsing, filtering, or rendering fails, recover and inspect the
+  primary content from saved data or another authorized representation. If
+  inspection cannot finish within budget, report incomplete analysis while
+  preserving independently verified outcomes.
 - Create one issue per new finding in `TARGET_REPOSITORY` as `FACTORY_LOGIN`, using
   the Factory App token. Include:
   - Source permalinks with lines at the reviewed commit.
@@ -95,6 +99,11 @@ Include:
   comments, reviews, and inline replies separately. Record processing failures
   and recovery. Complete source-file counts or successful publication do not
   establish completed prior-work assessment.
+- For historical counts and rates, describe the sample, any cutoffs, and what
+  each number measures. Verify the claim, label proxies as such, or omit the
+  figure. A commit's two parents do not prove a
+  [clean merge](pr-review.md#clean-default-branch-merges), and `COMMENTED` does
+  not prove a review raised a new finding.
 - Feature research: dated sources, capabilities considered, applicability, and
   decisions. Report unavailable research or unfinished assessment as incomplete,
   not evidence that no opportunity exists.
