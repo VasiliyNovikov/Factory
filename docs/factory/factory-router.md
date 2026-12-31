@@ -23,7 +23,7 @@ This guide owns event selection, push fan-out, and event-specific provenance.
 
 ### [Issue / PR implementation](issue-implementation.md)
 
-- An issue receives `triaged`.
+- An issue receives `triaged` after its [verified ready comment](issue-triage.md#ready-issues).
 - An issue or PR conversation has actionable implementation feedback.
 - A submitted review contains findings or change requests, including inline findings.
 - PR-linked CI fails or times out.

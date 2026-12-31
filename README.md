@@ -28,7 +28,7 @@ flowchart TD
     triage -->|External issue needs approval| ownerRequest["Ask owner; labels unchanged"]
     ownerRequest --> ownerDecision["Owner approval or rejection in a new comment"]
     ownerDecision --> router
-    triage -->|Ready: tracking label, then triaged| router
+    triage -->|Verify ready comment, then add triaged| router
     triage -->|Not ready| reply["Clarification or explanation"]
     router -->|Ready issue, feedback, or base update| implementation["Implementation"]
     implementation --> pr["Create or update the issue's PR"]
