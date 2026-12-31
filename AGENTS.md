@@ -100,6 +100,9 @@ rather than claiming a clean result.
   other changes.
 - Retain required links, markers, checked revisions, verification results, and
   failure details. Concision must not hide uncertainty.
+- Verify counts, rates, and timings against the source data. Say what each
+  includes and excludes, and label proxies. Flag any figure you can't verify,
+  or omit it if optional.
 - Use descriptive headings and focused bullets when they help scanning. Group
   related conditions under a shared bullet; do not force short replies into a
   template.

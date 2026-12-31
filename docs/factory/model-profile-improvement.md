@@ -32,13 +32,6 @@ deadline constraints.
   provider guidance.
   Cite URLs, retrieval dates, and publication/update dates when available.
   Distinguish provider advice, measured results, and inference.
-- For optional timing evidence, follow the
-  [shared invocation-budget boundary](../examples/ai-tools.md#invocation-budget).
-  Intervals such as `updated_at - run_started_at` are run-level proxies; the
-  outer AI step includes installation. Report each at its own boundary, not
-  as invocation time. Compare only verified invocation elapsed time with the
-  AI budget from that same attempt's executed contract. Without both, neither
-  utilization nor model-related deadline pressure can be inferred.
 - Assess **every workflow and AI invocation** individually, including implicit
   `default`, shared-profile consumers, and this evaluator's bootstrap `review`
   profile. Record current settings, deadlines, and owning guidance; explicitly
@@ -88,31 +81,22 @@ Include in the report:
 - **Outcome:** empty or failed discovery, missing capabilities, and research
   gaps are partial results, not evidence that no change is needed.
 - **Evidence:** host run-attempt link, trusted `FACTORY_REPOSITORY@FACTORY_SHA`,
-  target repository and exact evaluated SHA, CLI version, discovery time, model IDs
-  and policy/capability evidence, dated sources, unavailable models, conflicts, gaps,
-  and API invocation evidence (endpoint/operation, credential role, and outcome,
-  including the first optional lookup). Use role/variable names, never token values;
+  target repository and exact evaluated SHA, CLI version, discovery time,
+  model IDs and policy/capability evidence per profile, dated sources,
+  unavailable models, conflicts, gaps, and API invocation evidence
+  (endpoint/operation, credential role, and outcome, including the first
+  optional lookup). Use role/variable names, never token values;
   distinguish any credential deviation from later compliant calls.
   Report discovery and inference bindings separately for each client launch.
   Without evidence from that launch, mark the binding unverified. Neither a
   tool shell's environment nor a later prompt verifies discovery.
-- **Optional timing sample:** Count successful and failed reads by operation
-  (run metadata, job lists, logs). Report verified skips, such as attempts with
-  no eligible step, separately from failed lookups. Only verified invocation
-  times count toward sample sizes and statistics; exclude failed log reads and
-  logs without the budget notice. Reconcile read counts with per-workflow sample
-  sizes by explaining skips and other exclusions. Mark unsupported counts and
-  outcomes unknown.
-- **Catalog compatibility:** Report how many profiles you checked and how many
-  had a listed model. Limit each capability claim to profiles with supporting
-  catalog evidence. Name the profiles using each unlisted ID. Absence alone
-  leaves their capabilities and live behavior unverified, not failed.
 - **Decisions:** a row per workflow/invocation with current
   profile/model/reasoning/context settings, retain or proposed settings,
   rationale/evidence, and constraints. Explicitly identify workflows without AI.
-  In each profile rationale, cite the verified invocation time and budget or
-  mark AI utilization and model-related deadline pressure unverified there.
-  Other evidence can still justify retaining or changing the profile.
+  In each profile rationale, mark AI utilization and model-related deadline
+  pressure unverified unless you cite verified
+  [invocation time and budget](../examples/ai-tools.md#invocation-budget)
+  from the same attempt.
 - **Follow-up:** checks actually run and their limits.
 
 Research and capability checks do not prove comparative quality or model-request success.
