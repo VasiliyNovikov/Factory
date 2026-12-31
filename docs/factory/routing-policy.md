@@ -196,7 +196,7 @@ a job awaiting approval is a hold.
 
 ### Find equivalent work
 
-- **Read all runs.** Paginate the host worker workflow's runs without `event`,
+- **Read all runs first.** Paginate the host worker workflow's runs without `event`,
   `status` or other [filters capped at 1,000 results](https://docs.github.com/en/rest/actions/workflow-runs#list-workflow-runs-for-a-workflow).
   Save the `gh api --paginate --slurp` pages and confirm the fetch reached the
   last page. Use external `jq` to compare each page's unfiltered `total_count`
@@ -226,9 +226,10 @@ a job awaiting approval is a hold.
   Titles, host SHAs and timing locate runs but do not prove assignments.
 - **Prove the match.** Tie the run to the target repository, applicable issue
   and PR numbers and outstanding request/source. For PR work, match the `head_sha`
-  input to the expected PR head. Also match the default revision for base updates
-  and the review ID/source attempt for findings. If inputs are unavailable, use
-  other authorized evidence such as the coordinator's record linking those inputs
+  input to the expected PR head. For base updates, match the live default
+  revision: different pushes can request the same update. For findings, match
+  the review ID and source attempt. If inputs are unavailable, use other
+  authorized evidence such as the coordinator's record linking those inputs
   to the returned worker run ID. Hold uncertain matches.
 - **Compare the request, not just IDs.** Check current comments against earlier
   creation/edit dispatches, active work and verified results. Route newly
@@ -240,12 +241,22 @@ a job awaiting approval is a hold.
 
 ### Final dispatch check
 
-Immediately before each dispatch, after preflight (including schema and ancestry
-checks), refresh the worker run list alongside the target, default revision,
-discussion and sources, even after a parsing repair. For PR work read the PR
-itself for state and head; a reachable commit does not prove it is open.
-Recheck eligibility, reconcile new or changed runs against the request and
-reassess any changed evidence.
+**Immediately before each dispatch**, after preflight (including schema and
+ancestry checks), refresh the worker run list alongside the target, default
+revision, discussion and sources, even after a parsing repair. A competing
+worker can start mid-batch without changing the PR or base.
+
+Within the same batch, validate refreshed run IDs as above. A refresh can
+stop once the newest unfiltered pages overlap verified history and the
+combined distinct ID count matches every refreshed page's `total_count`.
+Keep the fresh records for overlapping IDs.
+For older runs, recheck status and attempt only if they belong to this
+issue or PR and were not `completed` at the last read. If coverage is
+uncertain, repeat the full read or hold the affected dispatch.
+
+For PR work read the PR itself for state and head; a reachable commit does not
+prove it is open. Recheck eligibility, reconcile new or changed runs across
+coordinators against the request and reassess any changed evidence.
 
 **Dispatch only if every prerequisite explicitly passes for that target.**
 Otherwise stop before sending, report why, and continue with independently
@@ -267,6 +278,7 @@ replaced, so workers must check the latest discussion and outstanding feedback.
 - Record dispatch acceptance: the `gh workflow run` URL or a [REST `200`](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event)
   with `workflow_run_id`, `run_url`, and `html_url` for the same host run.
   Missing `id` or `workflow_id` here is no reason to fail or search run history.
+  An accepted dispatch can still be a duplicate.
 - Then [verify worker assignment and outcome](https://docs.github.com/en/rest/actions/workflow-runs#get-a-workflow-run)
   by the returned run ID, without waiting for completion.
 - Reconcile errors, timeouts, missing or conflicting run details and other
@@ -296,6 +308,11 @@ Append decisions, source evidence and failures to `GITHUB_STEP_SUMMARY`:
   host worker links directly; retain verified links in later reports. Identify
   uncertain runs and missing fields separately from verified matches. Link failed
   attempts for unchanged recovery blockers.
+- For the final batch report, fetch each worker workflow's full history again.
+  Reconcile each assignment across coordinators, not just this run's returned
+  IDs. Link competing runs by request, separating confirmed duplicates from
+  uncertain matches. Report no visible duplicates only after a complete check
+  and say when you checked.
 - Distinguish the dispatch response, local check failures and later lookups.
   Say what is unknown if a combined command obscures the response or failed step.
   Do not claim unverified success or report partial failure as no work.
