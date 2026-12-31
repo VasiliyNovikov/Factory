@@ -268,9 +268,14 @@ Otherwise stop before sending, report why, and continue with independently
 eligible targets. Distinguish verified active matches (covered), unresolved
 candidates (held), and read errors (failed).
 
-In Bash functions, guard every read and check, including in nested helpers.
-`check "$target" || return` propagates failure, but `||` also
-[suppresses `set -e`](https://www.shellcheck.net/wiki/SC2310) inside `check`.
+A validation error or rejected comparison blocks the affected target until
+you resolve it and recheck all prerequisites with fresh evidence.
+
+In Bash, guard every read and check, including in nested helpers.
+For standalone commands, `validate && compare && dispatch` sends only if
+both checks pass. Inside a function, `check "$target" || return` propagates
+failure to the caller. `&&` and `||` can
+[suppress `set -e`](https://www.shellcheck.net/wiki/SC2310) inside functions they test.
 
 Concurrency cannot prevent coordinator races. Review preserves the active
 assessment and receipt check per PR/head; different heads run independently.
