@@ -48,15 +48,32 @@ jobs:
         with:
           target-repository: ${{ inputs.target_repository || github.repository }}
 
-      - name: Set up implementation
+      - name: Create Factory App token
         id: factory-token
-        uses: ./factory/.github/actions/implementation-context
+        uses: actions/create-github-app-token@v3
         with:
           client-id: ${{ vars.FACTORY_CLIENT_ID }}
           private-key: ${{ secrets.FACTORY_PRIVATE_KEY }}
+          owner: ${{ env.TARGET_OWNER }}
+          repositories: ${{ env.TARGET_NAME }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-issues: write
+          permission-workflows: write
+
+      - name: Check out target default branch
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ env.TARGET_REPOSITORY }}
+          ref: ${{ env.TARGET_DEFAULT_BRANCH }}
+          path: target
+          token: ${{ steps.factory-token.outputs.token }}
+          fetch-depth: 0
 
       - name: Update the PR branch with Copilot
         uses: ./factory/.github/actions/ai
+        env:
+          FACTORY_LOGIN: ${{ steps.factory-token.outputs.app-slug }}[bot]
         with:
           gh-token: ${{ steps.factory-token.outputs.token }}
           profile: maintain
@@ -78,5 +95,8 @@ jobs:
     needs: update
     if: needs.update.outputs.result == 'implement'
     uses: $/.github/workflows/issue-implementation.yml
+    with:
+      target_repository: ${{ inputs.target_repository }}
+      issue_number: ${{ inputs.issue_number }}
     secrets:
       FACTORY_PRIVATE_KEY: ${{ secrets.FACTORY_PRIVATE_KEY }}

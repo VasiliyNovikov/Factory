@@ -2,7 +2,8 @@
 
 [Implementation](../../.github/workflows/issue-implementation.yml) handles triaged
 issues and Factory PR feedback selected by the [router](factory-router.md) or
-[maintenance](factory-maintenance.md).
+[maintenance](factory-maintenance.md). [PR branch update](../../.github/workflows/pr-branch-update.yml)
+handles [push maintenance](#native-push-updates).
 Copilot checks current state, implements or splits the work, replies, and verifies
 results. For unclear, blocked, or already-satisfied requests, ask or explain.
 Follow the [test-value policy](../../AGENTS.md#test-value-and-verification).
@@ -15,7 +16,8 @@ instructions without substituting them for Factory worker policy.
 
 ## Assignment and context
 
-- `GITHUB_EVENT_PATH` contains dispatch inputs, not the original webhook.
+- `GITHUB_EVENT_PATH` keeps the dispatch inputs even on handoff. It does not
+  contain the original webhook.
   See the worker YAML and [shared dispatch contract](routing-policy.md#dispatch-contract).
   Neither dispatch nor handoff establishes eligibility.
 - Stay within the assigned issue; do not repeat repository-wide routing.
@@ -52,8 +54,9 @@ instructions without substituting them for Factory worker policy.
 
 ## Commit identity
 
-The caller supplies `FACTORY_LOGIN`, `GIT_AUTHOR_NAME`, `GIT_AUTHOR_EMAIL`,
-`GIT_COMMITTER_NAME`, and `GIT_COMMITTER_EMAIL` through the environment.
+Both jobs receive `FACTORY_LOGIN`. These checks apply only to `implement`,
+whose workflow also sets `GIT_AUTHOR_NAME`, `GIT_AUTHOR_EMAIL`,
+`GIT_COMMITTER_NAME`, and `GIT_COMMITTER_EMAIL`.
 For the initial identity check, use `git var GIT_AUTHOR_IDENT` and
 `git var GIT_COMMITTER_IDENT`, which inspect Git's effective identity.
 Unset `git config user.name` or `git config user.email` is valid here and must
@@ -244,21 +247,18 @@ the independent PR-review worker.
 
 ### Native push updates
 
-[PR branch update](../../.github/workflows/pr-branch-update.yml) requires a verified
-[default-branch push](factory-router.md#dispatch-and-reporting). Use the live PR
-head and default-branch tip even if either moved since dispatch. Both jobs apply all
-assignment, eligibility, approval, CI and reporting rules. The workflow handles
-the handoff; neither worker dispatches another run or delegates it to a subagent.
+Require a verified [default-branch push](factory-router.md#dispatch-and-reporting).
+Both jobs check the live PR head and default tip, even if either moved since
+dispatch. Apply the same assignment, eligibility, approval, CI and reporting rules.
 
-- **`maintain`** verifies no-ops and performs clean native updates only. Never
-  edit code, commit or push. Hand off other eligible work **before mutation**:
-  conflicts, outstanding authorized feedback or current CI failures/timeouts,
-  including work from replaced jobs. Record the reason and revisions in the
-  summary without a PR comment.
-- **`implement`** runs in a fresh job in the same run with its normal
-  [invocation budget](../examples/ai-tools.md#invocation-budget). Recheck live
-  evidence and complete all remaining work on the assignment under normal
-  implementation rules. Own the result reply; never hand work back.
+- **`maintain`** handles no-ops and clean native updates only. Never edit code,
+  commit or push. Hand off conflicts, outstanding authorized feedback and current
+  CI failures/timeouts **before mutation**, including work from replaced jobs.
+  Record the reason and revisions in the summary. The workflow calls implementation;
+  do not dispatch a run or launch a subagent.
+- **`implement`** runs in a fresh job with its normal
+  [budget](../examples/ai-tools.md#invocation-budget). Recheck live evidence and
+  finish all remaining work under normal implementation rules. Never hand work back.
 
 If the PR needs only a base update, confirm a clean local merge. Recheck
 [eligibility and owner approval](#eligibility-and-ownership) and confirm neither
