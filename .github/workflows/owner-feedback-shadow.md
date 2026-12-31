@@ -14,19 +14,12 @@ on:
         required: true
         type: string
   github-token: ${{ secrets.GITHUB_TOKEN }}
-  reaction: none
-  status-comment: false
 if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
 permissions:
   contents: read
   issues: read
   pull-requests: read
   copilot-requests: write
-concurrency:
-  group: owner-feedback-shadow-native
-  cancel-in-progress: false
-features:
-  group-concurrency-queue: false
 engine:
   id: copilot
   cwd: factory
@@ -47,9 +40,6 @@ engine:
     SHADOW_TARGET_SHA: ${{ inputs.expected_sha }}
     SHADOW_WINDOW_END: ${{ inputs.window_end }}
     SHADOW_REVIEW: ${{ inputs.review }}
-  concurrency:
-    group: owner-feedback-shadow-engine
-    cancel-in-progress: false
 timeout-minutes: 35
 checkout: false
 sandbox:
@@ -92,7 +82,6 @@ safe-outputs:
     continue-on-error: false
   create-issue:
     max: 1
-    labels: []
     max-issue-artifacts: 0
 steps:
   - name: Set target context
