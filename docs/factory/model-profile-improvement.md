@@ -107,7 +107,10 @@ Include:
   and policy/capability evidence, dated sources, unavailable models, conflicts, gaps,
   and API invocation evidence (endpoint/operation, credential role, and outcome,
   including the first optional lookup). Use role/variable names, never token values;
-  disclose any credential deviation separately from later compliant reads.
+  distinguish any credential deviation from later compliant calls.
+  Report discovery and inference bindings separately for each client launch.
+  Without evidence from that launch, mark the binding unverified. Neither a
+  tool shell's environment nor a later prompt verifies discovery.
 - **Optional timing sample:** Count successful and failed reads by operation
   (run metadata, job lists, logs). Report verified skips, such as attempts with
   no eligible step, separately from failed lookups. Only verified invocation
@@ -144,9 +147,11 @@ live adherence; report unexercised paths and unavailable outcomes.
   run/job/log reads and permission probes. Diagnostics' and implementation's
   Actions-token exception does not apply. Never switch repository credentials,
   even after a failed read; report the failure and evidence gap.
-  Use built-in `GITHUB_TOKEN` as `COPILOT_GITHUB_TOKEN` only for configured
-  model discovery/inference. Never expose secrets or send repository data to
-  external providers.
+- Use the built-in token only for configured model discovery and inference.
+  Launch each client subprocess with `COPILOT_GITHUB_TOKEN="$GITHUB_TOKEN"`.
+  Selecting another variable such as `COPILOT_SDK_AUTH_TOKEN` instead is a
+  deviation even with the same token. Never expose secrets or send repository
+  data to external providers.
 - Outside configured setup, run the installed CLI and temporary code only for
   read-only discovery and the non-mutating comparisons above. Use `RUNNER_TEMP`
   for code, data, and candidate configurations. Never execute analyzed/downloaded
