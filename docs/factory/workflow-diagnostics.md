@@ -4,8 +4,6 @@ From the first GitHub lookup (including current-run metadata) through the
 final report, follow the [shared findings rules](findings.md) and
 [API evidence credential rules](github-app.md#api-evidence-credentials).
 Use command-scoped `GH_TOKEN="$GITHUB_TOKEN"` for read-only Actions endpoints only.
-The prompt supplies the run ID, attempt, and Factory login (`FACTORY_LOGIN` for
-issue-author verification).
 
 [Workflow diagnostics](../../.github/workflows/workflow-diagnostics.yml) analyzes
 only Factory's own run history. Neither the coordinator nor its tasks may execute
