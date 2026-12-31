@@ -63,9 +63,9 @@ Use this binding for all diagnostics delegation, not CLI subagent defaults.
 
 Give each task the assigned workflow/run attempts, applicable
 contract and evidence references, shared investigation and child deadlines, and
-this guide's assessment rules. Explicitly require direct read-only analysis: no
-further delegation, executing analyzed code, repository edits, GitHub mutations
-other than [native Memory](copilot-memory.md), or writes to runner command files.
+this guide's assessment rules. Explicitly require read-only analysis: tasks must
+not delegate further, execute analyzed code, edit the repository, change GitHub
+state, or write to runner command files.
 The task returns findings, evidence, and coverage gaps to the
 coordinator; it must not run the coordinator's publication steps.
 
