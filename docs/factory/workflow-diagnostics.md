@@ -55,32 +55,19 @@ Rerun the original invocation to retry. API failure is not empty history or init
 
 ## Assessment model binding
 
-The diagnostics coordinator and every assessment task select `default` from
-[model configuration](../../.github/model-config.json) at `github.workflow_sha`.
-Launch native tasks with explicit `default` profile parameters using the
+Use the [`default` profile](../../.github/model-config.json) at `github.workflow_sha`
+for the coordinator and all assessment tasks. Verify only the coordinator's
+settings from the opening `session.start` record in
+`${COPILOT_HOME:-$HOME/.copilot}/session-state/<root-session-id>/events.jsonl`.
+Launch and check each task under the
 [shared nested launch rule](../examples/ai-tools.md#nested-ai-invocations).
-Use this binding for all diagnostics delegation, not CLI subagent defaults.
 
-Give each task the assigned workflow/run attempts, applicable
-contract and evidence references, shared investigation and child deadlines, and
-this guide's assessment rules. Explicitly require read-only analysis: tasks must
-not delegate further, execute analyzed code, edit the repository, change GitHub
-state, or write to runner command files.
-The task returns findings, evidence, and coverage gaps to the
-coordinator; it must not run the coordinator's publication steps.
-
-Run these tasks in parallel under the shared rule, with child deadlines before
-the shared investigation cutoff.
-
-Verify coordinator settings from `session.start` and each task's settings from
-the agent-correlated runtime evidence described in the shared rule. Inspect the
-complete available event history before final reporting and do not delegate
-further after that check. Account for every native task against its assignment
-and trusted profile: expected first-level assessment events are valid, while
-unassigned tasks or further delegation by an assessor are coverage gaps for the
-affected work. The coordinator's matching `session.start` alone does not bind
-its children. Missing/incomplete history, unverified delegation, mismatched
-settings, failed tasks, and incomplete results cannot establish full coverage.
+Give each task its workflow and run attempts, applicable contracts and evidence
+references, the shared investigation deadline, and an earlier child deadline.
+Require read-only analysis under this guide's rules: assessors must not
+delegate, execute analyzed code, edit the repository, change GitHub state, or
+write to runner command files. They return findings, evidence, and coverage gaps
+to the coordinator, who alone publishes findings.
 
 ## Expected versus observed outcomes
 
@@ -122,10 +109,10 @@ For assessed independent-review findings, explain why actionable issues survived
 [verified reviewed SHA](routing-policy.md#feedback-verification) to its
 implementation attempt and internal task, then compare candidate, published, and
 reviewed trees and both reviews' contracts, context, findings, dispositions, and
-verified model settings; matching models guarantee neither matching coverage nor
-findings. Distinguish misses or unfixed findings from later code/context changes,
-absent/incomplete/exempt self-review, and disputed/invalid findings. Differing
-results alone are not a new finding.
+requested model settings. Matching requests do not verify the settings used or
+show that coverage matched. Distinguish misses or unfixed findings from later
+code/context changes, absent/incomplete/exempt self-review, and disputed/invalid
+findings. Differing results alone are not a new finding.
 
 ## Time-budget utilization
 
@@ -183,19 +170,16 @@ Include:
   exclusions, self-review gap conclusions, and existing/new issue links.
   Identify partially assessed and unassessed runs/attempts with links or clearly
   defined linked groups, explaining their coverage gaps.
-- **Execution binding:** trusted workflow revision, installed CLI version, resolved
-  coordinator and assessment-task model, reasoning effort, and context tier;
-  assignments, root session/task IDs, terminal statuses, settings evidence, and
-  delegation-check results. Record unexpected delegation and available agent
-  settings with the originating session/task ID and affected work.
+- **Execution:** trusted workflow revision, installed CLI version, root session ID,
+  and evidence of the coordinator's model, reasoning effort, and context tier.
+  Include each assessment's task ID, assignment, and final status.
   Retain [API invocation evidence](github-app.md#api-evidence-credentials).
 - **Status and failures:** distinguish initialization, completed analysis, and
   incomplete analysis. For initialization, report no assessments launched rather
   than verified execution. Unassessed runs/attempts, including sampling omissions,
   mean incomplete analysis; do not extrapolate a sample to the whole window.
-  Unexpected delegation, mismatched or unverified settings, and unverified
-  delegation checks are coverage gaps. Missing evidence or API failures are not
-  a clean result.
+  Mismatched or unverified coordinator settings are coverage gaps.
+  Missing evidence or API failures are not a clean result.
 
 Coverage and creation checks are AI-owned: no JSON contract, report artifact, or
 separate verification job. Setup/CLI errors fail their steps, but a successful
@@ -210,8 +194,8 @@ draining; waiting longer does not guarantee another turn or a final report.
 
 Before launching assessments, append an explicitly **incomplete** checkpoint to
 `GITHUB_STEP_SUMMARY` using the report fields above: retain known scope, assignments,
-settings evidence, and pending work; leave unverified task completion, binding,
-and publication unknown. Update it at consolidation and around publication,
+coordinator settings evidence, and pending work. Mark unverified task results and
+publication as unknown. Update it at consolidation and around publication,
 recording intended findings before creation and verified issue links afterwards.
 Preserve earlier evidence and make each checkpoint's phase clear. These are
 partial reports, not proof that the final CLI response reached the log.
