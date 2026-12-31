@@ -100,14 +100,10 @@ Workflow changes need Workflows write **before pushing a PR branch**. The
 installation must grant it, and the worker's token-generation input must already
 be on the default branch.
 
-[Diagnostics](workflow-diagnostics.md) uses built-in `actions: read` for
-same-repository runs/jobs/logs; [repository review](repository-review.md) needs no
-Actions access. Both create only new unlabeled findings, verified with the App token.
-
-[Model profile improvement](model-profile-improvement.md) and
-[owner feedback learning](owner-feedback.md) also create only new unlabeled
-findings for triage, never PRs or direct edits. Neither needs Actions or
-workflow-write access.
+Of the [findings workflows](findings.md), only [diagnostics](workflow-diagnostics.md)
+requests built-in `actions: read` for same-repository runs, jobs, and logs.
+[Repository review](repository-review.md), [model profile improvement](model-profile-improvement.md),
+and [owner feedback learning](owner-feedback.md) request no Actions access.
 
 The [router](factory-router.md) and [maintenance](factory-maintenance.md) need no
 App token: they use built-in Actions write for dispatch and
