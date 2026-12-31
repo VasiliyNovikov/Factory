@@ -105,11 +105,12 @@ current eligibility and the full discussion before acting or skipping.
 - **Verify** even partial results against fresh GitHub state. Reconcile uncertain
   writes before any permitted retry. API errors, denied permissions and unverified
   outcomes are failures, not skips.
-- **After an API failure**, recovery never restores skip eligibility. This
-  includes access denials, server errors, rate limits and incomplete reads.
-  Post only as the worker's guide allows. Even if a retried read finds no work,
-  report the failed operation, error, recovery evidence and remaining impact.
+- **An API failure** rules out a skip even after recovery. This includes access
+  denials, server errors, rate limits and incomplete reads. If no eligible work
+  remains after recovery and no GitHub write was attempted, implementation
+  replies; triage and PR review post nothing and let their receipt checks fail.
 - **Report** every outcome by appending to `GITHUB_STEP_SUMMARY`, preserving the
   Factory context. Include the decision and why, [target and host evidence](#apis-credentials-and-evidence),
   verification links, any required owner decision (source link and adopted scope)
-  or approval hold, partial results, failures, recoveries and remaining work.
+  or approval hold, partial results, failures and remaining work. For recoveries,
+  include the failed operation, error, recovery evidence and remaining impact.

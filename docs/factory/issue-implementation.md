@@ -314,9 +314,11 @@ Follow the [shared worker rules](target-context.md#issue-and-pr-worker-outcomes)
   and published head in the summary and final response **without a PR comment**.
 - For every other non-skip outcome, even a failed write, post a new Factory
   comment in the triggering conversation (`source_pr` if supplied, else
-  `issue_number`). Include the shared report details, the PR link if available,
-  child links and incomplete split work, and addressed or outstanding feedback
-  with thread links.
+  `issue_number`). Include the outcome, the PR link if available and
+  [target and host evidence](target-context.md#apis-credentials-and-evidence).
+  Link any required owner approval and state its scope, or name the pending
+  decision. Link any children and note incomplete split work. Report addressed
+  and outstanding feedback with thread links.
 - If no eligible work remains after an API failure is resolved, reply only.
   Include the failure and recovery details in the comment too. Do not invent
   edits or repeat pushes. Recovery alone need not fail the workflow.
