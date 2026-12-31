@@ -97,10 +97,10 @@ Periodic recovery uses implementation directly.
 
 ```mermaid
 flowchart TD
-    push["Router push assignment"] --> check{"Check eligibility, feedback, CI and both refs"}
+    push["Router push assignment"] --> check{"Check eligibility, feedback, CI and live refs"}
     check -->|Current, no other work| skip["Verified no-op"]
-    check -->|Only a clean base update at the assigned head| update["Update PR branch and verify parents and tree"]
-    check -->|Update on a moved head, conflict, feedback or CI failure| implement["Call issue implementation"]
+    check -->|Only a clean base update| update["Update PR branch and verify parents and tree"]
+    check -->|Conflict, authorized feedback or CI failure| implement["Call issue implementation"]
     check -->|Blocked or failed| report["Report; no handoff"]
     update -->|Unverified| report
     update -->|Verified| review["Offline CI and independent review"]

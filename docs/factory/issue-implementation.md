@@ -249,28 +249,28 @@ the independent PR-review worker.
 ### Native push updates
 
 [PR branch update](../../.github/workflows/pr-branch-update.yml) requires a verified
-[default-branch push](factory-router.md#dispatch-and-reporting). Use the live
-default tip even if it advanced after dispatch or checkout. Both jobs apply all
+[default-branch push](factory-router.md#dispatch-and-reporting). Use the live PR
+head and default-branch tip even if either moved since dispatch. Both jobs apply all
 assignment, eligibility, approval, CI and reporting rules. The workflow handles
 the handoff; neither worker dispatches another run or delegates it to a subagent.
 
 - **`maintain`** verifies no-ops and performs clean native updates only. Never
   edit code, commit or push. Hand off other eligible work **before mutation**:
-  base updates on moved PR heads, conflicts, outstanding authorized feedback
-  or current CI failures/timeouts, including work from replaced jobs. Record
-  the reason and revisions in the summary without a PR comment.
+  conflicts, outstanding authorized feedback or current CI failures/timeouts,
+  including work from replaced jobs. Record the reason and revisions in the
+  summary without a PR comment.
 - **`implement`** runs in a fresh job in the same run with its normal
   [invocation budget](../examples/ai-tools.md#invocation-budget). Recheck live
   evidence and complete all remaining work on the assignment under normal
   implementation rules. Own the result reply; never hand work back.
 
-If the PR is behind at the dispatched `head_sha` and needs only a base update,
-confirm a clean local merge. Recheck [eligibility and owner approval](#eligibility-and-ownership)
-and both refs, then use the Factory App to [update the PR branch](https://docs.github.com/en/rest/pulls/pulls#update-a-pull-request-branch)
-once with that `head_sha` as `expected_head_sha`.
+If the PR needs only a base update, confirm a clean local merge. Recheck
+[eligibility and owner approval](#eligibility-and-ownership) and confirm neither
+ref has changed. Use the Factory App to [update the PR branch](https://docs.github.com/en/rest/pulls/pulls#update-a-pull-request-branch)
+once with the checked PR head SHA as `expected_head_sha`.
 
 A `202` means accepted, not complete. Verify fresh eligibility and a new remote
-head with exactly two parents: the previous head, then the checked base or a
+head with exactly two parents: the checked PR head, then the checked base or a
 later commit on the live default branch's first-parent history. Require
 `git merge-tree --write-tree` on those exact parents to exit zero and match
 the published tree. Only the incorporated base is covered. Offline CI checks
