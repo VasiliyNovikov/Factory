@@ -170,6 +170,11 @@ and [cursor pagination](https://docs.github.com/en/graphql/guides/using-paginati
 - For file-backed queries, use `gh api graphql -F query=@path`; `-F/--field`
   [reads the file](https://cli.github.com/manual/gh_api), while `-f/--raw-field`
   sends literal query text (`-f query='...'`) without loading `@path`.
+- On every refresh, pass the query and all required variables with their
+  declared types. `@include` skips fields, not variable checks. For
+  `$includePR: Boolean!` and `$pr: Int!`, use `-F includePR=false -F pr=0`
+  for issue-only reads. To include the PR, pass its actual number:
+  `-F includePR=true -F pr="$pr_number"`.
 - `Actor` exposes `login`, not `id`. For an actor's node ID, use an inline
   fragment from the first query: `author { login ... on Node { id } }`.
 - Reuse verified schema information instead of unnecessary introspection. When
