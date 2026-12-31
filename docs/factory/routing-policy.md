@@ -302,8 +302,9 @@ replaced, so workers must check the latest discussion and outstanding feedback.
   actionable feedback/request or explicit human retry request. Another scheduled
   or manual sweep, elapsed time or the worker's failure report does not qualify.
 - An interrupted coordinator attempt stays incomplete. Neither a missing update
-  nor an unfinished check rules out a dispatch. Use a native rerun rather than
-  waiting for another event. [Reconcile prior attempts](#dispatch-reconciliation-and-retries)
+  nor an unfinished check rules out a dispatch.
+- Use native reruns for incomplete coordinator attempts rather than waiting for
+  another event. [Reconcile prior attempts](#dispatch-reconciliation-and-retries)
   before dispatching any remaining eligible work.
 
 ## Boundaries and reporting
