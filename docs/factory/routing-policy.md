@@ -162,7 +162,8 @@ Dispatch existing workers on the host's current default branch with
 The CLI requests run details on GitHub.com. For REST API `2022-11-28`, set
 `return_run_details` to boolean `true` at the top level, outside `inputs`.
 
-Workers receive `inputs`, not the webhook. Before each dispatch, check the final
+Workers receive `inputs`, not the webhook. Before the
+[final live check](#final-dispatch-check), build the exact payload and verify its
 input names, values and JSON types against the [deployed schema](#rest-discovery).
 Do not invent protocols or treat external work as local.
 
@@ -246,10 +247,13 @@ a job awaiting approval is a hold.
 
 ### Final dispatch check
 
-**Immediately before each dispatch**, after preflight (including schema and
-ancestry checks), refresh the worker run list alongside the target, default
-revision, discussion and sources, even after a parsing repair. A competing
-worker can start mid-batch without changing the PR or base.
+Finish preflight, including payload validation and ancestry checks.
+**Immediately before each dispatch**, refresh the target, default revision,
+discussion, sources and worker run list together.
+
+Repeat the entire live check after any further preparation or repair, even if
+the history read succeeded and the payload is unchanged. A competing worker
+can start without changing the PR or base.
 
 Within the same batch, validate refreshed run IDs as above. A refresh can
 stop once the newest unfiltered pages overlap verified history and the
@@ -259,9 +263,11 @@ For older runs, recheck status and attempt only if they belong to this
 issue or PR and were not `completed` at the last read. If coverage is
 uncertain, repeat the full read or hold the affected dispatch.
 
-For PR work read the PR itself for state and head; a reachable commit does not
-prove it is open. Recheck eligibility, reconcile new or changed runs across
-coordinators against the request and reassess any changed evidence.
+Recheck eligibility, reconcile new or changed runs across coordinators against
+the request and reassess any changed evidence. For PR work, read the PR itself
+for state and head; a reachable commit does not prove it is open. If the head
+moved, discard the payload and reassess the new head rather than just replacing
+the SHA.
 
 **Dispatch only if every prerequisite explicitly passes for that target.**
 Otherwise stop before sending, report why, and continue with independently
