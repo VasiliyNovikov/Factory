@@ -161,8 +161,9 @@ GitHub lookup. Each workflow's guide still owns source eligibility, permissions,
 and allowed mutations.
 
 - For read-only Actions endpoints (`repos/.../actions/...`, including runs,
-  attempts, jobs, and logs), use command-scoped `GH_TOKEN="$GITHUB_TOKEN"`.
-  For example, the first own-run metadata lookup uses:
+  attempts, jobs, and logs), use command-scoped `GH_TOKEN="$GITHUB_TOKEN"`
+  except for the [implementation access check](#implementation-access-check).
+  For example, outside that check, read the current run with:
 
   ```sh
   GH_TOKEN="${GITHUB_TOKEN:?built-in Actions token is required}" \
@@ -199,6 +200,24 @@ workflow revision, endpoint/operation, credential role, and outcome, including t
 first Actions lookup. Use variable names or role labels, never token values.
 Report any credential-role deviation and its corrective reread separately.
 A successful request or static inspection alone does not prove live adherence.
+
+### Implementation access check
+
+Only the worker implementing
+[VasiliyNovikov/Factory#552](https://github.com/VasiliyNovikov/Factory/issues/552)
+in a new run [pinned to the merged policy](target-context.md#checkouts-and-guidance)
+may test whether the Factory App can read Actions data. For this test's three
+reads only, use the unchanged, nonempty Factory App `GH_TOKEN` so `gh` cannot
+fall back to `GITHUB_TOKEN`:
+
+1. The new run's own metadata.
+2. All pages of the job list for one otherwise eligible run attempt.
+3. One completed job's log. Verify the job ID against that exact attempt's list
+   before download and follow the [log safeguards](actions-logs.md).
+
+Report each result without secrets, including the applicable run, attempt and
+job IDs. If any read fails or cannot be verified, stop without switching tokens,
+reading anonymously or widening permissions.
 
 ## Review identity and approvals
 
