@@ -53,28 +53,3 @@ Retrieve the complete logs needed for the task before selecting excerpts,
 including other jobs from the exact attempt when needed. A failed fetch,
 truncated evidence, or missing match is not verified success or a clean skip.
 All verification requirements in the calling workflow's guide still apply.
-
-## Final reports and retention
-
-Workflows whose reporting guides link to this section must, for every outcome,
-append the complete required report to `GITHUB_STEP_SUMMARY`, preserving existing
-content, and repeat it in the final CLI response, which the
-[CLI writes to the Actions log](https://docs.github.com/en/copilot/how-tos/copilot-cli/automate-copilot-cli/automate-with-actions#run-copilot-cli).
-Keep both copies consistent without repeating issue creation or other GitHub
-mutations. Use concise tables and links without omitting required evidence.
-Finish before returning; progress notes, shell output, totals, or a summary link
-cannot replace the full final report.
-
-Shell-tool output can be collapsed by the CLI. A local report write, `cat`, or
-local-file/spool comparison does not prove log retention. Later retention checks
-must read the complete downloaded attempt logs using the guidance above and the
-calling workflow's permitted credentials, then compare the complete report and
-required evidence with the preserved job summary. Report unavailable read
-evidence or destinations and unverified agreement explicitly: missing evidence
-does not prove that a read never occurred, and an unavailable summary does not
-establish that it is missing or incorrect. This grants no Actions access.
-
-If the calling workflow's permitted APIs cannot return a historical job summary,
-stop looking for it and report the evidence from the complete attempt logs. Do
-not retry through authenticated or anonymous HTML, switch token roles, or expand
-permissions.
