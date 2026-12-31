@@ -21,14 +21,19 @@ or conflicting evidence block the affected work. Report the failure until a
 successful read closes the gap; never infer an empty history, missing file or skip.
 Independently verified targets can proceed.
 
+Keep [response headers](#boundaries-and-reporting) from the first REST request,
+including errors and every page. Use `gh api --include` for reads, not probes
+like `gh auth status` that hide headers. Separate headers from bodies before
+parsing JSON or YAML.
+
 Read the target issue branch's full PR history and `.github/workflows/$worker_file`
 on the host's current default branch, never a PR copy:
 
 ```sh
-gh api --method GET --paginate --slurp "repos/$TARGET_REPOSITORY/pulls" \
+gh api --method GET --include --paginate "repos/$TARGET_REPOSITORY/pulls" \
   -f state=all -f head="$TARGET_OWNER:$issue_branch" -F per_page=100
 
-gh api --method GET "repos/$FACTORY_REPOSITORY/contents/.github/workflows/$worker_file" \
+gh api --method GET --include "repos/$FACTORY_REPOSITORY/contents/.github/workflows/$worker_file" \
   -H 'Accept: application/vnd.github.raw+json' \
   -f ref="$factory_default_branch"
 ```
@@ -198,9 +203,9 @@ a job awaiting approval is a hold.
 
 - **Read all runs first.** Paginate the host worker workflow's runs without `event`,
   `status` or other [filters capped at 1,000 results](https://docs.github.com/en/rest/actions/workflow-runs#list-workflow-runs-for-a-workflow).
-  Save the `gh api --paginate --slurp` pages and confirm the fetch reached the
-  last page. Use external `jq` to compare each page's unfiltered `total_count`
-  with the number of distinct run IDs:
+  Save the JSON page bodies and confirm the fetch reached the last page.
+  Use external `jq -s` on those bodies to compare each page's unfiltered
+  `total_count` with the number of distinct run IDs:
 
     ```jq
     if type == "array" and length > 0 and all(.[]; .workflow_runs | type == "array")
@@ -295,9 +300,21 @@ replaced, so workers must check the latest discussion and outstanding feedback.
 
 ## Boundaries and reporting
 
-When rate-limited, respect [GitHub's retry timing](https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api#handle-rate-limit-errors-appropriately).
-Resume normal checks only if the built-in token obtains the required evidence
-within budget. Otherwise leave affected work undispatched and report the blocker.
+Pause REST calls on the first rate-limit error and each repeat. Apply
+[GitHub's retry rules](https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api#handle-rate-limit-errors-appropriately)
+using the failing response's headers. Neither `/rate_limit` nor another
+response's balance can shorten the wait.
+
+- Honor `Retry-After` (seconds). With `x-ratelimit-remaining: 0`, also wait
+  until after `x-ratelimit-reset` (UTC epoch seconds).
+- If neither delay applies, wait at least a minute. Cap retries and back off
+  exponentially on repeated secondary limits.
+
+Retry with the same built-in token only if the failing response's headers
+establish the wait and you can still recover, verify and report within the
+[invocation budget](../examples/ai-tools.md#invocation-budget).
+Otherwise leave dependent work undispatched and identify the missing evidence.
+Report the original failure and any recovery.
 
 Append decisions, source evidence and failures to `GITHUB_STEP_SUMMARY`:
 
