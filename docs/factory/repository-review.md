@@ -95,9 +95,9 @@ Include:
 - Feature research: dated sources, capabilities considered, applicability, and
   decisions. Missing research is not evidence that no opportunity exists.
 - For each check or experiment, report the inputs, observed result, and limits.
-  Credit the [credential and runner command-file exclusions](review-checks.md)
-  only when that invocation shows they were applied. If they were missing or
-  unverified, say so alongside the result.
+  Credit [environment exclusions](review-checks.md#environment-exclusions)
+  only when that invocation shows they were applied. Where required, report
+  missing or unverified exclusions alongside the result.
 
 Later coverage checks must reconcile reported counts and completion claims with
 the exact reviewed tree and retained read evidence. Local report writes, `cat`,
