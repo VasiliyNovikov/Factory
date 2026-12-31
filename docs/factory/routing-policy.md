@@ -233,8 +233,10 @@ coordinators, not how many runs match your receipt.
   Include the delimiter after the number. Keep candidates across coordinators
   and source events. Never narrow them by returned run ID, exact title
   (including coordinator suffix), host `head_sha`, creation time or start time.
-- **Verify each assignment.** Tie the run to its target repository, applicable
-  issue and PR numbers and source request. A title alone is not proof.
+  For each request, exclude a run if you can verify that its latest attempt
+  finished before the revision, feedback or correction first existed.
+- **Verify assignments.** Tie each remaining run to its target repository,
+  applicable issue and PR numbers and source request. A title alone is not proof.
   For PR work, verify the requested head using the `head_sha` input, not
   the run's `head_sha` (the host default at dispatch). If inputs are
   unavailable, use other authorized evidence such as the coordinator's record
