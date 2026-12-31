@@ -70,9 +70,10 @@ configured setup.
   and evaluated default SHA, owner ID, UTC window, discovery methods, terminal
   pages, counts by surface, coverage of both owner-authored material and owner
   edits to others' content, and unavailable history.
-- On every production run, record the root session's `maxPromptTokens` from
-  `events.jsonl`. If unavailable, say so. Production does not upload the file,
-  and operators choose the [comparison baseline](#compile-and-try) later.
+- On every production run, report the root session's `maxPromptTokens` from
+  `${COPILOT_HOME:-$HOME/.copilot}/session-state/<root-session-id>/events.jsonl`
+  or say it's unavailable. Operators choose the [comparison baseline](#compile-and-try)
+  later, and production does not upload the file.
 - Report discussion coverage separately from discovery counts and terminal pages.
   Link each partially read discussion and say what remains unread and how that
   limits the conclusion.
@@ -113,8 +114,9 @@ finding-body requirements in [Publish](#publish) and the
 [shared publication rules](findings.md#publication).
 
 Follow [Report](#report) and the [shared retention rules](findings.md#final-reports-and-retention).
-Include the caller attempt, inputs, actual CLI/profile settings, deadline,
-duration, task IDs and verified bindings, and network/API failures.
+Include the caller attempt, inputs, deadline, duration, network/API failures
+and the root session's actual CLI and profile settings. Report each task's ID,
+assignment and final status.
 After the report and all tasks are complete:
 
 - Stage at most one new, unlabeled `create_issue` preview if the revision
@@ -146,9 +148,10 @@ Its [reported](#report) `maxPromptTokens` must match the shadow root session's
 both `engine.env` limits when the profile or CLI changes.
 
 Inspect the full live attempt and artifacts for read-only access, no inherited
-secrets or unintended writes, complete provenance and reports, exact model/task
-bindings and terminal results. Missing records or usage are gaps, not evidence
-of success or savings.
+secrets or unintended writes, and complete provenance and reports. Check the
+root session's settings against the pinned profile and each task's full result
+against its assignment and revision. Missing records or usage are gaps, not
+evidence of success or savings.
 Compare findings, coverage, duration and usage with the baseline. Measure setup,
 detection, rendering and artifacts separately from analysis.
 
