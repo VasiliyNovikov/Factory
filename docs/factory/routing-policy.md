@@ -291,10 +291,13 @@ replaced, so workers must check the latest discussion and outstanding feedback.
 
 ### Acceptance and retries
 
-- Record dispatch acceptance: the `gh workflow run` URL or a [REST `200`](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event)
+- In the same tool call as the dispatch, append the result to
+  `GITHUB_STEP_SUMMARY` before any follow-up check. Record the returned host
+  worker link on acceptance. Distinguish a rejection from an uncertain send.
+  Acceptance requires the `gh workflow run` URL or a [REST `200`](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event)
   with `workflow_run_id`, `run_url`, and `html_url` for the same host run.
   Missing `id` or `workflow_id` here is no reason to fail or search run history.
-  An accepted dispatch can still be a duplicate.
+  Acceptance does not prove assignment or completion, or rule out duplicates.
 - Then [verify worker assignment and outcome](https://docs.github.com/en/rest/actions/workflow-runs#get-a-workflow-run)
   by the returned run ID, without waiting for completion.
   A queued run's `display_title` may show only the workflow name. That alone
@@ -309,8 +312,11 @@ replaced, so workers must check the latest discussion and outstanding feedback.
   and request without a new PR head, relevant default revision change, new
   actionable feedback/request or explicit human retry request. Another scheduled
   or manual sweep, elapsed time or the worker's failure report does not qualify.
+- An interrupted coordinator attempt stays incomplete. Neither a missing update
+  nor an unfinished check rules out a dispatch.
 - Use native reruns for incomplete coordinator attempts rather than waiting for
-  another event.
+  another event. [Reconcile prior attempts](#dispatch-reconciliation-and-retries)
+  before dispatching any remaining eligible work.
 
 ## Boundaries and reporting
 
@@ -335,13 +341,16 @@ separate from each target repository's checked revisions. Distinguish the
 base from each PR head. Check each reported commit ID against its source:
 use the full SHA or, where shortening is allowed, an exact prefix.
 
-Append decisions, source evidence and failures to `GITHUB_STEP_SUMMARY`:
+As targets are discovered or their status changes, append a brief update to
+`GITHUB_STEP_SUMMARY` before further checks. Mark each update **incomplete**.
+Append the final report without replacing earlier updates. Together they must
+cover decisions, source evidence, failures and remaining work:
 
 - Include any required owner-decision link and adopted scope or approval hold.
-- Separate accepted, uncertain, blocked and undispatched targets. Use returned
-  host worker links directly; retain verified links in later reports. Identify
-  uncertain runs and missing fields separately from verified matches. Link failed
-  attempts for unchanged recovery blockers.
+- Separate accepted, uncertain, rejected, blocked and unattempted work. Don't
+  count competing runs as this attempt's dispatches. Retain verified links in later
+  reports. Identify uncertain runs and missing fields separately from verified
+  matches. Link failed attempts for unchanged recovery blockers.
 - For the final batch report, fetch each worker workflow's full history again.
   Reconcile each assignment across coordinators, not just this run's returned
   IDs. Link competing runs by request, separating confirmed duplicates from
