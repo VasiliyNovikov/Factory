@@ -220,13 +220,19 @@ and [35 days per run](https://docs.github.com/en/actions/reference/limits),
 including waits and approvals. For example, fully paginate overlapping
 `created` ranges below [GitHub's 1,000-result cap](https://docs.github.com/en/rest/actions/workflow-runs#list-workflow-runs-for-a-workflow).
 
-To reuse verified history, start before the previous read began. Of older
-runs, recheck only possible matches that were unfinished or still eligible
-for a rerun then. Compare status and attempt because
-[reruns keep the same ID](https://docs.github.com/en/actions/reference/workflows-and-actions/variables#default-environment-variables).
-Use list pages rather than polling completed runs one by one.
-Page order, capped results and unchanged counts alone cannot prove coverage.
+Within a batch, reuse verified history that covers the cutoff. Refresh from
+just before the previous read began, keeping fresh records for overlapping
+IDs. Outside those pages:
 
+- Before each dispatch, recheck only possible matches for this issue or PR
+  that were unfinished when last seen. Completed work still counts.
+- For the final report, use list pages to refresh every run that was
+  unfinished when last seen or could have been rerun since the batch began.
+
+Compare status and attempt: [reruns keep the same ID](https://docs.github.com/en/actions/reference/workflows-and-actions/variables#default-environment-variables),
+so a mid-batch restart may first surface in the final report.
+
+Page order, capped results and unchanged counts alone cannot prove coverage.
 Require positive integer IDs in `workflow_runs` and match their distinct
 count across each query to every page's `total_count`. Use saved pages for
 parsing repairs, not as a fresh check. If coverage is uncertain, read further or
