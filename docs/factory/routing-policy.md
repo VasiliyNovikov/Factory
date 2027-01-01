@@ -330,10 +330,15 @@ establish the wait and you can still recover, verify and report within the
 Otherwise leave dependent work undispatched and identify the missing evidence.
 Report the original failure and any recovery.
 
-In the job summary and final message, keep `FACTORY_REPOSITORY@FACTORY_SHA`
-separate from each target repository's checked revisions. Distinguish the
-base from each PR head. Check each reported commit ID against its source:
-use the full SHA or, where shortening is allowed, an exact prefix.
+In both the job summary and final message, even without a dispatch:
+
+- List `FACTORY_REPOSITORY@FACTORY_SHA` separately from each target repository
+  and its checked base SHA, even if the SHAs match.
+- For each target, pair every examined PR number with its checked head SHA
+  or mark the head unverified. Keep the list compact.
+
+Check each commit ID against its source. Use full SHAs or, where shortening
+is allowed, exact prefixes.
 
 Append decisions, source evidence and failures to `GITHUB_STEP_SUMMARY`:
 
