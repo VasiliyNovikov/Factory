@@ -200,31 +200,37 @@ GitHub outcomes across both coordinators and all rerun attempts. Dispatch only
 remaining eligible work. Never duplicate active, accepted or handled work;
 a job awaiting approval is a hold.
 
+### Worker history
+
+For the host worker workflow being checked, cover every `workflow_dispatch`
+run created at or after the cutoff. Set it no later than when the oldest
+relevant request, PR head or base revision first existed, not at a later
+notification or sweep.
+
+Exclude an older run by time only if you can prove its **latest attempt
+finished before the cutoff**, when it couldn't have handled the work.
+Keep unfinished runs and those that crossed the cutoff: a worker can pick
+up a newer base and finish before you check. Never filter by `head_sha`:
+it records the host default revision at dispatch.
+
+For example, fully paginate overlapping `created` ranges below
+[GitHub's 1,000-result cap](https://docs.github.com/en/rest/actions/workflow-runs#list-workflow-runs-for-a-workflow).
+You can omit earlier ranges if the [run time limit](https://docs.github.com/en/actions/reference/limits)
+(including waits and approvals) and [rerun window](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs)
+prove even the last possible attempt had to finish before the cutoff.
+
+To reuse verified history, start before the previous read began. Refresh
+possible matches for status and attempt changes, even after completion:
+[reruns keep the same ID](https://docs.github.com/en/actions/reference/workflows-and-actions/variables#default-environment-variables).
+Page order, capped results and unchanged counts alone cannot prove coverage.
+
+Require positive integer IDs in `workflow_runs` and match their distinct
+count across each query to every page's `total_count`. Use saved pages for
+parsing repairs, not as a fresh check. If coverage is uncertain, read further or
+[hold the affected dispatch and report the gap](#rest-discovery).
+
 ### Find equivalent work
 
-- **Read all runs first.** Paginate the host worker workflow's runs without `event`,
-  `status` or other [filters capped at 1,000 results](https://docs.github.com/en/rest/actions/workflow-runs#list-workflow-runs-for-a-workflow).
-  Save the JSON page bodies and confirm the fetch reached the last page.
-  Use external `jq -s` on those bodies to compare each page's unfiltered
-  `total_count` with the number of distinct run IDs:
-
-    ```jq
-    if type == "array" and length > 0 and all(.[]; .workflow_runs | type == "array")
-    then . else error("expected pages with workflow_runs arrays") end
-    | [.[].workflow_runs[]] as $runs
-    | ($runs | map(.id) | unique | length) as $count
-    | if all(.[]; .total_count == $count)
-         and all($runs[].id; type == "number" and . > 0 and . == floor)
-      then $runs
-      else error("invalid run ID or mismatched total_count")
-      end
-    ```
-
-  Only then select `workflow_dispatch` runs locally, including completed,
-  queued, pending, requested, waiting and running jobs.
-  An empty selection from verified history means no dispatch runs. Never filter
-  by `head_sha`: it records the host default revision at dispatch.
-  Fix parsing errors using saved pages; they show run state at fetch time.
 - **Locate candidates.** Match the start of `display_title` to the deployed
   `run-name`: `Issue implementation: OWNER/REPO#ISSUE (coordinator` (likewise
   for `Issue triage`) or `PR review: OWNER/REPO#PR:` before the head SHA.
@@ -249,19 +255,11 @@ a job awaiting approval is a hold.
 
 Finish preflight, including payload validation and ancestry checks.
 **Immediately before each dispatch**, refresh the target, default revision,
-discussion, sources and worker run list together.
+discussion, sources and [worker history](#worker-history) together.
 
 Repeat the entire live check after any further preparation, repair or
 reassessment of changed evidence, even if the payload is unchanged. A competing
 worker can start without changing the PR or base.
-
-Within the same batch, validate refreshed run IDs as above. A refresh can
-stop once the newest unfiltered pages overlap verified history and the
-combined distinct ID count matches every refreshed page's `total_count`.
-Keep the fresh records for overlapping IDs.
-For older runs, recheck status and attempt only if they belong to this
-issue or PR and were not `completed` at the last read. If coverage is
-uncertain, repeat the full read or hold the affected dispatch.
 
 Recheck eligibility, reconcile new or changed runs across coordinators against
 the request and reassess any changed evidence. For PR work, read the PR itself
@@ -342,7 +340,8 @@ Append decisions, source evidence and failures to `GITHUB_STEP_SUMMARY`:
   host worker links directly; retain verified links in later reports. Identify
   uncertain runs and missing fields separately from verified matches. Link failed
   attempts for unchanged recovery blockers.
-- For the final batch report, fetch each worker workflow's full history again.
+- For the final batch report, refresh [worker history](#worker-history)
+  for each worker workflow.
   Reconcile each assignment across coordinators, not just this run's returned
   IDs. Link competing runs by request, separating confirmed duplicates from
   uncertain matches. Report no visible duplicates only after a complete check
