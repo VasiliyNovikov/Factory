@@ -23,8 +23,7 @@ Independently verified targets can proceed.
 
 Keep [response headers](#boundaries-and-reporting) from the first REST request,
 including errors and every page. Use `gh api --include` for reads, not probes
-like `gh auth status` that hide headers. Separate headers from bodies before
-parsing JSON or YAML.
+like `gh auth status` that hide headers. Separate headers from bodies before parsing.
 
 Read the target issue branch's full PR history and `.github/workflows/$worker_file`
 on the host's current default branch, never a PR copy:
@@ -34,13 +33,13 @@ gh api --method GET --include --paginate "repos/$TARGET_REPOSITORY/pulls" \
   -f state=all -f head="$TARGET_OWNER:$issue_branch" -F per_page=100
 
 gh api --method GET --include "repos/$FACTORY_REPOSITORY/contents/.github/workflows/$worker_file" \
-  -H 'Accept: application/vnd.github.raw+json' \
   -f ref="$factory_default_branch"
 ```
 
-Require valid `on.workflow_dispatch.inputs` from the raw YAML. Use the inspected
-filename for run discovery and dispatch. Use a numeric workflow ID only after
-verifying its `path` in `FACTORY_REPOSITORY` matches that file.
+Require valid `on.workflow_dispatch.inputs` in the
+[decoded YAML](../../AGENTS.md#file-reads). Use the inspected filename for run
+discovery and dispatch. Use a numeric workflow ID only after verifying its
+`path` in `FACTORY_REPOSITORY` matches that file.
 
 ## Worker selection and eligibility
 
