@@ -157,9 +157,8 @@ snippets, not installed workflows.
 For `gh api` REST reads with `-f`/`--raw-field` or `-F`/`--field`, pass
 `--method GET` from the first request. [Fields otherwise select POST](https://cli.github.com/manual/gh_api).
 
-Filter `gh api --paginate --slurp` output with external `jq`, not gh's `--jq`
-or `--template`. With `--include`, omit `--slurp` and collect just the JSON
-page bodies with `jq -s`.
+Paginate with `gh api --include --paginate`, not `--slurp`, which would mix
+headers into the JSON array. Pass only the page bodies to external `jq -s`.
 
 ### Rate limits
 
