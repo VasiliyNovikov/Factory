@@ -63,8 +63,14 @@ target code. Fetch relevant target code/instructions at a checked target revisio
 - For a Ready decision, including on a child issue:
   1. Post the scope and acceptance criteria in the marked ready comment and
      [verify its receipt](#verify-the-decision-receipt).
-  2. Only then add `triaged` (create it if missing) and verify it on the open
-     issue. Preserve all other labels.
+  2. Only then add `triaged` (create it if missing) without replacing other
+     labels. Verify `triaged` and all prior labels on the same open issue
+     with unchanged scope.
+- In `jq` handoff checks, bind the repository, issue and label names before
+  combining tests with `and` or `or` (GraphQL: `.data.repository as $repo |`).
+  Parenthesize each piped test (REST: `($issue.labels | type == "array")`).
+  Otherwise `as` or `|` can receive a boolean instead of the intended input.
+  Reject API errors even when the response includes data.
 - Reassess current state and discussion before recovering an incomplete handoff.
 
 The Factory-authenticated `triaged` event routes to [implementation](issue-implementation.md).
