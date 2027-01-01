@@ -165,12 +165,15 @@ incompatible.
 
 For [Contents API](https://docs.github.com/en/rest/repos/contents#get-repository-content)
 file reads, use the workflow's prescribed credential, repository, and revision.
-Request raw bytes with `-H 'Accept: application/vnd.github.raw+json'`. If using
-JSON instead, require `encoding: "base64"` and a `content` string. GitHub wraps
-Base64 across lines, so strip only CR and LF before strict decoding.
+Keep all required blob checks. Leave terminal escape protections enabled.
 
-Keep all required blob checks for either format. Report failed requests and
-malformed responses or encodings as errors, never as empty or missing files.
+For exact bytes, request JSON on the first read. `gh api` can change raw
+output even when redirected. Require `type: "file"`, `encoding: "base64"`,
+and a `content` string. Strip only CR and LF from `content`, then strictly
+decode the Base64 to bytes. Escape control characters for display only.
+
+Report failed requests, malformed responses, and invalid encodings as errors,
+never as empty or missing files.
 
 ### GraphQL reads
 
