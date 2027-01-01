@@ -133,8 +133,8 @@ Commit identity does not establish GitHub authentication or permissions.
 - When feedback asks what durable text means, treat it as a clarity concern:
   answer and clarify or remove the text in the candidate, unless the explanation
   shows no change is needed. Explain the edit or why none was needed in the reply.
-- Create or update one PR labeled `triaged` with `Fixes #NUMBER`, a change
-  summary, and actual verification results.
+- Create or update one PR labeled `triaged` with `Fixes #NUMBER`. Explain what
+  changed and why, and report your own verification results.
 - Answer ordinary comments and review summaries in their main conversation;
   they are not resolvable threads.
 - Answer absorbed feedback where it was raised and in the triggering conversation.
@@ -175,18 +175,15 @@ maintenance still applies. The main worker stays on `implement`; independent
 - Credit an optional check only if the reviewer's tool calls in
   `${COPILOT_HOME:-$HOME/.copilot}/session-state/<root-session-id>/events.jsonl`
   show it ran on the reviewed candidate under the
-  [shared safeguards](review-checks.md). When first reporting the candidate,
-  name any unsupported check and explain why in both the PR description and
-  the result reply. Credit a verified rerun separately: it cannot prove how
-  the original check ran. Keep supported findings; an omitted or unsupported
-  optional check alone does not block publication.
+  [shared safeguards](review-checks.md). Credit a verified rerun separately:
+  it cannot prove how the original ran. Keep supported findings; an omitted
+  or unsupported optional check alone does not block publication.
 - Recheck eligibility and remote head/base before publication as usual. After
   drift, reconcile changes and refresh affected review coverage and checks.
   Fix confirmed actionable findings before publication; if blocked, report the
   specific finding and partial outcomes. Reviewer errors, timeouts, and incomplete
-  coverage alone do not block otherwise verified work: disclose the incomplete
-  internal review in publication and reporting, preserving independent PR review.
-  Never call these failures a skip or a clean review, or bypass required checks.
+  coverage alone do not block otherwise verified work. The review is incomplete,
+  not skipped or clean. Never bypass required checks.
 - Before pushing, squash unpublished implementation/review-fix checkpoints into
   one final implementation commit, without rewriting published history. Recreate
   unpublished base merges if needed to remove checkpoint ancestry, keeping the
@@ -194,9 +191,14 @@ maintenance still applies. The main worker stays on `implement`; independent
   pushed has the same tree as the final candidate submitted for review and no
   intermediate checkpoint in its ancestry. Content changes require refreshed
   affected review coverage and checks.
-- In the PR and run summary, record the trusted workflow revision, base,
-  candidate and published head SHAs, verified tree equality, review outcome,
-  findings and their disposition, and validation limits.
+- In the PR description and [result reply](#skip-and-report), link the host run
+  attempt and summarize self-review in one or two sentences. Say whether it was
+  clean, note material fixes and flag unresolved findings. If the review was
+  incomplete, explain why. Cite only verified reviewer checks.
+- Keep the detailed evidence in the run summary: trusted workflow revision,
+  base, candidate and published head SHAs, verified tree equality, review
+  outcome, findings and their disposition, and validation limits. Name each
+  reviewer check you didn't credit and explain why.
   Distinguish a live invocation from static wiring evidence; do not claim a
   measured speedup without comparative evidence.
 
@@ -321,9 +323,8 @@ published revision and remaining work, even if the base is now present.
   and published head in the summary and final response **without a PR comment**.
 - Otherwise post a new Factory comment in the triggering conversation (`source_pr`
   if supplied, else `issue_number`), even after mutation failure. Include:
-  the outcome; target repository and checked target revisions, separately from
-  `FACTORY_REPOSITORY@FACTORY_SHA`; the producing host workflow run-attempt link;
-  the PR link when available;
+  the outcome, target repository and checked remote revisions; the producing
+  host workflow run-attempt link; the PR link when available;
   any child links and incomplete split work; addressed/outstanding feedback with
   thread links; and required owner approval with its source link and adopted scope,
   or the outstanding owner decision.
@@ -336,11 +337,11 @@ published revision and remaining work, even if the base is now present.
   PR metadata for code changes, native child links and eligible parent for splits,
   resolved threads, and Factory-authored replies/comments on the intended targets.
   Reconcile responses with fresh state before retrying uncertain mutations.
-- For every outcome, record the decision, evidence, verification links, and
-  outstanding work in `GITHUB_STEP_SUMMARY`, appending to preserve the Factory
-  context report. Retain
-  [API invocation evidence](github-app.md#api-evidence-credentials),
-  including checked head/merge SHAs for CI evidence.
+- For every outcome, append the decision, checked target revisions, evidence,
+  verification links and outstanding work to `GITHUB_STEP_SUMMARY`. Preserve
+  the separate `FACTORY_REPOSITORY@FACTORY_SHA` context report. Retain
+  [API invocation evidence](github-app.md#api-evidence-credentials), including
+  checked head/merge SHAs for CI evidence.
 - After mutations begin, verify and report partial outcomes, never a skip.
   API errors, denied permissions, and unverified outcomes are failures, not skips.
 
