@@ -225,9 +225,11 @@ a job awaiting approval is a hold.
   An empty selection from verified history means no dispatch runs. Never filter
   by `head_sha`: it records the host default revision at dispatch.
   Fix parsing errors using saved pages; they show run state at fetch time.
-- **Locate candidates.** Match the start of `display_title` to the deployed
-  `run-name`: `Issue implementation: OWNER/REPO#ISSUE (coordinator` (likewise
-  for `Issue triage`) or `PR review: OWNER/REPO#PR:` before the head SHA.
+- **Locate candidates.** Include nonterminal runs whose `display_title` hasn't
+  expanded yet, such as a queued `PR review`. For expanded titles, match the
+  deployed `run-name` prefix:
+  `Issue implementation: OWNER/REPO#ISSUE (coordinator` (likewise for
+  `Issue triage`) or `PR review: OWNER/REPO#PR:` before the head SHA.
   Include the delimiter after the number and accept any coordinator ID.
   Titles, host SHAs and timing locate runs but do not prove assignments.
 - **Prove the match.** Tie the run to the target repository, applicable issue
@@ -236,7 +238,8 @@ a job awaiting approval is a hold.
   revision: different pushes can request the same update. For findings, match
   the review ID and source attempt. If inputs are unavailable, use other
   authorized evidence such as the coordinator's record linking those inputs
-  to the returned worker run ID. Hold uncertain matches.
+  to the returned worker run ID. If a match is uncertain, hold only the
+  affected dispatch and report the run and missing evidence.
 - **Compare the request, not just IDs.** Check current comments against earlier
   creation/edit dispatches, active work and verified results. Route newly
   actionable edits, not cosmetic ones. For same-head reviews match the correction
@@ -259,9 +262,9 @@ Within the same batch, validate refreshed run IDs as above. A refresh can
 stop once the newest unfiltered pages overlap verified history and the
 combined distinct ID count matches every refreshed page's `total_count`.
 Keep the fresh records for overlapping IDs.
-For older runs, recheck status and attempt only if they belong to this
-issue or PR and were not `completed` at the last read. If coverage is
-uncertain, repeat the full read or hold the affected dispatch.
+For older runs, recheck `display_title`, status and attempt only if they
+could belong to this issue or PR and were not `completed` at the last read.
+If coverage is uncertain, repeat the full read or hold the affected dispatch.
 
 Recheck eligibility, reconcile new or changed runs across coordinators against
 the request and reassess any changed evidence. For PR work, read the PR itself
