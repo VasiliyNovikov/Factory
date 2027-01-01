@@ -213,15 +213,18 @@ Keep unfinished runs and those that crossed the cutoff: a worker can pick
 up a newer base and finish before you check. Never filter by `head_sha`:
 it records the host default revision at dispatch.
 
-For example, fully paginate overlapping `created` ranges below
-[GitHub's 1,000-result cap](https://docs.github.com/en/rest/actions/workflow-runs#list-workflow-runs-for-a-workflow).
-You can omit earlier ranges if the [run time limit](https://docs.github.com/en/actions/reference/limits)
-(including waits and approvals) and [rerun window](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs)
-prove even the last possible attempt had to finish before the cutoff.
+Reading from **65 days before the cutoff** covers even the last possible
+attempt under GitHub's current limits:
+[reruns up to 30 days after the initial run](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs)
+and [35 days per run](https://docs.github.com/en/actions/reference/limits),
+including waits and approvals. For example, fully paginate overlapping
+`created` ranges below [GitHub's 1,000-result cap](https://docs.github.com/en/rest/actions/workflow-runs#list-workflow-runs-for-a-workflow).
 
-To reuse verified history, start before the previous read began. Refresh
-possible matches for status and attempt changes, even after completion:
+To reuse verified history, start before the previous read began. Of older
+runs, recheck only possible matches that were unfinished or still eligible
+for a rerun then. Compare status and attempt because
 [reruns keep the same ID](https://docs.github.com/en/actions/reference/workflows-and-actions/variables#default-environment-variables).
+Use list pages rather than polling completed runs one by one.
 Page order, capped results and unchanged counts alone cannot prove coverage.
 
 Require positive integer IDs in `workflow_runs` and match their distinct
