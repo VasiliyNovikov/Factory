@@ -31,12 +31,10 @@ configured setup.
   as it arrives, for this run only. After a failure, reuse still-current pages
   and refresh stale or uncertain evidence. Resume each unfinished connection,
   including nested histories, from its last verified cursor.
-- Fit reads and retries within the [invocation budget](../examples/ai-tools.md#invocation-budget)
-  and the installation's [shared GraphQL quota](https://docs.github.com/en/graphql/overview/rate-limits-and-query-limits-for-the-graphql-api),
-  not just per-query limits. Use GraphQL response headers even on errors;
-  REST `/rate_limit` can disagree. Recheck the estimated cost of remaining
-  work against the lowest point balance whose reset time hasn't passed.
-  Honor retry delays and leave room for verification and reporting.
+- Follow the [rate-limit rules](../../AGENTS.md#rate-limits). Recheck that the
+  estimated cost of remaining reads and retries fits the installation's
+  [shared GraphQL quota](https://docs.github.com/en/graphql/overview/rate-limits-and-query-limits-for-the-graphql-api),
+  using the lowest point balance whose reset time hasn't passed.
 - Read current remote default guidance and linked decisions/outcomes in
   `TARGET_REPOSITORY` with `gh`, not the setup snapshot. Keep active tooling and
   policy in `FACTORY_ROOT`; read target project instructions at the evaluated revision.

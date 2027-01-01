@@ -157,9 +157,33 @@ snippets, not installed workflows.
 For `gh api` REST reads with `-f`/`--raw-field` or `-F`/`--field`, pass
 `--method GET` from the first request. [Fields otherwise select POST](https://cli.github.com/manual/gh_api).
 
-When using `gh api --paginate --slurp`, filter the collected pages with external
-`jq`. Do not combine `--slurp` with gh's `--jq` or `--template`; these options are
-incompatible.
+Filter `gh api --paginate --slurp` output with external `jq`, not gh's `--jq`
+or `--template`. With `--include`, omit `--slurp` and collect just the JSON
+page bodies with `jq -s`.
+
+### Rate limits
+
+[REST](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api#exceeding-the-rate-limit)
+and [GraphQL](https://docs.github.com/en/graphql/overview/rate-limits-and-query-limits-for-the-graphql-api#exceeding-the-rate-limit)
+have separate primary quotas but the same retry rules. Capture headers on
+every read, including failures, later pages, refreshes, and verification.
+Use `gh api --include` even when examples omit it. Parse the body separately.
+
+On the first rate-limit error and each repeat, pause calls to that API.
+Use only that response's headers to time retries. `/rate_limit`, another
+response's balance, or a smaller query cannot shorten the wait.
+
+- Honor `Retry-After` (seconds). With `x-ratelimit-remaining: 0`, also wait
+  until after `x-ratelimit-reset` (UTC epoch seconds).
+- If the headers show neither delay applies, wait at least a minute. Cap
+  retries and back off exponentially on repeated secondary limits.
+
+Retry only with the same authorized credential. The wait, recovery (including
+full pagination), verification, and reporting must fit the
+[invocation budget](docs/examples/ai-tools.md#invocation-budget).
+If headers are missing or inconclusive, or recovery won't fit, don't retry:
+hold dependent work and say what's missing. Report the original failure and
+any recovery.
 
 ### File reads
 
@@ -185,18 +209,8 @@ and [cursor pagination](https://docs.github.com/en/graphql/guides/using-paginati
   repository access. Hold if access is unclear; never make a test write.
 - Keep every query, including the first, within 500,000 worst-case nodes across
   all nested and sibling connections, with `first`/`last` bounds of 1-100.
-- Capture headers on every read (e.g. `gh api graphql --include`; parse the
-  JSON body separately). Check `errors` even on HTTP 200. Apply
-  [GitHub's retry timing](https://docs.github.com/en/graphql/overview/rate-limits-and-query-limits-for-the-graphql-api#exceeding-the-rate-limit)
-  from the first rate-limit response. Honor `Retry-After` (seconds). With
-  `x-ratelimit-remaining: 0`, also wait until after `x-ratelimit-reset` (UTC
-  epoch seconds) before any GraphQL call. Neither REST `/rate_limit` nor a
-  smaller query shortens the wait. For secondary limits, wait at least a minute
-  if neither delay applies; cap retries and back off exponentially on repeats.
-- Keep the same authorized identity. Retry only if the wait, full pagination,
-  verification, and reporting fit the [invocation budget](docs/examples/ai-tools.md#invocation-budget).
-  Otherwise hold dependent work and identify the missing history. Report the
-  original failure and any recovery.
+- Use `gh api graphql --include` and follow the [rate-limit rules](#rate-limits).
+  Check `errors` even on HTTP 200.
 - Read all required bodies, discussions, reviews, inline replies, and edit/deletion
   histories. Verify every required connection reaches its terminal page using its
   own cursor, including each object's nested connections. `gh api graphql --paginate`
