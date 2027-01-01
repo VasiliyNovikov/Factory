@@ -21,10 +21,9 @@ or conflicting evidence block the affected work. Report the failure until a
 successful read closes the gap; never infer an empty history, missing file or skip.
 Independently verified targets can proceed.
 
-Keep [response headers](#boundaries-and-reporting) from the first REST request,
-including errors and every page. Use `gh api --include` for reads, not probes
-like `gh auth status` that hide headers. Separate headers from bodies before
-parsing JSON or YAML.
+Follow the [rate-limit rules](../../AGENTS.md#rate-limits) for discovery and
+dispatch. Use `gh api --include` from the first REST read, not probes like
+`gh auth status` that hide headers. Parse only the bodies as JSON or YAML.
 
 Read the target issue branch's full PR history and `.github/workflows/$worker_file`
 on the host's current default branch, never a PR copy:
@@ -313,22 +312,6 @@ replaced, so workers must check the latest discussion and outstanding feedback.
   another event.
 
 ## Boundaries and reporting
-
-Pause REST calls on the first rate-limit error and each repeat. Apply
-[GitHub's retry rules](https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api#handle-rate-limit-errors-appropriately)
-using the failing response's headers. Neither `/rate_limit` nor another
-response's balance can shorten the wait.
-
-- Honor `Retry-After` (seconds). With `x-ratelimit-remaining: 0`, also wait
-  until after `x-ratelimit-reset` (UTC epoch seconds).
-- If neither delay applies, wait at least a minute. Cap retries and back off
-  exponentially on repeated secondary limits.
-
-Retry with the same built-in token only if the failing response's headers
-establish the wait and you can still recover, verify and report within the
-[invocation budget](../examples/ai-tools.md#invocation-budget).
-Otherwise leave dependent work undispatched and identify the missing evidence.
-Report the original failure and any recovery.
 
 In the job summary and final message, keep `FACTORY_REPOSITORY@FACTORY_SHA`
 separate from each target repository's checked revisions. Distinguish the

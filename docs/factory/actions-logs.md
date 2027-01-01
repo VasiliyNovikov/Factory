@@ -18,18 +18,21 @@ diagnostics or implementation can check a cited PR-review job's head/marker fiel
 ```sh
 set -o pipefail
 jobs="repos/$GITHUB_REPOSITORY/actions/runs/$run_id/attempts/$attempt/jobs"
+jobs_file="$RUNNER_TEMP/actions-jobs-$run_id-$attempt.http"
+GH_TOKEN="${GITHUB_TOKEN:?built-in Actions token is required}" \
+  gh api --include --paginate "$jobs?per_page=100" > "$jobs_file" || exit 1
 job_id=$(
-  GH_TOKEN="${GITHUB_TOKEN:?built-in Actions token is required}" \
-    gh api --paginate --slurp "$jobs?per_page=100" |
-    jq -er --arg id "$cited_job_id" \
+  sed '/^HTTP\//,/^[[:space:]]*$/d' "$jobs_file" |
+    jq -ser --arg id "$cited_job_id" \
       'first(.[].jobs[].id | select(tostring == $id)) // error("job not in this run attempt")'
 ) || exit 1
 log_file="$RUNNER_TEMP/actions-job-$job_id.jsonl"
 GH_TOKEN="${GITHUB_TOKEN:?built-in Actions token is required}" \
-  gh api --allow-escape-sequences \
+  gh api --include --allow-escape-sequences \
     "repos/$GITHUB_REPOSITORY/actions/jobs/$job_id/logs" |
   jq -Ra . > "$log_file" &&
-  jq -aMce 'select(test("PR_HEAD_SHA|REVIEW_MARKER"))' "$log_file"
+  jq -naMce 'first(inputs | select(. == "" or . == "\r"))
+    | inputs | select(test("PR_HEAD_SHA|REVIEW_MARKER"))' "$log_file"
 ```
 
 Diagnostics and implementation use this command-scoped built-in token binding under
@@ -39,15 +42,16 @@ use the credential their own guide selects.
 
 `--allow-escape-sequences` belongs after `api`, not before it. Confine it to the
 log fetch feeding the escaping step; never emit raw logs or disable protections
-globally. `jq -Ra .` saves one ASCII JSON string per log line. The selector is
-only an example, not complete verification.
+globally. `jq -Ra .` saves each header and log line as an ASCII JSON string.
+The example skips headers through the first blank line before selecting log
+excerpts. It is not complete verification.
 
 Match on decoded text if needed, but display every excerpt as escaped or
 sanitized text. The example prints each matching line as an ASCII JSON string
 without color. Printing matches with `jq -r` or unescaping them downstream can
 reactivate terminal hyperlinks and other controls. For later selections, change
 the predicate and reuse the saved file without refetching. Keep each display
-within tool-output limits and delete the file after verification.
+within tool-output limits and delete both files after verification.
 
 Retrieve the complete logs needed for the task before selecting excerpts,
 including other jobs from the exact attempt when needed. A failed fetch,
