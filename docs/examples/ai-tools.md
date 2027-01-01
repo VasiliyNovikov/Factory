@@ -232,6 +232,12 @@ without falling back.
   context. Preserve built-in model credentials and App `GH_TOKEN` under the
   [endpoint rules](../factory/github-app.md#api-evidence-credentials).
   Read-only roles do not isolate tools or credentials.
+- **Shared scratch:** When tasks share saved evidence, verify that the directory
+  is usable by all writers and readers and resolves
+  [outside both checkouts](../factory/target-context.md#checkouts-and-guidance).
+  Give them the same absolute path before the first write. Keep the evidence
+  available there through the last read. If you can't ensure this, report the
+  coverage gap instead of using a checkout. Keep independent reads parallel.
 - **Lifetime:** Include an earlier child deadline and `AI_DEADLINE_UTC`, with the
   [invocation budget's](#invocation-budget) integration and reporting reserve.
   Child deadlines and stop requests are advisory; read timeouts only bound waiting.

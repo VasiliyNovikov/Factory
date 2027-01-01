@@ -47,7 +47,8 @@ sanitized text. The example prints each matching line as an ASCII JSON string
 without color. Printing matches with `jq -r` or unescaping them downstream can
 reactivate terminal hyperlinks and other controls. For later selections, change
 the predicate and reuse the saved file without refetching. Keep each display
-within tool-output limits and delete the file after verification.
+within tool-output limits. Delete the file after verification and the
+[last read by any task](../examples/ai-tools.md#nested-ai-invocations).
 
 Retrieve the complete logs needed for the task before selecting excerpts,
 including other jobs from the exact attempt when needed. A failed fetch,
